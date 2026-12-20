@@ -3,6 +3,7 @@ const PROFILE = {
   name: "Kishan Kumar",
   email: "kishan.kumar.in@outlook.com",
   linkedin: "https://www.linkedin.com/in/kishan-kumar-in/",
+  instagram: "https://www.instagram.com/idiosyncratic_kk/",
   buyMeACoffee: "https://buymeacoffee.com/2k74bnnww5d",
 };
 
