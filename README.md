@@ -1,32 +1,27 @@
-# React + TypeScript + Vite
+# Kishan Kumar — Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Live at `https://kishankumar-in.github.io/`
 
-Currently, two official plugins are available:
+Zero-dependency static portfolio site showcasing five real shipped products:
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Papertrail** — `https://papertrail-three.vercel.app` (443 browser-local work tools)
+- **KagazFlow** — `https://kagazflow.vercel.app` (AI WhatsApp document checks for India)
+- **Trainify** — `https://trainify-umber.vercel.app` (Indian Railways scenic shot planner)
+- **FeeZap** — `https://feezap.130-210-42-252.sslip.io/` (Monthly fee collection & UPI receipts)
+- **RideIt** — `https://ride-it-mauve.vercel.app` (University-gated student network)
 
-## React Compiler
+## Local preview
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+python3 -m http.server 4173
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Open `http://localhost:4173`.
+
+## Deploy to GitHub Pages
+
+Push to the `main` branch of `KishanKumar-in/KishanKumar-in.github.io`. `.github/workflows/pages.yml` publishes the static site automatically to the root URL.
+
+## Contact links
+
+Public contact links (email, LinkedIn, GitHub, Buy Me a Coffee) are configured in `PROFILE` at the top of `app.js` and `#contactLinks` in `index.html`.

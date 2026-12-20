@@ -1,13 +1,571 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>personal-portfolio</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0e1113" />
+    <title>Kishan Kumar — Product Engineer &amp; Builder</title>
+    <meta
+      name="description"
+      content="Portfolio of Kishan Kumar. Independent builder shipping browser-local utilities, AI WhatsApp automation, rail travel software, and fintech tools used across India."
+    />
+    <meta property="og:title" content="Kishan Kumar — Product Engineer &amp; Builder" />
+    <meta
+      property="og:description"
+      content="Selected shipped products: Papertrail (443 browser-local tools), KagazFlow (AI WhatsApp document checks), Trainify (Indian Railways scenic spotter), FeeZap, and RideIt."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://kishankumar-in.github.io/" />
+    <meta property="og:image" content="https://kishankumar-in.github.io/assets/kagazflow.png" />
+    <link rel="canonical" href="https://kishankumar-in.github.io/" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="wordmark" href="#top" translate="no">Kishan<span class="accent-dot">.</span></a>
+        <nav aria-label="Primary" class="nav-links" id="primaryNav">
+          <a href="#papertrail">Work</a>
+          <a href="#index">Index</a>
+          <a href="#capabilities">Stack</a>
+          <a href="#contact">Contact</a>
+        </nav>
+        <div class="header-actions">
+          <a class="btn btn-quiet btn-sm header-cta" href="#contact">Start a project</a>
+          <button
+            class="menu-toggle"
+            id="menuToggle"
+            type="button"
+            aria-label="Open menu"
+            aria-expanded="false"
+            aria-controls="primaryNav"
+          >
+            <span></span>
+            <span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- 1. Opening Hero + Interactive Live Showcase Stage -->
+      <section class="hero" id="top">
+        <div class="container hero-grid">
+          <div class="hero-copy hero-arrive">
+            <p class="hero-kicker">India · Independent product engineer</p>
+            <h1 class="hero-title">Kishan Kumar</h1>
+            <p class="hero-lead">
+              Designs and ships web, mobile, and AI software built for everyday work.
+              Five live products spanning privacy-first browser tools, WhatsApp document
+              automation, Indian Railways mapping, and local fee collection.
+            </p>
+            <div class="hero-buttons">
+              <a class="btn btn-primary" href="#papertrail">Explore selected work</a>
+              <a class="btn btn-outline" href="#index">Browse index</a>
+            </div>
+            <dl class="hero-facts" aria-label="Selected output">
+              <div>
+                <dt>Shipped apps</dt>
+                <dd>5 live</dd>
+              </div>
+              <div>
+                <dt>Papertrail suite</dt>
+                <dd>443 tools</dd>
+              </div>
+              <div>
+                <dt>Core stack</dt>
+                <dd>Next.js · AI · SQL</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="hero-stage hero-arrive-delay" aria-label="Featured work preview">
+            <div class="stage-tabs" role="tablist" aria-label="Preview shipped product">
+              <button type="button" role="tab" aria-selected="true" class="stage-tab active" data-stage="kagazflow">
+                KagazFlow
+              </button>
+              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-stage="papertrail">
+                Papertrail
+              </button>
+              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-stage="trainify">
+                Trainify
+              </button>
+              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-stage="rideit">
+                RideIt
+              </button>
+            </div>
+
+            <div class="stage-frame">
+              <div class="window-chrome" aria-hidden="true">
+                <span class="dot"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+                <span class="window-url" id="stageUrl">kagazflow.vercel.app</span>
+              </div>
+              <div class="stage-viewport" id="stageViewport"></div>
+            </div>
+
+            <div class="stage-meta">
+              <p id="stageCaption">AI WhatsApp document checks with Gemini Vision and Mumbai Redis.</p>
+              <a id="stageLink" class="text-link" href="https://kagazflow.vercel.app" target="_blank" rel="noopener noreferrer">
+                Open live site
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Flagship Case Study: Papertrail (443 browser-local tools) -->
+      <section class="band band-alt" id="papertrail">
+        <div class="container">
+          <div class="section-head split-head">
+            <div>
+              <h2 class="section-title">Papertrail</h2>
+              <p class="section-sub">
+                A free browser-local desk of 443 everyday work tools across 11 categories.
+                No accounts, no uploads, no tracking scripts, and no paywalls.
+              </p>
+            </div>
+            <div class="head-actions">
+              <a class="btn btn-outline" href="https://papertrail-three.vercel.app" target="_blank" rel="noopener noreferrer">
+                Open Papertrail
+              </a>
+              <button type="button" class="btn btn-quiet" data-open-case="papertrail">
+                Read case notes
+              </button>
+            </div>
+          </div>
+
+          <div class="papertrail-board">
+            <div class="pt-cats" role="tablist" aria-label="Papertrail categories" id="ptCategories"></div>
+            <div class="pt-detail" id="ptDetail" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Close-Up Case Study: KagazFlow (Change distance + real screenshot + pipeline) -->
+      <section class="band" id="kagazflow">
+        <div class="container">
+          <div class="section-head split-head">
+            <div>
+              <h2 class="section-title">KagazFlow</h2>
+              <p class="section-sub">
+                WhatsApp document verification built for Indian loan DSAs, CAs, and visa firms.
+                Checks incoming PAN, Aadhaar, and bank PDFs in Hinglish before a lender sees them.
+              </p>
+            </div>
+            <div class="head-actions">
+              <a class="btn btn-primary" href="https://kagazflow.vercel.app" target="_blank" rel="noopener noreferrer">
+                Open KagazFlow
+              </a>
+              <button type="button" class="btn btn-quiet" data-open-case="kagazflow">
+                Read case notes
+              </button>
+            </div>
+          </div>
+
+          <div class="kf-layout">
+            <figure class="device-plate">
+              <div class="window-chrome" aria-hidden="true">
+                <span class="dot"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+                <span class="window-url">kagazflow.vercel.app</span>
+              </div>
+              <img
+                src="./assets/kagazflow.png"
+                alt="KagazFlow live production landing page showing before-and-after home-loan PAN verification card"
+                width="1280"
+                height="800"
+                loading="lazy"
+              />
+            </figure>
+
+            <div class="kf-pipeline">
+              <p class="panel-title">Live inspection pipeline</p>
+              <div class="pipeline-steps" role="tablist" aria-label="KagazFlow request stages" id="pipelineSteps"></div>
+              <div class="pipeline-readout" id="pipelineReadout" aria-live="polite"></div>
+              <dl class="spec-row">
+                <div>
+                  <dt>Vision latency</dt>
+                  <dd class="mono-num">2.57 s</dd>
+                </div>
+                <div>
+                  <dt>Region</dt>
+                  <dd class="mono-num">bom1 (Mumbai)</dd>
+                </div>
+                <div>
+                  <dt>Test suite</dt>
+                  <dd class="mono-num">25 / 25 passing</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Interactive Field Study: Trainify (Indian Railways Scenic Planner) -->
+      <section class="band band-alt" id="trainify">
+        <div class="container">
+          <div class="section-head split-head">
+            <div>
+              <h2 class="section-title">Trainify</h2>
+              <p class="section-sub">
+                Seat-aware scenic shot planner and offline live spotter for Indian Railways.
+                Maps viaducts, waterfalls, and coastlines to your exact coach side, sun angle,
+                and tunnel dead zones.
+              </p>
+            </div>
+            <div class="head-actions">
+              <a class="btn btn-outline" href="https://trainify-umber.vercel.app" target="_blank" rel="noopener noreferrer">
+                Open Trainify
+              </a>
+              <button type="button" class="btn btn-quiet" data-open-case="trainify">
+                Read case notes
+              </button>
+            </div>
+          </div>
+
+          <div class="trainify-lab">
+            <div class="lab-controls">
+              <div class="control-block">
+                <span class="control-label">Coach orientation</span>
+                <div class="seg-group" role="group" aria-label="Coach window side">
+                  <button type="button" class="seg-btn active" data-side="left" aria-pressed="true">Left window</button>
+                  <button type="button" class="seg-btn" data-side="right" aria-pressed="false">Right window</button>
+                </div>
+              </div>
+              <div class="control-block">
+                <span class="control-label">Solar lighting</span>
+                <div class="seg-group" role="group" aria-label="Lighting condition">
+                  <button type="button" class="seg-btn active" data-light="golden" aria-pressed="true">Golden hour</button>
+                  <button type="button" class="seg-btn" data-light="front" aria-pressed="false">Front-lit</button>
+                  <button type="button" class="seg-btn" data-light="night" aria-pressed="false">Night skip</button>
+                </div>
+              </div>
+              <p class="lab-note">
+                Interactive corridor illustration modeled on Trainify’s offline SVG track strip
+                (sample route: Mandovi Express corridor).
+              </p>
+            </div>
+
+            <div class="track-canvas">
+              <svg id="trackSvg" viewBox="0 0 760 220" role="img" aria-label="Simulated Indian Railways scenic track strip">
+                <defs>
+                  <linearGradient id="railGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#2c373f" />
+                    <stop offset="50%" stop-color="#d49b54" />
+                    <stop offset="100%" stop-color="#2c373f" />
+                  </linearGradient>
+                </defs>
+                <rect x="0" y="0" width="760" height="220" rx="12" fill="#12171b" />
+                <line x1="56" y1="110" x2="704" y2="110" stroke="#4d5c66" stroke-width="4" stroke-linecap="round" />
+                <line x1="56" y1="110" x2="704" y2="110" stroke="#d49b54" stroke-width="2" stroke-dasharray="8 8" stroke-opacity="0.85" />
+                <g id="trackStops"></g>
+              </svg>
+              <div class="track-summary" id="trackSummary" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Asymmetric Product Pair: FeeZap & RideIt -->
+      <section class="band" id="more-work">
+        <div class="container">
+          <div class="pair-grid">
+            <article class="pair-primary">
+              <div class="pair-top">
+                <div>
+                  <h2 class="pair-title">FeeZap</h2>
+                  <p class="pair-sub">
+                    Monthly fee collection, automated reminders, and UPI receipts for Indian gyms,
+                    coaching institutes, PGs, and studios. Ships as both a web app and a
+                    downloadable Android APK.
+                  </p>
+                </div>
+                <a class="text-link" href="https://feezap.130-210-42-252.sslip.io/" target="_blank" rel="noopener noreferrer">
+                  Open FeeZap
+                </a>
+              </div>
+
+              <div class="calc-panel" aria-label="FeeZap monthly collection calculator">
+                <p class="panel-title">Estimate monthly collections tracked</p>
+                <div class="calc-controls">
+                  <label class="range-field">
+                    <span class="range-head">
+                      <span>Active members</span>
+                      <strong id="calcMembersVal" class="mono-num">120</strong>
+                    </span>
+                    <input id="calcMembers" type="range" min="20" max="500" step="10" value="120" />
+                  </label>
+                  <label class="range-field">
+                    <span class="range-head">
+                      <span>Average monthly fee</span>
+                      <strong id="calcFeeVal" class="mono-num">₹1,500</strong>
+                    </span>
+                    <input id="calcFee" type="range" min="500" max="8000" step="250" value="1500" />
+                  </label>
+                </div>
+                <div class="calc-output">
+                  <div>
+                    <span class="out-label">Monthly volume</span>
+                    <strong id="calcTotal" class="out-value mono-num">₹1,80,000</strong>
+                  </div>
+                  <div>
+                    <span class="out-label">Annual tracked</span>
+                    <strong id="calcAnnual" class="out-value mono-num">₹21,60,000</strong>
+                  </div>
+                  <div>
+                    <span class="out-label">Surfaces</span>
+                    <strong class="out-text">Owner + Member PWA + APK</strong>
+                  </div>
+                </div>
+              </div>
+              <button type="button" class="btn btn-quiet pair-btn" data-open-case="feezap">
+                Read FeeZap notes
+              </button>
+            </article>
+
+            <article class="pair-secondary">
+              <div class="pair-top">
+                <div>
+                  <h2 class="pair-title">RideIt</h2>
+                  <p class="pair-sub">
+                    Campus-only student network gated by verified university domains
+                    (<span class="mono-inline">@cuchd.in</span> and <span class="mono-inline">@cumail.in</span>).
+                  </p>
+                </div>
+                <a class="text-link" href="https://ride-it-mauve.vercel.app" target="_blank" rel="noopener noreferrer">
+                  Open RideIt
+                </a>
+              </div>
+              <figure class="device-plate compact-plate">
+                <img
+                  src="./assets/rideit.png"
+                  alt="RideIt student-only account creation screen with university email verification"
+                  width="475"
+                  height="810"
+                  loading="lazy"
+                />
+              </figure>
+              <button type="button" class="btn btn-quiet pair-btn" data-open-case="rideit">
+                Read RideIt notes
+              </button>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Filterable Work Index (Browse by Name) -->
+      <section class="band band-alt" id="index">
+        <div class="container">
+          <div class="section-head split-head">
+            <div>
+              <h2 class="section-title">Work index</h2>
+              <p class="section-sub">
+                Select any row to open full architecture notes, decisions, and live links.
+              </p>
+            </div>
+            <div class="seg-group" role="group" aria-label="Filter projects" id="indexFilters">
+              <button type="button" class="seg-btn active" data-filter="all" aria-pressed="true">All</button>
+              <button type="button" class="seg-btn" data-filter="ai" aria-pressed="false">AI &amp; SaaS</button>
+              <button type="button" class="seg-btn" data-filter="utilities" aria-pressed="false">Utilities</button>
+              <button type="button" class="seg-btn" data-filter="consumer" aria-pressed="false">Consumer</button>
+            </div>
+          </div>
+
+          <div class="ledger-wrap">
+            <table class="ledger">
+              <thead>
+                <tr>
+                  <th scope="col">Project</th>
+                  <th scope="col">Category</th>
+                  <th scope="col">Primary stack</th>
+                  <th scope="col">Status</th>
+                  <th scope="col" class="right-col">Action</th>
+                </tr>
+              </thead>
+              <tbody id="indexBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. Stack & Working Principles -->
+      <section class="band" id="capabilities">
+        <div class="container cap-grid">
+          <div>
+            <h2 class="section-title">How I build</h2>
+            <p class="section-sub">
+              Full-stack delivery from problem research and UI design to production hosting,
+              security checks, and real user validation.
+            </p>
+            <dl class="principles">
+              <div>
+                <dt>Keep data local when possible</dt>
+                <dd>
+                  Papertrail processes 443 tools entirely inside the browser, and KagazFlow
+                  redacts sensitive IDs and keeps uploaded files strictly in memory.
+                </dd>
+              </div>
+              <div>
+                <dt>Design for Indian edge cases</dt>
+                <dd>
+                  Hinglish chat phrasing, UPI payment flows, Mumbai-region storage, tunnel
+                  offline fallbacks, and low-friction mobile screens.
+                </dd>
+              </div>
+              <div>
+                <dt>Ship first, automate after proof</dt>
+                <dd>
+                  Validate with live interactive prototypes and real outbound conversations
+                  before investing weeks into complex backends.
+                </dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="stack-ledger">
+            <div class="stack-group">
+              <h3>Frontend &amp; Interface</h3>
+              <p>Next.js App Router, React 19, TypeScript, Tailwind CSS, semantic HTML, responsive SVG &amp; Canvas</p>
+            </div>
+            <div class="stack-group">
+              <h3>Backend, Data &amp; Security</h3>
+              <p>Node.js route handlers, PostgreSQL / Supabase + PostGIS, Upstash Redis, Zod validation, HttpOnly session auth, CSP &amp; security headers</p>
+            </div>
+            <div class="stack-group">
+              <h3>AI, Vision &amp; Automation</h3>
+              <p>Gemini Vision structured JSON, prompt-injection hardening, PII redaction, Telegram Bot alerts, browser Laplacian blur scoring</p>
+            </div>
+            <div class="stack-group">
+              <h3>Mobile, Offline &amp; Deployment</h3>
+              <p>Progressive Web Apps, IndexedDB offline packs, GPS dead-reckoning, Android APK packaging, Vercel (Mumbai bom1), GitHub Pages</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. Contact & Credits -->
+      <section class="band band-alt" id="contact">
+        <div class="container contact-grid">
+          <div>
+            <h2 class="section-title">Have a product to ship?</h2>
+            <p class="section-sub">
+              Available for product engineering, MVP builds, and AI workflow automation.
+              Write a short note below to copy a ready brief or open an email draft.
+            </p>
+            <div class="contact-links" id="contactLinks">
+              <a class="text-link" href="mailto:kishan.kumar.in@outlook.com">
+                kishan.kumar.in@outlook.com
+              </a>
+              <a
+                class="text-link"
+                href="https://www.linkedin.com/in/kishan-kumar-in/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                LinkedIn (/in/kishan-kumar-in)
+              </a>
+              <a
+                class="text-link"
+                href="https://github.com/KishanKumar-in"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                GitHub (@KishanKumar-in)
+              </a>
+              <a
+                class="text-link"
+                href="https://buymeacoffee.com/2k74bnnww5d"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Support via Buy Me a Coffee
+              </a>
+              <span class="contact-note" id="contactHint">
+                Share the brief from the form to copy a structured summary in one click.
+              </span>
+            </div>
+          </div>
+
+          <form class="brief-form" id="briefForm" novalidate>
+            <div class="field-row">
+              <div class="field">
+                <label for="briefName">Your name</label>
+                <input id="briefName" name="name" type="text" autocomplete="name" placeholder="Ananya Verma…" />
+              </div>
+              <div class="field">
+                <label for="briefKind">Project type</label>
+                <select id="briefKind" name="kind">
+                  <option>Full-stack MVP</option>
+                  <option>AI / WhatsApp automation</option>
+                  <option>Web app redesign</option>
+                  <option>Browser tool / utility</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="briefNote">What are you building?</label>
+              <textarea
+                id="briefNote"
+                name="note"
+                rows="4"
+                placeholder="Share the problem, timeline, and link if you already have one…"
+              ></textarea>
+            </div>
+            <p class="form-feedback" id="briefFeedback" aria-live="polite"></p>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="copyBriefBtn">Copy project brief</button>
+              <a class="btn btn-outline hidden" id="emailBriefLink" href="mailto:">Open email draft</a>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>
+          <p class="wordmark-sm" translate="no">Kishan Kumar</p>
+          <p class="footer-note">Built as a fast, zero-dependency static site deployed via GitHub Pages.</p>
+        </div>
+        <p class="footer-note">Typeset in Space Grotesk, DM Sans &amp; JetBrains Mono · © 2026</p>
+      </div>
+    </footer>
+
+    <!-- Case Study Detail Drawer -->
+    <div class="drawer-backdrop hidden" id="drawerBackdrop">
+      <aside
+        class="case-drawer"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="drawerTitle"
+        id="caseDrawer"
+      >
+        <div class="drawer-head">
+          <div>
+            <p class="drawer-cat" id="drawerCat"></p>
+            <h2 class="drawer-title" id="drawerTitle"></h2>
+          </div>
+          <button type="button" class="drawer-close" id="drawerClose" aria-label="Close case notes">
+            Close
+          </button>
+        </div>
+        <div class="drawer-body" id="drawerBody"></div>
+        <div class="drawer-foot" id="drawerFoot"></div>
+      </aside>
+    </div>
+
+    <script src="./app.js" defer></script>
   </body>
 </html>
