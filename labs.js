@@ -261,8 +261,74 @@ function renderKagazFlowLab(host) {
     );
   });
 
+  function computeLaplacianVariance(canvas, mode) {
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = mode === "lowlight" ? "#1e232c" : "#f4f6f8";
+    ctx.fillRect(0, 0, w, h);
+    ctx.save();
+    if (mode === "blur") ctx.filter = "blur(3.6px)";
+    else if (mode === "lowlight") ctx.filter = "brightness(0.45) contrast(0.75)";
+    ctx.fillStyle = mode === "lowlight" ? "#6c7684" : "#111827";
+    ctx.fillRect(14, 14, w - 28, 12);
+    ctx.font = "bold 18px monospace";
+    ctx.fillText("PAN · SAMPLE CARD", 16, 48);
+    ctx.font = "12px monospace";
+    ctx.fillText("HOLDER: DEMO ONLY", 16, 68);
+    ctx.fillText("ID: XXXXX0000X", 16, 86);
+    ctx.restore();
+
+    const data = ctx.getImageData(0, 0, w, h).data;
+    const gray = new Float32Array(w * h);
+    for (let i = 0; i < w * h; i++) {
+      const o = i * 4;
+      gray[i] = 0.299 * data[o] + 0.587 * data[o + 1] + 0.114 * data[o + 2];
+    }
+    let sum = 0, sumSq = 0, n = 0;
+    for (let y = 1; y < h - 1; y++) {
+      for (let x = 1; x < w - 1; x++) {
+        const c = y * w + x;
+        const lap = -4 * gray[c] + gray[c - 1] + gray[c + 1] + gray[c - w] + gray[c + w];
+        sum += lap; sumSq += lap * lap; n++;
+      }
+    }
+    const mean = sum / Math.max(1, n);
+    return Math.round(sumSq / Math.max(1, n) - mean * mean);
+  }
+
+  const cvCanvas = el("canvas", { width: "220", height: "100", class: "cv-canvas", "aria-label": "Synthetic sample frame for browser Laplacian blur variance test" });
+  const cvScore = el("strong", { class: "tabular" });
+  const cvBar = el("div", { class: "seg-row", role: "group", "aria-label": "Laplacian CV sample" });
+  let cvMode = "sharp";
+  function refreshCV() {
+    cvBar.querySelectorAll("button").forEach((b) => { const a = b.dataset.cv === cvMode; b.classList.toggle("active", a); b.setAttribute("aria-pressed", String(a)); });
+    const score = computeLaplacianVariance(cvCanvas, cvMode);
+    const label = score > 300 ? "Sharp (Pass)" : "Blurry (Ask retake)";
+    cvScore.textContent = `Laplacian variance: ${score} — ${label}`;
+  }
+  [["sharp", "Sharp frame"], ["blur", "Motion blur"], ["lowlight", "Low contrast"]].forEach(([m, lbl]) => {
+    cvBar.appendChild(el("button", { type: "button", class: "seg-pill", dataset: { cv: m }, text: lbl, onClick: () => { cvMode = m; refreshCV(); playTick(m === "sharp" ? 740 : 440, 0.03); } }));
+  });
+  refreshCV();
+
   update();
-  host.replaceChildren(el("div", { class: "lab-pipe-wrap" }, [caseBar, verdictBox, steps, readout]));
+  host.replaceChildren(
+    el("div", { class: "lab-pipe-wrap" }, [
+      caseBar,
+      verdictBox,
+      steps,
+      el("div", { class: "cv-box" }, [
+        cvCanvas,
+        el("div", { class: "cv-meta" }, [
+          el("span", { class: "meta-k", text: "Live browser-side Laplacian variance CV (real 3×3 convolution on canvas)" }),
+          cvScore,
+          cvBar,
+        ]),
+      ]),
+      readout,
+    ])
+  );
 }
 
 /* 3. Trainify — seat-aware SVG corridor simulator */
@@ -274,6 +340,30 @@ function renderTrainifyLab(host) {
   const lightGroup = el("div", { class: "seg-row", role: "group", "aria-label": "Solar lighting" });
   const svgWrap = el("div", { class: "lab-svg-shell" });
   const summary = el("div", { class: "lab-summary-line", "aria-live": "polite" });
+
+  let trainKm = 185;
+  let playing = false;
+  let trainTimer = null;
+  const playBtn = el("button", {
+    type: "button",
+    class: "seg-pill",
+    text: "Run live train",
+    onClick: () => {
+      playing = !playing;
+      playBtn.textContent = playing ? "Pause train" : "Run live train";
+      playBtn.classList.toggle("active", playing);
+      if (playing) {
+        trainTimer = setInterval(() => {
+          trainKm = (trainKm + 5) % 526;
+          svgWrap.replaceChildren(buildTrackSvg());
+        }, 90);
+      } else if (trainTimer) {
+        clearInterval(trainTimer);
+        trainTimer = null;
+      }
+      playTick(680, 0.03);
+    },
+  });
 
   function buildTrackSvg() {
     const svg = svgEl("svg", {
@@ -314,6 +404,12 @@ function renderTrainifyLab(host) {
       sub.textContent = light === "night" && s.kind === "spot" ? "Skipped" : `${s.km} km`;
       svg.appendChild(sub);
     });
+    const tx = 54 + (trainKm / 525) * 612;
+    svg.appendChild(svgEl("circle", { cx: String(tx), cy: "96", r: "11", fill: "rgba(147,197,253,0.28)" }));
+    svg.appendChild(svgEl("circle", { cx: String(tx), cy: "96", r: "4.5", fill: "#93c5fd", stroke: "#0b0d11", "stroke-width": "1.5" }));
+    const kmTag = svgEl("text", { x: String(tx), y: "26", "text-anchor": "middle", fill: "#93c5fd", "font-size": "10", "font-family": "JetBrains Mono, monospace" });
+    kmTag.textContent = `● ${trainKm} km`;
+    svg.appendChild(kmTag);
     return svg;
   }
 
@@ -346,7 +442,7 @@ function renderTrainifyLab(host) {
 
   update();
   host.replaceChildren(el("div", { class: "lab-trainify-wrap" }, [
-    el("div", { class: "lab-controls-bar" }, [sideGroup, lightGroup]),
+    el("div", { class: "lab-controls-bar" }, [sideGroup, lightGroup, playBtn]),
     svgWrap, summary,
     el("div", { class: "lab-foot-row" }, [el("span", { class: "demo-pill", text: "Illustrative corridor strip (Mandovi Express sample)" }), makeLabLink("Open Trainify", "https://trainify-umber.vercel.app")]),
   ]));

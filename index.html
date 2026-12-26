@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#f4f4f1" />
+    <meta name="theme-color" content="#05060b" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta
       http-equiv="Content-Security-Policy"
@@ -120,11 +120,14 @@
         </nav>
 
         <div class="header-actions">
+          <button type="button" class="tool-chip" data-toggle-hud aria-pressed="false" aria-label="Toggle telemetry HUD">
+            <span class="mono">HUD</span>
+          </button>
           <button type="button" class="tool-chip" data-toggle-sound aria-pressed="false" aria-label="Toggle subtle interface sound">
             <span class="sound-label">Sound</span>
           </button>
-          <button type="button" class="tool-chip" data-toggle-theme aria-pressed="false" aria-label="Switch to Obsidian dark mode">
-            <span class="theme-label">Dark</span>
+          <button type="button" class="tool-chip" data-toggle-theme aria-pressed="true" aria-label="Switch to Swiss light mode">
+            <span class="theme-label">Light</span>
           </button>
           <button type="button" class="tool-chip" data-open-term aria-label="Open Kishan OS terminal">
             <kbd>~</kbd>
@@ -212,6 +215,7 @@
 
           <!-- Top Primary Optical Hero Surface -->
           <div class="hero-surface" id="heroSurface">
+            <canvas id="heroFieldCanvas" class="hero-field-canvas" aria-hidden="true"></canvas>
             <div class="hero-grid-lines" aria-hidden="true">
               <span class="reg-dot c"></span>
               <span class="reg-dot tl"></span>
@@ -241,34 +245,47 @@
               </div>
             </div>
 
-            <!-- Centered Raymarched SDF Sculpture + Live Material Pill -->
+            <!-- Centered Raymarched 4-Mode SDF Sculpture + Orbital Telemetry Ring -->
             <div class="hero-centerpiece">
               <div class="hero-orb-wrap" aria-hidden="true">
+                <svg class="orbital-ring ring-a" viewBox="0 0 400 400" fill="none">
+                  <circle cx="200" cy="200" r="182" stroke="currentColor" stroke-width="0.8" stroke-dasharray="3 9" />
+                  <path d="M 200 18 A 182 182 0 0 1 364 124" stroke="currentColor" stroke-width="1.6" />
+                  <circle cx="364" cy="124" r="3.5" fill="currentColor" />
+                </svg>
+                <svg class="orbital-ring ring-b" viewBox="0 0 400 400" fill="none">
+                  <circle cx="200" cy="200" r="158" stroke="currentColor" stroke-width="0.7" stroke-dasharray="28 18" />
+                  <circle cx="42" cy="200" r="2.8" fill="currentColor" />
+                </svg>
                 <canvas id="heroOrbCanvas" class="hero-orb-canvas" width="900" height="900"></canvas>
               </div>
               <div class="orb-switcher" id="orbSwitcher" role="radiogroup" aria-label="Sculpture shader material">
-                <button type="button" role="radio" aria-checked="true" tabindex="0" class="orb-pill active" data-orb-mode="0">
+                <button type="button" role="radio" aria-checked="false" tabindex="-1" class="orb-pill" data-orb-mode="0">
                   <i class="sw sw-glass" aria-hidden="true"></i>Glass
                 </button>
                 <button type="button" role="radio" aria-checked="false" tabindex="-1" class="orb-pill" data-orb-mode="1">
-                  <i class="sw sw-chrome" aria-hidden="true"></i>Chrome
+                  <i class="sw sw-chrome" aria-hidden="true"></i>Mercury
                 </button>
                 <button type="button" role="radio" aria-checked="false" tabindex="-1" class="orb-pill" data-orb-mode="2">
                   <i class="sw sw-prism" aria-hidden="true"></i>Prism
+                </button>
+                <button type="button" role="radio" aria-checked="true" tabindex="0" class="orb-pill active" data-orb-mode="3">
+                  <i class="sw sw-gyro" aria-hidden="true"></i>Gyro
                 </button>
               </div>
             </div>
 
             <div class="container hero-bottom arrive-3">
               <h1 class="hero-split-title" translate="no">
-                <span>Kishan</span>
-                <span>Kumar</span>
+                <span class="hero-split-word">Kishan</span>
+                <span class="hero-split-word">Kumar</span>
               </h1>
               <div class="hero-telemetry">
                 <span class="tel-item"><i class="live-dot" aria-hidden="true"></i> 8 / 8 systems live</span>
                 <span class="tel-item mono tabular" data-ist-clock>--:--:-- IST</span>
-                <span class="tel-item mono">Render: <strong data-renderer-badge>WebGL2</strong></span>
-                <button type="button" class="tel-btn mono" data-open-term>Open terminal (~)</button>
+                <span class="tel-item mono">BOM1 · <strong data-renderer-badge>WebGL2</strong></span>
+                <button type="button" class="tel-btn mono" data-toggle-hud>HUD (H)</button>
+                <button type="button" class="tel-btn mono" data-open-term>Terminal (~)</button>
               </div>
             </div>
           </div>
@@ -558,10 +575,13 @@
               <p class="micro-tag">(System topology)</p>
               <h2 class="section-h2">How every product connects.</h2>
             </div>
-            <p class="section-lead">
-              Hover or select any node below to trace data flow paths across client-local compute,
-              edge PWAs, AI vision gates, and verification/UPI infrastructure.
-            </p>
+            <div class="const-head-right">
+              <p class="section-lead">
+                Hover or select any node below to trace data flow paths across client-local compute,
+                edge PWAs, AI vision gates, and verification/UPI infrastructure.
+              </p>
+              <button type="button" class="pill-btn pill-outline-dark pill-sm" id="constellationTourBtn" aria-pressed="false">Auto-tour</button>
+            </div>
           </div>
 
           <div class="constellation-shell reveal">
@@ -913,6 +933,36 @@
           <input id="termInput" type="text" placeholder="help | ls | inspect kagazflow | orb chrome | theme dark" autocomplete="off" spellcheck="false" />
         </form>
       </div>
+    </div>
+
+    <!-- Holographic Telemetry HUD Overlay (toggle via H key or pill) -->
+    <aside class="hud-overlay" id="hudOverlay" aria-hidden="true" aria-label="Live shader telemetry">
+      <div class="hud-head">
+        <span>OPTICAL TELEMETRY</span>
+        <button type="button" class="hud-close" data-toggle-hud aria-label="Close HUD">×</button>
+      </div>
+      <dl class="hud-grid tabular">
+        <div><dt>FPS</dt><dd id="hudFps">60 fps</dd></div>
+        <div><dt>ENGINE</dt><dd id="hudEngine">WebGL2</dd></div>
+        <div><dt>SHADER</dt><dd id="hudMode">3 (Gyro)</dd></div>
+        <div><dt>CURSOR</dt><dd id="hudMouse">0.00, 0.00</dd></div>
+        <div><dt>SCROLL</dt><dd id="hudScroll">0%</dd></div>
+        <div><dt>VIEWPORT</dt><dd id="hudViewport">1440×900</dd></div>
+      </dl>
+    </aside>
+
+    <!-- Fullscreen Gallery Lightbox Modal -->
+    <div class="lightbox-modal" id="lightboxModal" role="dialog" aria-modal="true" aria-label="Screenshot gallery viewer" aria-hidden="true">
+      <button type="button" class="lb-btn lb-close" id="lightboxClose" aria-label="Close viewer">ESC</button>
+      <button type="button" class="lb-btn lb-prev" id="lightboxPrev" aria-label="Previous screenshot">‹</button>
+      <figure class="lb-figure">
+        <img id="lightboxImg" src="./assets/kagazflow.png" alt="" />
+        <figcaption class="lb-cap">
+          <span id="lightboxCap"></span>
+          <span id="lightboxCount" class="mono tabular"></span>
+        </figcaption>
+      </figure>
+      <button type="button" class="lb-btn lb-next" id="lightboxNext" aria-label="Next screenshot">›</button>
     </div>
 
     <!-- Live Status Toast -->

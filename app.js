@@ -13,12 +13,15 @@ import {
   el,
 } from "./data.js";
 import { LAB_ITEMS } from "./labs.js";
-import { mountPrismOrb, mountWarpField, mountContourCanvas } from "./shader.js";
+import { mountHeroField, mountPrismOrb, mountWarpField, mountContourCanvas } from "./shader.js";
 import {
   playTick,
   initSoundToggle,
   initThemeToggle,
   initOrbSwitcher,
+  initHudOverlay,
+  initKineticName,
+  initLightbox,
   initPlateGalleries,
   initConstellation,
   initSmartCursorAndTilt,
@@ -542,11 +545,13 @@ function initCommandPalette({ setTheme, setOrb, terminal }) {
     { group: "Navigate", label: "Capabilities & tracks", hint: "#capabilities", run: () => document.getElementById("capabilities")?.scrollIntoView() },
     { group: "Navigate", label: "Work index ledger", hint: "#index", run: () => document.getElementById("index")?.scrollIntoView() },
     { group: "Navigate", label: "Contact & project brief", hint: "#contact", run: () => document.getElementById("contact")?.scrollIntoView() },
+    { group: "System", label: "Toggle Telemetry HUD Overlay", hint: "H", run: () => document.querySelector("[data-toggle-hud]")?.click() },
     { group: "System", label: "Open Kishan OS Terminal", hint: "`", run: () => terminal.open() },
-    { group: "System", label: "Toggle Theme (Light ↔ Obsidian Dark)", hint: "Polarity", run: () => setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark", true) },
+    { group: "System", label: "Toggle Theme (Obsidian Dark ↔ Light)", hint: "Polarity", run: () => setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark", true) },
     { group: "Shader", label: "Sculpture: Iridescent Glass", hint: "Orb 0", run: () => setOrb("glass") },
-    { group: "Shader", label: "Sculpture: Liquid Chrome", hint: "Orb 1", run: () => setOrb("chrome") },
+    { group: "Shader", label: "Sculpture: Liquid Mercury", hint: "Orb 1", run: () => setOrb("mercury") },
     { group: "Shader", label: "Sculpture: Obsidian Prism", hint: "Orb 2", run: () => setOrb("prism") },
+    { group: "Shader", label: "Sculpture: Gyro Torus Core", hint: "Orb 3", run: () => setOrb("gyro") },
     { group: "Export", label: "Download plain-text portfolio summary (.txt)", hint: "Blob", run: () => downloadSummaryFile(showToast) },
     { group: "Actions", label: "Copy email (kishan.kumar.in@outlook.com)", hint: "Clipboard", run: () => copyEmail() },
     ...PROJECTS.map((p) => ({ group: "Case notes", label: `${p.name} — ${p.category}`, hint: p.badge, run: () => openCaseDrawer(p.id, null) })),
@@ -662,17 +667,22 @@ if (window.location.hash.startsWith("#case=")) {
 }
 
 const isDarkNow = document.documentElement.getAttribute("data-theme") === "dark";
-const heroOrb = mountPrismOrb(document.getElementById("heroOrbCanvas"), { dark: isDarkNow, mode: 0 });
-const navOrb = mountPrismOrb(document.getElementById("navOrbCanvas"), { dark: isDarkNow, mode: 0, force2D: false });
-const trackOrb = mountPrismOrb(document.getElementById("trackOrbPrism"), { dark: isDarkNow, mode: 0 });
+const heroField = mountHeroField(document.getElementById("heroFieldCanvas"), { dark: isDarkNow });
+const heroOrb = mountPrismOrb(document.getElementById("heroOrbCanvas"), { dark: isDarkNow, mode: 3, primary: true });
+const navOrb = mountPrismOrb(document.getElementById("navOrbCanvas"), { dark: isDarkNow, mode: 0 });
+const trackOrb = mountPrismOrb(document.getElementById("trackOrbPrism"), { dark: isDarkNow, mode: 3 });
 mountWarpField(document.getElementById("visionWarpCanvas"));
 mountContourCanvas(document.getElementById("bentoContourCanvas"), { lines: 11, nodes: true });
 mountContourCanvas(document.getElementById("ethosContourCanvas"), { lines: 16, nodes: true });
 
 initSoundToggle(showToast);
-const setTheme = initThemeToggle([heroOrb, navOrb, trackOrb], showToast);
+const setTheme = initThemeToggle([heroField, heroOrb, navOrb, trackOrb], showToast);
 const setOrb = initOrbSwitcher(heroOrb, showToast);
-const terminal = initTerminal({ openCaseDrawer, setTheme, setOrb, showToast, rendererName: heroOrb.renderer });
+setOrb(3); // Default to jaw-dropping Gyro Torus Core!
+const setHud = initHudOverlay(showToast);
+initKineticName();
+initLightbox();
+const terminal = initTerminal({ openCaseDrawer, setTheme, setOrb, setHud, showToast, rendererName: heroOrb.renderer });
 initCommandPalette({ setTheme, setOrb, terminal });
 initTelemetryAndSpy(heroOrb.renderer);
 initPointerReticle();
