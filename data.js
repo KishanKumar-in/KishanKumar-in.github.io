@@ -1,6 +1,6 @@
 /**
- * Single verified source of truth for Kishan Kumar's public portfolio.
- * Contains ONLY verified public shipped projects and factual metrics.
+ * Single verified source of truth for Kishan Kumar's v2.0 portfolio.
+ * ONLY verified public shipped products, repos, and factual metrics.
  */
 
 export const PROFILE = Object.freeze({
@@ -88,9 +88,7 @@ export const PROJECTS = Object.freeze([
     imageW: 1024,
     imageH: 640,
     imageAlt: "KagazFlow live landing page demonstrating PAN and bank document verification on WhatsApp",
-    plateTone: "#eef2ef",
     badge: "2.57 s latency",
-    featured: "wide",
     labId: "kagazflow",
     summary:
       "Built for Indian loan DSAs, CAs, and visa firms to catch blurry PAN photos, missing bank statement months, and password-locked PDFs right over WhatsApp before a lender sees them.",
@@ -107,7 +105,7 @@ export const PROJECTS = Object.freeze([
       "25 / 25 unit and negative security tests passing",
       "Strict CSP, HSTS, X-Frame-Options, and nosniff headers",
     ],
-    limits: "Pre-order/live validation workflow hosted on Vercel bom1; raw uploaded files stay strictly in memory.",
+    limits: "Raw uploaded files stay strictly in memory; pre-order/validation workflow runs on Vercel bom1.",
   },
   {
     id: "railsetu",
@@ -125,9 +123,12 @@ export const PROJECTS = Object.freeze([
     imageW: 1280,
     imageH: 800,
     imageAlt: "RailSetu Live home view showing Indian Railways waitlist advisor interface",
-    plateTone: "#eef1f6",
+    screens: [
+      { label: "Home", src: "./assets/railsetu-home.jpg", alt: "RailSetu Live home view" },
+      { label: "Predictor", src: "./assets/railsetu-predictor.jpg", alt: "RailSetu Live waitlist confirmation predictor" },
+      { label: "Split Ticket", src: "./assets/railsetu-split.jpg", alt: "RailSetu Live split-ticket planner with layover warning" },
+    ],
     badge: "SyntaxHacks 2026",
-    featured: "pair-left",
     labId: "railsetu",
     summary:
       "Solo SyntaxHacks 2026 web app that helps waitlisted Indian train passengers spot smarter alternate boarding stations, split-ticket combos, better classes, and Tatkal timing — installable in English and Hindi.",
@@ -135,7 +136,7 @@ export const PROJECTS = Object.freeze([
       "Official portals show only a bare waitlist number (e.g. WL 46) with no clue about nearby boarding quotas, short-hop splits, or class-by-class confirmation odds.",
     architecture: [
       "Transparent confirmation heuristic paired with a waitlist movement chart and step-by-step chart-preparation simulator.",
-      "Alternate boarding finder and split-ticket planner with layover warnings (e.g. 40-minute short layover alert).",
+      "Alternate boarding finder and split-ticket planner with explicit layover warnings (e.g. 40-minute short layover alert).",
       "Saved and shareable scenario comparison, demo PNR lookup, and Tatkal countdown with light/dark and Hindi/English themes.",
     ],
     highlights: [
@@ -161,9 +162,11 @@ export const PROJECTS = Object.freeze([
     imageW: 1280,
     imageH: 800,
     imageAlt: "SignBridge Live teacher console with shared classroom captions, gesture avatar, and cited student Q&A",
-    plateTone: "#f3f1ed",
+    screens: [
+      { label: "Teacher", src: "./assets/signbridge-teacher.jpg", alt: "SignBridge Live teacher console with cited answers and hand queue" },
+      { label: "Student", src: "./assets/signbridge-student.jpg", alt: "SignBridge Live synchronized student classroom view" },
+    ],
     badge: "Cosmo Hacks",
-    featured: "pair-right",
     labId: "signbridge",
     summary:
       "Built for deaf and hard-of-hearing students so nobody misses spoken explanations while taking notes. Syncs teacher captions, Hindi/English cues, illustrative gesture animation, and note-cited Q&A across tabs.",
@@ -194,9 +197,7 @@ export const PROJECTS = Object.freeze([
     urlLabel: "papertrail-three.vercel.app",
     repo: null,
     image: null,
-    plateTone: "#f3efe8",
     badge: "443 local tools",
-    featured: "lab-preview",
     labId: "papertrail",
     summary:
       "A free desk of 443 everyday work utilities — resume builder, bullet fixer, invoices, PDF editors, image converters, developer helpers, and privacy tools — executed strictly inside your browser.",
@@ -227,9 +228,7 @@ export const PROJECTS = Object.freeze([
     urlLabel: "trainify-umber.vercel.app",
     repo: null,
     image: null,
-    plateTone: "#edf0f3",
     badge: "Offline GPS",
-    featured: "lab-preview",
     labId: "trainify",
     summary:
       "Enter a 5-digit Indian Railways train number, class, and berth number to map viaducts, waterfalls, and coastlines to your exact coach window side, sun lighting angle, and tunnel dead zones.",
@@ -242,10 +241,10 @@ export const PROJECTS = Object.freeze([
     ],
     highlights: [
       "Solar azimuth and golden-hour scoring via suncalc + Open-Meteo",
-      "Community trackside pins with moderation triggers",
+      "5 cached scenic corridors (Kalka–Shimla, Mandovi, Shatabdi, Jan Shatabdi, Vskp–Krdl)",
       "Optional Gemini Flash-Lite shot-director tips with deterministic fallback",
     ],
-    limits: "Scenic sample corridor shown in the interactive lab below uses illustrative coordinates.",
+    limits: "Scenic sample corridor shown in the interactive lab uses illustrative coordinates.",
   },
   {
     id: "feezap",
@@ -260,9 +259,7 @@ export const PROJECTS = Object.freeze([
     urlLabel: "feezap.130-210-42-252.sslip.io",
     repo: null,
     image: null,
-    plateTone: "#eef2f4",
     badge: "PWA + APK",
-    featured: "index-only",
     labId: "feezap",
     summary:
       "Automated monthly fee collection, payment reminders, and UPI receipts for Indian gyms, coaching institutes, PGs/hostels, yoga/dance studios, and music academies.",
@@ -271,7 +268,7 @@ export const PROJECTS = Object.freeze([
     architecture: [
       "Separate Owner and Member/Student sign-in flows under one mobile-first interface.",
       "Captures each business's UPI ID once during onboarding to build direct payment links.",
-      "Ships as an installable Progressive Web App plus a downloadable Android APK.",
+      "Ships as an installable Progressive Web App plus a downloadable Android APK (/downloads/feezap.apk).",
     ],
     highlights: [
       "Supports 5 local recurring-fee categories out of the box",
@@ -296,9 +293,7 @@ export const PROJECTS = Object.freeze([
     imageW: 475,
     imageH: 810,
     imageAlt: "RideIt student-only account creation screen verifying university email domains",
-    plateTone: "#f0eff4",
     badge: "Domain-gated",
-    featured: "compact-right",
     labId: "rideit",
     summary:
       "An exclusive campus student network restricting registration strictly to verified university email domains.",
@@ -328,9 +323,7 @@ export const PROJECTS = Object.freeze([
     urlLabel: "kishankumar-in.github.io/support",
     repo: "https://github.com/KishanKumar-in/support",
     image: null,
-    plateTone: "#f4f2ee",
     badge: "Zero-secret static",
-    featured: "index-only",
     labId: "youpi",
     summary:
       "A Buy Me a Coffee style direct UPI support page hosted on GitHub Pages with zero API keys, webhook secrets, or payee UPI IDs exposed in the static frontend.",
@@ -371,6 +364,41 @@ export const KAGAZFLOW_PIPELINE = Object.freeze([
   { id: "redact", label: "PII scrub", metric: "Regex guard", title: "Defense-in-depth redaction", body: "Prompts forbid echoing full IDs; output regex masks accidental PAN, Aadhaar, and long bank account numbers before returning JSON." },
   { id: "redis", label: "Redis bom1", metric: "ap-south-1", title: "Atomic SHA-256 deduplication", body: "Upstash Redis in Mumbai stores reservations with SHA-256 phone/email deduplication and distributed rate limiting." },
   { id: "alert", label: "Ops alert", metric: "Fail-closed", title: "Telegram push + guarded /admin", body: "Instant Telegram Bot alert carries a reference ID, while /admin sits behind fail-closed HttpOnly session authentication." },
+]);
+
+export const KAGAZFLOW_CASES = Object.freeze([
+  {
+    id: "valid-pan",
+    label: "Clean PAN photo",
+    verdict: "PASS",
+    summary: "All 6 gates cleared in 2.57 s. Accidental PAN string scrubbed before JSON return.",
+    steps: ["pass", "pass", "pass", "pass", "pass", "pass"],
+    notes: ["1.8 MB JPEG in memory", "Header FF D8 FF E0 verified", "Sharp text & 4 corners ok", "PAN regex masked", "SHA-256 dedup stored bom1", "Telegram alert sent"],
+  },
+  {
+    id: "blurry",
+    label: "Motion-blurred photo",
+    verdict: "RETRY",
+    summary: "Detected low sharpness & cut edge. Asks borrower in Hinglish for a clearer photo.",
+    steps: ["pass", "pass", "warn", "pass", "skip", "skip"],
+    notes: ["940 KB PNG in memory", "PNG header verified", "Blur flagged — ask retake", "No raw ID echoed", "Not queued to lender", "No noisy alert"],
+  },
+  {
+    id: "encrypted-pdf",
+    label: "Password PDF",
+    verdict: "BLOCK 400",
+    summary: "Stopped at magic-byte gate before spending AI tokens. Prompts user to remove password.",
+    steps: ["pass", "block", "skip", "skip", "skip", "skip"],
+    notes: ["2.1 MB PDF in memory", "/Encrypt marker detected", "Skipped (0 AI cost)", "Skipped", "Skipped", "Skipped"],
+  },
+  {
+    id: "spoofed-svg",
+    label: "Spoofed .jpg (SVG)",
+    verdict: "BLOCK 400",
+    summary: "HTML/SVG XSS payload renamed to .jpg rejected immediately by real magic-byte check.",
+    steps: ["pass", "block", "skip", "skip", "skip", "skip"],
+    notes: ["18 KB in memory", "Header '<svg' rejected", "Never touches model", "Zero XSS reflection", "Rate counter updated", "Audit logged safely"],
+  },
 ]);
 
 export const CORRIDOR_SPOTS = Object.freeze([
@@ -433,34 +461,10 @@ export const YOUPI_STAGES = Object.freeze([
 ]);
 
 export const IMPACT_CARDS = Object.freeze([
-  {
-    num: "8",
-    label: "Live public products",
-    backTitle: "Shipped & reachable",
-    backBody: "Papertrail, KagazFlow, Trainify, RailSetu Live, SignBridge Live, FeeZap, RideIt, and Coffee for Kishan (YouPI-PG).",
-    foot: "Public repos & live URLs only",
-  },
-  {
-    num: "443",
-    label: "Browser-local tools",
-    backTitle: "Inside Papertrail",
-    backBody: "11 categories: Dev (90), Images (76), Writing (66), Numbers (63), Design (33), Business (32), Data (25), PDF (23), Privacy (18), Career (11), Files (6).",
-    foot: "Zero uploads · zero accounts",
-  },
-  {
-    num: "2.57 s",
-    label: "Vision JSON latency",
-    backTitle: "KagazFlow pipeline",
-    backBody: "Live Gemini 3.5 Flash-Lite structured inspection after in-memory magic-byte filtering and before regex PII redaction.",
-    foot: "Hosted in Mumbai (bom1)",
-  },
-  {
-    num: "25 / 25",
-    label: "Security tests passing",
-    backTitle: "Fail-closed hardening",
-    backBody: "Covers mass assignment, spoofed SVG/HTML uploads, encrypted PDF rejection, rate limits, and HttpOnly admin auth.",
-    foot: "Verified in KagazFlow suite",
-  },
+  { num: "8", label: "Live public products", backTitle: "Shipped & reachable", backBody: "Papertrail, KagazFlow, Trainify, RailSetu Live, SignBridge Live, FeeZap, RideIt, and Coffee for Kishan (YouPI-PG).", foot: "Public repos & live URLs only" },
+  { num: "443", label: "Browser-local tools", backTitle: "Inside Papertrail", backBody: "11 categories: Dev (90), Images (76), Writing (66), Numbers (63), Design (33), Business (32), Data (25), PDF (23), Privacy (18), Career (11), Files (6).", foot: "Zero uploads · zero accounts" },
+  { num: "2.57 s", label: "Vision JSON latency", backTitle: "KagazFlow pipeline", backBody: "Live Gemini 3.5 Flash-Lite structured inspection after in-memory magic-byte filtering and before regex PII redaction.", foot: "Hosted in Mumbai (bom1)" },
+  { num: "25 / 25", label: "Security tests passing", backTitle: "Fail-closed hardening", backBody: "Covers mass assignment, spoofed SVG/HTML uploads, encrypted PDF rejection, rate limits, and HttpOnly admin auth.", foot: "Verified in KagazFlow suite" },
 ]);
 
 export const VISION_LINES = Object.freeze([
@@ -504,28 +508,85 @@ export const TRACKS = Object.freeze([
 ]);
 
 export const FAQS = Object.freeze([
-  {
-    q: "Are all 8 products shown here live and verifiable?",
-    a: "Yes. Every project links directly to its live URL, and open-source projects link to their public GitHub repos. RailSetu Live and SignBridge Live explicitly flag their built-in demo datasets.",
-  },
-  {
-    q: "What stack do you reach for first?",
-    a: "Next.js App Router, React 19, TypeScript, Tailwind CSS, PostgreSQL/Supabase (with PostGIS for geo work), and Upstash Redis in Mumbai (bom1). When a static zero-build site is faster and safer, I ship plain HTML, CSS, and ES modules.",
-  },
-  {
-    q: "How do you handle sensitive files and AI privacy?",
-    a: "Keep it local whenever possible — Papertrail runs 443 tools strictly in-browser. When AI must run server-side (KagazFlow), files stay in memory, magic bytes block spoofed payloads, and regex scrubs accidental IDs before returning JSON.",
-  },
-  {
-    q: "Why do RailSetu Live and SignBridge Live show disclaimers?",
-    a: "Honest engineering matters. RailSetu Live uses illustrative data rather than IRCTC live APIs, and SignBridge Live uses illustrative gesture cues that cannot replace a human ISL interpreter.",
-  },
-  {
-    q: "How do payments work on your static support page?",
-    a: "Coffee for Kishan runs on GitHub Pages with zero API keys or UPI IDs in the repo. A server-side bridge talks to self-hosted YouPI-PG, verifies raw-body HMAC-SHA256 webhooks, and gates fulfillment behind reconciliation.",
-  },
-  {
-    q: "What is the fastest way to start working together?",
-    a: "Use the brief composer below to copy a structured summary or launch a pre-filled email to kishan.kumar.in@outlook.com with your problem, timeline, and any existing link.",
-  },
+  { q: "Are all 8 products shown here live and verifiable?", a: "Yes. Every project links directly to its live URL, and open-source projects link to their public GitHub repos. RailSetu Live and SignBridge Live explicitly flag their built-in demo datasets." },
+  { q: "What stack do you reach for first?", a: "Next.js App Router, React 19, TypeScript, Tailwind CSS, PostgreSQL/Supabase (with PostGIS for geo work), and Upstash Redis in Mumbai (bom1). When a static zero-build site is faster and safer, I ship plain HTML, CSS, and ES modules." },
+  { q: "How do you handle sensitive files and AI privacy?", a: "Keep it local whenever possible — Papertrail runs 443 tools strictly in-browser. When AI must run server-side (KagazFlow), files stay in memory, magic bytes block spoofed payloads, and regex scrubs accidental IDs before returning JSON." },
+  { q: "Why do RailSetu Live and SignBridge Live show disclaimers?", a: "Honest engineering matters. RailSetu Live uses illustrative data rather than IRCTC live APIs, and SignBridge Live uses illustrative gesture cues that cannot replace a human ISL interpreter." },
+  { q: "How do payments work on your static support page?", a: "Coffee for Kishan runs on GitHub Pages with zero API keys or UPI IDs in the repo. A server-side bridge talks to self-hosted YouPI-PG, verifies raw-body HMAC-SHA256 webhooks, and gates fulfillment behind reconciliation." },
+  { q: "What is the fastest way to start working together?", a: "Use the brief composer below, download the recruiter/project summary, press ~ to inspect via the terminal, or email kishan.kumar.in@outlook.com directly." },
 ]);
+
+/* Interactive Architecture Constellation Graph (4 layers -> 8 products) */
+export const ARCH_LAYERS = Object.freeze([
+  { id: "L1", label: "01 · Client-Local", x: 130, color: "#93c5fd" },
+  { id: "L2", label: "02 · Edge & PWA", x: 375, color: "#c4b5fd" },
+  { id: "L3", label: "03 · AI & Vision", x: 625, color: "#f9a8d4" },
+  { id: "L4", label: "04 · Trust & UPI", x: 870, color: "#6ee7b7" },
+]);
+
+export const ARCH_NODES = Object.freeze([
+  { id: "papertrail", label: "Papertrail", sub: "443 local tools", col: 0, y: 110, desc: "Zero-upload client-side JS + localStorage workspace." },
+  { id: "crypto", label: "Web Crypto / SW", sub: "Offline-first", col: 0, y: 230, desc: "Browser SHA-256, IndexedDB packs & service workers." },
+  { id: "pdfjs", label: "PDF.js / Speech", sub: "Local parsing", col: 0, y: 345, desc: "Local PDF retrieval & Web Speech (en-IN / hi-IN)." },
+
+  { id: "trainify", label: "Trainify", sub: "PostGIS · MapLibre", col: 1, y: 110, desc: "Directed route polylines + offline SVG dead-reckoning." },
+  { id: "railsetu", label: "RailSetu Live", sub: "PWA · EN/HI", col: 1, y: 230, desc: "Waitlist heuristic, alternate boarding & split tickets." },
+  { id: "rideit", label: "RideIt", sub: "Domain auth", col: 1, y: 345, desc: "Verified @cuchd.in / @cumail.in student network." },
+
+  { id: "kagazflow", label: "KagazFlow", sub: "Gemini 3.5 · 2.57s", col: 2, y: 145, desc: "In-memory magic-byte gate + structured JSON vision." },
+  { id: "signbridge", label: "SignBridge Live", sub: "546 gesture cues", col: 2, y: 300, desc: "Dual-tab BroadcastChannel sync + cited classroom Q&A." },
+
+  { id: "feezap", label: "FeeZap", sub: "PWA + APK · UPI", col: 3, y: 110, desc: "Monthly fee reminders & direct UPI receipts." },
+  { id: "redis", label: "Redis bom1", sub: "SHA-256 dedup", col: 3, y: 230, desc: "Mumbai rate limits, PII regex & 25/25 security tests." },
+  { id: "youpi", label: "YouPI-PG", sub: "HMAC-SHA256", col: 3, y: 345, desc: "Zero-secret static page -> Oracle bridge -> CSV/UTR." },
+]);
+
+export const ARCH_EDGES = Object.freeze([
+  ["papertrail", "crypto"],
+  ["crypto", "trainify"],
+  ["crypto", "railsetu"],
+  ["pdfjs", "signbridge"],
+  ["trainify", "kagazflow"],
+  ["kagazflow", "redis"],
+  ["signbridge", "crypto"],
+  ["feezap", "youpi"],
+  ["rideit", "redis"],
+  ["railsetu", "feezap"],
+  ["youpi", "redis"],
+  ["papertrail", "pdfjs"],
+]);
+
+export const MARQUEE_ITEMS = Object.freeze([
+  "KagazFlow · 2.57 s",
+  "Papertrail · 443 Local Tools",
+  "RailSetu Live · SyntaxHacks 2026",
+  "SignBridge Live · Cosmo Hacks",
+  "Trainify · Supabase PostGIS",
+  "FeeZap · PWA + Android APK",
+  "RideIt · Domain-Gated Auth",
+  "YouPI-PG · HMAC-SHA256",
+  "Upstash Redis · Mumbai bom1",
+  "WebGL2 · Zero-Build ESM",
+]);
+
+export function buildPlainTextSummary() {
+  const lines = [
+    `${PROFILE.name} — ${PROFILE.role}`,
+    `Location: ${PROFILE.location}`,
+    `Portfolio: ${PROFILE.siteUrl}`,
+    `Email: ${PROFILE.email}`,
+    `GitHub: ${PROFILE.github}`,
+    `LinkedIn: ${PROFILE.linkedin}`,
+    "",
+    "VERIFIED PUBLIC SHIPPED PRODUCTS (8)",
+    "-------------------------------------",
+    ...PROJECTS.map(
+      (p, i) =>
+        `${i + 1}. ${p.name} (${p.category} · ${p.status})\n   Live: ${p.url}${p.repo ? `\n   Repo: ${p.repo}` : ""}\n   Stack: ${p.stack}\n   ${p.tagline}`
+    ),
+    "",
+    "Note: RailSetu Live and SignBridge Live explicitly use illustrative demo datasets.",
+    "Exported directly from https://kishankumar-in.github.io/",
+  ];
+  return lines.join("\n");
+}

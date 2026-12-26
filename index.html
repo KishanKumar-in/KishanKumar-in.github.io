@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#050608" />
+    <meta name="theme-color" content="#f4f4f1" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta
       http-equiv="Content-Security-Policy"
@@ -12,10 +12,13 @@
     <title>Kishan Kumar — Product Engineer &amp; Builder</title>
     <meta
       name="description"
-      content="Portfolio of Kishan Kumar — independent product engineer in India shipping 8 live products across privacy-first browser tools, AI WhatsApp automation, Indian Railways software, accessibility captions, and self-hosted UPI flows."
+      content="Portfolio of Kishan Kumar — independent product engineer in India shipping 8 live products across browser-local utilities, AI WhatsApp automation, Indian Railways software, accessibility captions, and self-hosted UPI flows."
     />
     <link rel="canonical" href="https://kishankumar-in.github.io/" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+
+    <!-- Pre-paint theme polarity resolver (external file, strict CSP safe) -->
+    <script src="./theme-init.js"></script>
 
     <!-- Open Graph & Twitter Cards -->
     <meta property="og:title" content="Kishan Kumar — Product Engineer &amp; Builder" />
@@ -35,7 +38,6 @@
     />
     <meta name="twitter:image" content="https://kishankumar-in.github.io/assets/kagazflow.png" />
 
-    <!-- Google Fonts: Space Grotesk + Inter + JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -44,7 +46,6 @@
     />
     <link rel="stylesheet" href="./styles.css" />
 
-    <!-- Structured Data (GEO & Search) -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -94,11 +95,11 @@
     <a class="skip-link" href="#mainContent">Skip to content</a>
     <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
-    <!-- Desktop difference-blend crosshair reticle -->
+    <!-- Smart Difference Crosshair Reticle + Contextual Label Pill -->
     <div class="reticle" id="reticle" aria-hidden="true">
       <div class="reticle-h"></div>
       <div class="reticle-v"></div>
-      <div class="reticle-dot"></div>
+      <div class="reticle-dot"><span class="reticle-label" id="reticleLabel"></span></div>
     </div>
 
     <!-- Top Architectural Header -->
@@ -111,6 +112,7 @@
 
         <nav class="top-nav" aria-label="Primary">
           <a href="#work">Work</a>
+          <a href="#architecture">Systems</a>
           <a href="#labs">Labs</a>
           <a href="#capabilities">Capabilities</a>
           <a href="#index">Index</a>
@@ -118,6 +120,15 @@
         </nav>
 
         <div class="header-actions">
+          <button type="button" class="tool-chip" data-toggle-sound aria-pressed="false" aria-label="Toggle subtle interface sound">
+            <span class="sound-label">Sound</span>
+          </button>
+          <button type="button" class="tool-chip" data-toggle-theme aria-pressed="false" aria-label="Switch to Obsidian dark mode">
+            <span class="theme-label">Dark</span>
+          </button>
+          <button type="button" class="tool-chip" data-open-term aria-label="Open Kishan OS terminal">
+            <kbd>~</kbd>
+          </button>
           <button type="button" class="cmd-chip" data-open-cmd aria-label="Open command palette">
             <span>Jump</span>
             <kbd>⌘&nbsp;K</kbd>
@@ -142,51 +153,54 @@
     <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
       <nav class="mobile-nav-list" aria-label="Mobile navigation">
         <a href="#work">Work (8)</a>
-        <a href="#build">How I build</a>
+        <a href="#architecture">Architecture</a>
         <a href="#labs">Interactive labs</a>
         <a href="#capabilities">Capabilities</a>
         <a href="#index">Work index</a>
         <a href="#contact">Contact</a>
       </nav>
       <div class="mobile-drawer-foot">
+        <div class="mobile-toggles">
+          <button type="button" class="pill-btn pill-outline pill-sm" data-toggle-theme><span class="theme-label">Dark</span></button>
+          <button type="button" class="pill-btn pill-outline pill-sm" data-open-term>Terminal</button>
+        </div>
         <button type="button" class="pill-btn pill-dark" data-copy-email>Copy email</button>
-        <a class="pill-btn pill-outline" href="https://github.com/KishanKumar-in" target="_blank" rel="noopener noreferrer">GitHub (@KishanKumar-in)</a>
       </div>
     </div>
 
     <main id="mainContent">
-      <!-- 1. Hero Optical Stage + Scroll Vault Reveal -->
+      <!-- 1. Hero Optical Stage (Silky Raymarched SDF Liquid-Glass Sculpture) -->
       <section class="hero-track" id="heroTrack" aria-label="Introduction">
         <div class="hero-sticky">
-          <!-- Underlying Dark 2x2 Flagship Vault -->
+          <!-- Full-Clarity Cinema Scroll Vault -->
           <div class="hero-vault" id="heroVault" aria-hidden="true">
             <div class="vault-head">
               <h2>Flagship releases · 2026</h2>
-              <span class="vault-meta tabular">Scroll to explore 8 live apps</span>
+              <span class="vault-meta tabular">Hover to tilt · Click to inspect</span>
             </div>
             <div class="vault-grid">
-              <button type="button" class="vault-card" data-open-case="kagazflow">
+              <button type="button" class="vault-card tilt-card" data-cursor="INSPECT" data-open-case="kagazflow">
                 <img src="./assets/kagazflow.png" alt="" width="1024" height="640" decoding="async" />
                 <span class="vault-card-copy">
                   <span>AI &amp; Systems · 2.57 s latency</span>
                   <strong>KagazFlow</strong>
                 </span>
               </button>
-              <button type="button" class="vault-card" data-open-case="railsetu">
+              <button type="button" class="vault-card tilt-card" data-cursor="INSPECT" data-open-case="railsetu">
                 <img src="./assets/railsetu-predictor.jpg" alt="" width="1280" height="800" loading="lazy" decoding="async" />
                 <span class="vault-card-copy">
                   <span>Transit &amp; Civic · SyntaxHacks 2026</span>
                   <strong>RailSetu Live</strong>
                 </span>
               </button>
-              <button type="button" class="vault-card" data-open-case="signbridge">
+              <button type="button" class="vault-card tilt-card" data-cursor="INSPECT" data-open-case="signbridge">
                 <img src="./assets/signbridge-teacher.jpg" alt="" width="1280" height="800" loading="lazy" decoding="async" />
                 <span class="vault-card-copy">
                   <span>Accessibility · Cosmo Hacks</span>
                   <strong>SignBridge Live</strong>
                 </span>
               </button>
-              <button type="button" class="vault-card" data-open-case="rideit">
+              <button type="button" class="vault-card tilt-card" data-cursor="INSPECT" data-open-case="rideit">
                 <img src="./assets/rideit.png" alt="" width="475" height="810" loading="lazy" decoding="async" />
                 <span class="vault-card-copy">
                   <span>Campus Network · Domain-gated</span>
@@ -196,7 +210,7 @@
             </div>
           </div>
 
-          <!-- Top White Swiss Optical Hero Surface -->
+          <!-- Top Primary Optical Hero Surface -->
           <div class="hero-surface" id="heroSurface">
             <div class="hero-grid-lines" aria-hidden="true">
               <span class="reg-dot c"></span>
@@ -206,11 +220,7 @@
               <span class="reg-dot br"></span>
             </div>
 
-            <div class="hero-orb-wrap" aria-hidden="true">
-              <canvas id="heroOrbCanvas" class="hero-orb-canvas" width="760" height="760"></canvas>
-            </div>
-
-            <div class="container hero-top">
+            <div class="hero-top container">
               <ul class="hero-disciplines arrive-1" aria-label="Focus areas">
                 <li>Web Systems</li>
                 <li>AI Automation</li>
@@ -225,9 +235,27 @@
                   WhatsApp AI verification, and civic software that holds up offline.
                 </p>
                 <div class="hero-cta-row">
-                  <a class="pill-btn pill-dark magnetic" href="#work">Explore work</a>
-                  <a class="pill-btn pill-outline" href="#labs">Try live labs</a>
+                  <a class="pill-btn pill-dark magnetic" href="#work" data-cursor="VIEW">Explore work</a>
+                  <a class="pill-btn pill-outline" href="#labs" data-cursor="PLAY">Try live labs</a>
                 </div>
+              </div>
+            </div>
+
+            <!-- Centered Raymarched SDF Sculpture + Live Material Pill -->
+            <div class="hero-centerpiece">
+              <div class="hero-orb-wrap" aria-hidden="true">
+                <canvas id="heroOrbCanvas" class="hero-orb-canvas" width="900" height="900"></canvas>
+              </div>
+              <div class="orb-switcher" id="orbSwitcher" role="radiogroup" aria-label="Sculpture shader material">
+                <button type="button" role="radio" aria-checked="true" tabindex="0" class="orb-pill active" data-orb-mode="0">
+                  <i class="sw sw-glass" aria-hidden="true"></i>Glass
+                </button>
+                <button type="button" role="radio" aria-checked="false" tabindex="-1" class="orb-pill" data-orb-mode="1">
+                  <i class="sw sw-chrome" aria-hidden="true"></i>Chrome
+                </button>
+                <button type="button" role="radio" aria-checked="false" tabindex="-1" class="orb-pill" data-orb-mode="2">
+                  <i class="sw sw-prism" aria-hidden="true"></i>Prism
+                </button>
               </div>
             </div>
 
@@ -236,19 +264,26 @@
                 <span>Kishan</span>
                 <span>Kumar</span>
               </h1>
-              <div class="hero-split-meta">
-                <span>India · Independent product engineer</span>
-                <span class="mono tabular">8 live products · © 2026</span>
+              <div class="hero-telemetry">
+                <span class="tel-item"><i class="live-dot" aria-hidden="true"></i> 8 / 8 systems live</span>
+                <span class="tel-item mono tabular" data-ist-clock>--:--:-- IST</span>
+                <span class="tel-item mono">Render: <strong data-renderer-badge>WebGL2</strong></span>
+                <button type="button" class="tel-btn mono" data-open-term>Open terminal (~)</button>
               </div>
             </div>
           </div>
         </div>
       </section>
 
+      <!-- Seamless Velocity Marquee Ribbon -->
+      <div class="marquee-band" aria-label="Shipped systems overview">
+        <div class="marquee-track" id="marqueeTrack"></div>
+      </div>
+
       <!-- Curved arch into alabaster Work showcase -->
       <div class="arch-bridge bg-dark to-paper" aria-hidden="true"><div class="arch-curve"></div></div>
 
-      <!-- 2. Selected Work Showcase (Verified screenshots + crisp specs) -->
+      <!-- 2. Selected Work Showcase (Multi-Screen Real Galleries + 3D Spotlight Tilt) -->
       <section class="band band-paper" id="work">
         <div class="container">
           <div class="section-row reveal">
@@ -258,20 +293,20 @@
             </div>
             <div>
               <p class="section-lead">
-                Real deployed software across AI verification, Indian Railways, classroom
-                accessibility, browser-local utilities, and zero-secret UPI payments.
+                Flip between live production views inside RailSetu and SignBridge, inspect
+                architecture notes, or launch any app straight from its plate.
               </p>
             </div>
           </div>
 
           <div class="showcase-grid">
             <!-- Plate 1: Full-width KagazFlow -->
-            <article class="plate tone-sage reveal">
+            <article class="plate tone-sage tilt-card reveal" data-cursor="INSPECT">
               <div class="plate-browser">
-                <div class="plate-chrome" aria-hidden="true">
-                  <span class="chrome-dots"><i></i><i></i><i></i></span>
+                <div class="plate-chrome">
+                  <span class="chrome-dots" aria-hidden="true"><i></i><i></i><i></i></span>
                   <span>kagazflow.vercel.app</span>
-                  <span>bom1</span>
+                  <span>bom1 · live</span>
                 </div>
                 <div class="plate-img">
                   <img
@@ -302,15 +337,15 @@
               </div>
             </article>
 
-            <!-- Plate 2: Asymmetric Pair Left — RailSetu Live -->
-            <article class="plate span-7 tone-ice reveal">
+            <!-- Plate 2: RailSetu Live (3 REAL Interactive Screens!) -->
+            <article class="plate span-7 tone-ice tilt-card reveal">
               <div class="plate-browser">
-                <div class="plate-chrome" aria-hidden="true">
-                  <span class="chrome-dots"><i></i><i></i><i></i></span>
-                  <span>railsetu-live.vercel.app</span>
+                <div class="plate-chrome">
+                  <span class="chrome-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <div class="screen-tabs" data-gallery-for="railsetu" role="group" aria-label="RailSetu Live views"></div>
                   <span>Demo data</span>
                 </div>
-                <div class="plate-img">
+                <div class="plate-img" data-cursor="INSPECT">
                   <img
                     src="./assets/railsetu-home.jpg"
                     alt="RailSetu Live home view for waitlisted Indian train ticket guidance"
@@ -328,7 +363,7 @@
                     <span class="plate-pill">SyntaxHacks 2026</span>
                   </div>
                   <p class="plate-desc">
-                    Waitlist advisor, alternate boarding finder, split-ticket layover warnings, and Tatkal countdown in English &amp; Hindi.
+                    Waitlist predictor, alternate boarding finder, and split-ticket layover warnings in English &amp; Hindi.
                   </p>
                 </div>
                 <div class="plate-actions">
@@ -338,11 +373,11 @@
               </div>
             </article>
 
-            <!-- Plate 3: Asymmetric Pair Right — RideIt (Portrait frame) -->
-            <article class="plate span-5 tone-mist reveal">
+            <!-- Plate 3: RideIt -->
+            <article class="plate span-5 tone-mist tilt-card reveal">
               <div class="plate-browser">
-                <div class="plate-chrome" aria-hidden="true">
-                  <span class="chrome-dots"><i></i><i></i><i></i></span>
+                <div class="plate-chrome">
+                  <span class="chrome-dots" aria-hidden="true"><i></i><i></i><i></i></span>
                   <span>ride-it-mauve.vercel.app</span>
                   <span>Auth</span>
                 </div>
@@ -374,15 +409,15 @@
               </div>
             </article>
 
-            <!-- Plate 4: SignBridge Live -->
-            <article class="plate span-7 tone-sand reveal">
+            <!-- Plate 4: SignBridge Live (2 REAL Interactive Screens!) -->
+            <article class="plate span-7 tone-sand tilt-card reveal">
               <div class="plate-browser">
-                <div class="plate-chrome" aria-hidden="true">
-                  <span class="chrome-dots"><i></i><i></i><i></i></span>
-                  <span>signbridge-live-xi.vercel.app</span>
+                <div class="plate-chrome">
+                  <span class="chrome-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <div class="screen-tabs" data-gallery-for="signbridge" role="group" aria-label="SignBridge Live views"></div>
                   <span>EN / HI</span>
                 </div>
-                <div class="plate-img">
+                <div class="plate-img" data-cursor="INSPECT">
                   <img
                     src="./assets/signbridge-teacher.jpg"
                     alt="SignBridge Live teacher console with shared classroom captions, gesture avatar, and student questions"
@@ -411,10 +446,10 @@
             </article>
 
             <!-- Plate 5: Papertrail Spec Plate -->
-            <article class="plate span-5 tone-cream reveal">
+            <article class="plate span-5 tone-cream tilt-card reveal">
               <div class="plate-browser">
-                <div class="plate-chrome" aria-hidden="true">
-                  <span class="chrome-dots"><i></i><i></i><i></i></span>
+                <div class="plate-chrome">
+                  <span class="chrome-dots" aria-hidden="true"><i></i><i></i><i></i></span>
                   <span>papertrail-three.vercel.app</span>
                   <span>Local</span>
                 </div>
@@ -422,7 +457,7 @@
                   <span class="micro-tag">Browser-local suite</span>
                   <strong class="plate-spec-num tabular">443 tools</strong>
                   <p class="plate-desc">
-                    Free tools for everyday work — resumes, PDFs, images, writing, math, and privacy utilities executed without uploading a byte.
+                    Resumes, PDFs, images, writing, math, and privacy utilities running inside your browser with zero uploads.
                   </p>
                   <div class="plate-spec-grid tabular">
                     <span>Developer 90</span>
@@ -440,7 +475,6 @@
                     <h3>Papertrail</h3>
                     <span class="plate-pill">Zero tracking</span>
                   </div>
-                  <p class="plate-desc">No accounts, no uploads, no paywalls.</p>
                 </div>
                 <div class="plate-actions">
                   <button type="button" class="pill-btn pill-dark pill-sm" data-open-case="papertrail">Case notes</button>
@@ -449,11 +483,11 @@
               </div>
             </article>
 
-            <!-- Plate 6: RailSetu Split Closeup + Trainify/FeeZap/YouPI row -->
-            <article class="plate span-6 tone-ice reveal">
+            <!-- Plate 6: Trainify + Plate 7: Fintech Pair -->
+            <article class="plate span-6 tone-ice tilt-card reveal">
               <div class="plate-browser">
-                <div class="plate-chrome" aria-hidden="true">
-                  <span class="chrome-dots"><i></i><i></i><i></i></span>
+                <div class="plate-chrome">
+                  <span class="chrome-dots" aria-hidden="true"><i></i><i></i><i></i></span>
                   <span>trainify-umber.vercel.app</span>
                   <span>PostGIS</span>
                 </div>
@@ -461,7 +495,7 @@
                   <span class="micro-tag">Offline rail spotter</span>
                   <strong class="plate-spec-num">Trainify</strong>
                   <p class="plate-desc">
-                    Seat-aware scenic shot planner across 9 Indian Railways coach classes (SL–VS) with suncalc azimuth, Open-Meteo forecasts, and IndexedDB tunnel dead-reckoning.
+                    Seat-aware scenic shot planner across 9 Indian Railways coach classes (SL–VS) with suncalc azimuth, Open-Meteo forecasts, and IndexedDB dead-reckoning.
                   </p>
                   <div class="plate-spec-grid">
                     <span>Kalka–Shimla</span>
@@ -472,10 +506,7 @@
                 </div>
               </div>
               <div class="plate-foot">
-                <div class="plate-title-row">
-                  <h3>Trainify</h3>
-                  <span class="plate-pill">Offline GPS</span>
-                </div>
+                <div class="plate-title-row"><h3>Trainify</h3><span class="plate-pill">Offline GPS</span></div>
                 <div class="plate-actions">
                   <button type="button" class="pill-btn pill-dark pill-sm" data-open-case="trainify">Case notes</button>
                   <a class="pill-btn pill-outline pill-sm" href="https://trainify-umber.vercel.app" target="_blank" rel="noopener noreferrer">Open site ↗</a>
@@ -483,10 +514,10 @@
               </div>
             </article>
 
-            <article class="plate span-6 tone-stone reveal">
+            <article class="plate span-6 tone-stone tilt-card reveal">
               <div class="plate-browser">
-                <div class="plate-chrome" aria-hidden="true">
-                  <span class="chrome-dots"><i></i><i></i><i></i></span>
+                <div class="plate-chrome">
+                  <span class="chrome-dots" aria-hidden="true"><i></i><i></i><i></i></span>
                   <span>feezap &amp; support/</span>
                   <span>UPI</span>
                 </div>
@@ -494,7 +525,7 @@
                   <span class="micro-tag">Indian payment flows</span>
                   <strong class="plate-spec-num">FeeZap + YouPI-PG</strong>
                   <p class="plate-desc">
-                    Recurring fee reminders &amp; UPI receipts (PWA + Android APK) alongside a zero-secret static tip page backed by HMAC-SHA256 webhook reconciliation.
+                    Recurring fee reminders &amp; UPI receipts (PWA + Android APK) paired with a zero-secret static tip page backed by HMAC-SHA256 webhook reconciliation.
                   </p>
                   <div class="plate-spec-grid">
                     <span>Owner + Member PWA</span>
@@ -505,10 +536,7 @@
                 </div>
               </div>
               <div class="plate-foot">
-                <div class="plate-title-row">
-                  <h3>Fintech pair</h3>
-                  <span class="plate-pill">2 live apps</span>
-                </div>
+                <div class="plate-title-row"><h3>Fintech pair</h3><span class="plate-pill">2 live apps</span></div>
                 <div class="plate-actions">
                   <button type="button" class="pill-btn pill-dark pill-sm" data-open-case="feezap">FeeZap</button>
                   <button type="button" class="pill-btn pill-outline pill-sm" data-open-case="youpi-support">YouPI-PG</button>
@@ -519,80 +547,85 @@
         </div>
       </section>
 
-      <!-- Curved arch into pure white Bento -->
-      <div class="arch-bridge bg-paper to-light" aria-hidden="true"><div class="arch-curve"></div></div>
+      <!-- Curved arch into Obsidian Architecture Constellation -->
+      <div class="arch-bridge bg-paper to-dark" aria-hidden="true"><div class="arch-curve"></div></div>
 
-      <!-- 3. How I Build Optical Bento -->
-      <section class="band band-light" id="build">
+      <!-- 3. Interactive Architecture Constellation (#architecture) -->
+      <section class="band band-dark" id="architecture">
         <div class="container">
           <div class="section-row reveal">
             <div>
-              <p class="micro-tag">(Approach)</p>
-              <h2 class="section-h2">Built with focus, proof, and local-first defaults.</h2>
+              <p class="micro-tag">(System topology)</p>
+              <h2 class="section-h2">How every product connects.</h2>
             </div>
             <p class="section-lead">
-              Clean interfaces are only half the job. Each shipped product pairs calm UX with strict
-              privacy boundaries, clear failure states, and real deployment checks.
+              Hover or select any node below to trace data flow paths across client-local compute,
+              edge PWAs, AI vision gates, and verification/UPI infrastructure.
             </p>
           </div>
 
-          <div class="bento-grid reveal">
+          <div class="constellation-shell reveal">
+            <svg
+              id="constellationSvg"
+              class="constellation-svg"
+              viewBox="0 0 1000 430"
+              role="region"
+              aria-label="Interactive architecture topology linking 4 engineering layers to 8 shipped products"
+            ></svg>
+            <div class="constellation-info" id="constellationInfo" aria-live="polite"></div>
+          </div>
+
+          <div class="bento-grid compact-bento reveal">
             <article class="bento-card bento-dark">
               <canvas id="bentoContourCanvas" class="bento-bg-canvas" width="520" height="360" aria-hidden="true"></canvas>
               <p class="micro-tag">Location &amp; edge</p>
               <div>
                 <h3>India (IST) · Mumbai bom1</h3>
-                <p>Built for real-world Indian edge cases: Hinglish chat phrasing, UPI links, tunnel dropouts, and low-latency regional storage.</p>
+                <p>Hinglish chat phrasing, UPI links, tunnel dropouts, and low-latency regional Redis.</p>
               </div>
             </article>
-
-            <article class="bento-card bento-glass">
+            <article class="bento-card bento-dark-glass">
               <p class="micro-tag">Collaboration · Illustrative flow</p>
               <div class="collab-thread">
-                <span class="bubble them">Borrowers ignore login portals. Can we check PAN photos straight on WhatsApp?</span>
-                <span class="bubble me">Magic-byte gate + Gemini JSON in memory. Blurry shots reply in Hinglish under 3 s.</span>
-                <span class="bubble them">What about accidental IDs in logs?</span>
-                <span class="bubble me">Scrubbed by regex before returning JSON. Zero raw files saved.</span>
+                <span class="bubble them">Borrowers ignore login portals. Can we check PAN photos on WhatsApp?</span>
+                <span class="bubble me">Magic-byte gate + Gemini JSON in memory. Hinglish reply under 3 s.</span>
+                <span class="bubble me">Accidental IDs scrubbed by regex before JSON returns.</span>
               </div>
             </article>
-
-            <article class="bento-card bento-light">
-              <p class="micro-tag">Verified engineering proof</p>
+            <article class="bento-card bento-dark-stats">
+              <p class="micro-tag">Verified output</p>
               <div class="bento-stats-list tabular">
-                <div><strong>443</strong><span>Local browser tools</span></div>
-                <div><strong>2.57 s</strong><span>Vision JSON latency</span></div>
-                <div><strong>25 / 25</strong><span>Security tests pass</span></div>
-                <div><strong>546</strong><span>SignBridge cue entries</span></div>
+                <div><strong>443</strong><span>Local tools</span></div>
+                <div><strong>2.57 s</strong><span>Vision JSON</span></div>
+                <div><strong>25 / 25</strong><span>Security pass</span></div>
+                <div><strong>546</strong><span>Gesture cues</span></div>
               </div>
-              <a class="pill-btn pill-dark pill-sm" href="#contact">Start a project</a>
+              <button type="button" class="pill-btn pill-light pill-sm" data-download-summary>Download summary (.txt)</button>
             </article>
           </div>
         </div>
       </section>
 
-      <!-- Curved arch into obsidian Kinetic Vision -->
-      <div class="arch-bridge bg-light to-dark" aria-hidden="true"><div class="arch-curve"></div></div>
-
-      <!-- 4. Kinetic Vision Sticky Sequence (Compact 210vh) -->
+      <!-- 4. Kinetic Vision Stage with 3D Particle Warp Field -->
       <section class="vision-track" id="vision" aria-label="Builder principles">
         <div class="vision-sticky">
-          <canvas id="visionContourCanvas" class="vision-canvas" width="1440" height="900" aria-hidden="true"></canvas>
+          <canvas id="visionWarpCanvas" class="vision-canvas" width="1440" height="900" aria-hidden="true"></canvas>
           <div class="container vision-top">
-            <span>(Principles)</span>
+            <span>(Principles · 3D Warp Lattice)</span>
             <span id="visionCounter" class="tabular">01 / 04</span>
           </div>
           <div class="container vision-stage" id="visionStatements"></div>
           <div class="container vision-bot">
-            <span>Scroll to advance</span>
+            <div class="vision-progress" id="visionProgress" aria-label="Jump to principle"></div>
             <span>Kishan Kumar · 2026</span>
           </div>
         </div>
       </section>
 
-      <!-- Curved arch into Interactive Labs Matrix -->
+      <!-- Curved arch into Interactive Labs -->
       <div class="arch-bridge bg-dark to-light" aria-hidden="true"><div class="arch-curve"></div></div>
 
-      <!-- 5. Single-Active Interactive Labs Matrix (All 8 shipped products!) -->
+      <!-- 5. Interactive Labs Matrix (All 8 products — Live SHA-256 + 4-Case Gate Sim!) -->
       <section class="band band-light" id="labs">
         <div class="container">
           <div class="section-row reveal">
@@ -601,8 +634,8 @@
               <h2 class="section-h2">Inspect all 8 systems live.</h2>
             </div>
             <p class="section-lead">
-              Select any product below to try its core mechanism right inside this page — keyboard
-              arrows work across every tab, and demo datasets are explicitly labeled.
+              Hash real text locally with Web Crypto inside Papertrail, trigger spoofed SVG blocks in
+              KagazFlow’s gate simulator, or step through every product with arrow keys.
             </p>
           </div>
 
@@ -616,7 +649,7 @@
       <!-- Curved arch into Capabilities Tracks -->
       <div class="arch-bridge bg-light to-paper" aria-hidden="true"><div class="arch-curve"></div></div>
 
-      <!-- 6. Capabilities & Two Engagement Tracks -->
+      <!-- 6. Capabilities Tracks -->
       <section class="band band-paper" id="capabilities">
         <div class="container">
           <div class="section-row reveal">
@@ -629,7 +662,6 @@
               structured AI and payment workflows tested against adversarial edge cases.
             </p>
           </div>
-
           <div class="tracks-grid reveal" id="tracksGrid"></div>
         </div>
       </section>
@@ -669,7 +701,7 @@
         </div>
       </section>
 
-      <!-- Curved arch into Complete Work Index Ledger -->
+      <!-- Curved arch into Work Index Ledger -->
       <div class="arch-bridge bg-dark to-light" aria-hidden="true"><div class="arch-curve"></div></div>
 
       <!-- 8. Complete Filterable Work Index Ledger -->
@@ -734,10 +766,11 @@
             <h2 class="section-h2">Have a product to ship?</h2>
             <p class="section-lead">
               Available for full-stack MVPs, AI document workflows, and privacy-first web utilities.
-              Compose a brief to copy in one click or open a pre-filled email draft.
+              Compose a brief, copy it in one click, or export a plain-text project summary.
             </p>
             <div class="contact-links">
               <button type="button" class="copy-inline-btn" data-copy-email>kishan.kumar.in@outlook.com</button>
+              <button type="button" class="copy-inline-btn" data-download-summary>Download portfolio summary (.txt)</button>
               <a class="contact-row-link" href="https://github.com/KishanKumar-in" target="_blank" rel="noopener noreferrer">GitHub (@KishanKumar-in) ↗</a>
               <a class="contact-row-link" href="https://www.linkedin.com/in/kishan-kumar-in/" target="_blank" rel="noopener noreferrer">LinkedIn (/in/kishan-kumar-in) ↗</a>
               <a class="contact-row-link" href="https://www.instagram.com/idiosyncratic_kk/" target="_blank" rel="noopener noreferrer">Instagram (@idiosyncratic_kk) ↗</a>
@@ -788,8 +821,8 @@
           <div>
             <p class="footer-brand" translate="no">Kishan Kumar</p>
             <p class="footer-sub">
-              Zero-build static portfolio running WebGL2 shaders, Canvas2D contour fields, and ES
-              modules on GitHub Pages. No trackers, no cookies.
+              Zero-build static portfolio running WebGL2 raymarched SDF shaders, 3D Canvas2D warp
+              fields, and native ES modules on GitHub Pages. No trackers, no cookies.
             </p>
           </div>
           <div class="footer-col">
@@ -797,8 +830,8 @@
             <ul>
               <li><a href="#top">Home</a></li>
               <li><a href="#work">Work (8)</a></li>
+              <li><a href="#architecture">Systems</a></li>
               <li><a href="#labs">Interactive labs</a></li>
-              <li><a href="#capabilities">Capabilities</a></li>
               <li><a href="#index">Work index</a></li>
             </ul>
           </div>
@@ -812,9 +845,9 @@
             </ul>
           </div>
           <div class="footer-col">
-            <h3>(Location &amp; Legal)</h3>
+            <h3>(System &amp; Legal)</h3>
             <ul>
-              <li>India (IST)</li>
+              <li><span data-ist-clock>India (IST)</span></li>
               <li><a href="./privacy.html">Privacy Policy</a></li>
               <li><a href="./terms.html">Terms of Use</a></li>
               <li><a href="./llms.txt">llms.txt</a></li>
@@ -823,7 +856,7 @@
         </div>
 
         <div class="footer-base">
-          <span>Typeset in Space Grotesk, Inter &amp; JetBrains Mono</span>
+          <span>Engine: <span data-renderer-badge>WebGL2</span> · Space Grotesk, Inter &amp; JetBrains Mono</span>
           <span>© 2026 Kishan Kumar</span>
         </div>
       </div>
@@ -835,6 +868,7 @@
       <a class="dock-link tabular" href="#work">Work (8)</a>
       <span class="dock-center tabular" id="dockPct" aria-label="Scroll progress">0%</span>
       <a class="dock-link" href="#labs">Labs</a>
+      <button type="button" class="dock-btn" data-open-term aria-label="Open terminal">~</button>
       <button type="button" class="dock-btn" data-open-cmd aria-label="Open command palette">⌘K</button>
     </nav>
 
@@ -858,10 +892,26 @@
       <div class="cmd-box">
         <div class="cmd-head">
           <label for="cmdInput" class="sr-only">Search commands and projects</label>
-          <input id="cmdInput" type="text" placeholder="Jump to a project, lab, or action…" autocomplete="off" spellcheck="false" />
+          <input id="cmdInput" type="text" placeholder="Jump to a project, shader, terminal, or action…" autocomplete="off" spellcheck="false" />
           <button type="button" class="cmd-esc" id="cmdClose">ESC</button>
         </div>
         <ul class="cmd-list" id="cmdList" role="listbox" aria-label="Available commands"></ul>
+      </div>
+    </div>
+
+    <!-- Instant Zero-Animation Kishan OS Terminal Modal -->
+    <div class="term-modal" id="termModal" role="dialog" aria-modal="true" aria-label="Kishan OS terminal" aria-hidden="true">
+      <div class="term-box">
+        <div class="term-head">
+          <span class="chrome-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="term-title">kishan-os — local runtime</span>
+          <button type="button" class="cmd-esc" id="termClose">ESC</button>
+        </div>
+        <div class="term-output" id="termOutput" aria-live="polite"></div>
+        <form class="term-form" id="termForm">
+          <label for="termInput" class="term-prompt" aria-label="Terminal command">$</label>
+          <input id="termInput" type="text" placeholder="help | ls | inspect kagazflow | orb chrome | theme dark" autocomplete="off" spellcheck="false" />
+        </form>
       </div>
     </div>
 
