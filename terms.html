@@ -2,8 +2,9 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0e1113" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#050608" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>Terms of Use — Kishan Kumar</title>
     <meta
       name="description"
@@ -17,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./styles.css" />
@@ -25,16 +26,17 @@
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <header class="site-header">
+    <header class="site-header scrolled">
       <div class="container header-inner">
-        <a class="wordmark" href="./" translate="no">Kishan<span class="accent-dot">.</span></a>
-        <nav aria-label="Primary" class="nav-links">
-          <a href="./#papertrail">Work</a>
+        <a class="brand-link" href="./" translate="no">Kishan</a>
+        <nav aria-label="Primary" class="top-nav">
+          <a href="./#work">Work</a>
+          <a href="./#labs">Labs</a>
           <a href="./#index">Index</a>
           <a href="./#contact">Contact</a>
         </nav>
         <div class="header-actions">
-          <a class="btn btn-quiet btn-sm header-cta" href="./#contact">Start a project</a>
+          <a class="pill-btn pill-dark pill-sm header-cta" href="./#contact">Start a project</a>
         </div>
       </div>
     </header>
@@ -42,26 +44,28 @@
     <main id="main" class="legal-band">
       <div class="container">
         <article class="legal-article">
-          <p class="legal-kicker">Terms · Static portfolio site</p>
+          <p class="micro-tag">(Terms · Static portfolio site)</p>
           <h1 class="legal-title">Terms of Use</h1>
-          <p class="legal-updated">Last updated: December 20, 2026</p>
+          <p class="legal-updated">Last updated: December 26, 2026</p>
 
           <section class="legal-section">
             <h2>Using this site</h2>
             <p>
-              <code>kishankumar-in.github.io</code> showcases software projects built by Kishan
-              Kumar and provides links to reach out for product engineering or automation work.
-              By browsing this site, you agree not to scrape, disrupt, impersonate, or misuse its
-              content or contact channels.
+              <code>kishankumar-in.github.io</code> showcases software built by Kishan Kumar and
+              provides contact links for product engineering and automation work. By browsing this
+              site, you agree not to scrape, disrupt, impersonate, or misuse its content or contact
+              channels.
             </p>
           </section>
 
           <section class="legal-section">
-            <h2>Content &amp; project notes</h2>
+            <h2>Content, demos &amp; project notes</h2>
             <p>
-              All descriptions, screenshots, and interactive demos on this portfolio are provided
-              for general information as-is. Project work, client engagements, pricing, and
-              delivery schedules are only binding once agreed in writing.
+              Descriptions, screenshots, calculators, and interactive labs on this portfolio are
+              provided for general information as-is. Illustrative demo datasets (such as RailSetu
+              Live, SignBridge Live, Trainify’s sample corridor, and the FeeZap estimator) are
+              explicitly labeled and are not live commercial predictions or bookings. Project work
+              and timelines are only binding once agreed in writing.
             </p>
           </section>
 
@@ -69,8 +73,8 @@
             <h2>External products &amp; links</h2>
             <p>
               This portfolio links to live web apps and third-party platforms (including GitHub,
-              LinkedIn, Buy Me a Coffee, and individual product sites). Each linked site operates
-              under its own terms and availability.
+              LinkedIn, Instagram, Buy Me a Coffee, and individual product domains). Each linked
+              site operates under its own terms and availability.
             </p>
           </section>
 
@@ -82,23 +86,20 @@
             </p>
           </section>
 
-          <a class="btn btn-outline legal-back" href="./">Back to portfolio</a>
+          <div>
+            <a class="pill-btn pill-outline" href="./">Back to portfolio</a>
+          </div>
         </article>
       </div>
     </main>
 
     <footer class="site-footer">
-      <div class="container footer-inner">
-        <div>
-          <p class="wordmark-sm" translate="no">Kishan Kumar</p>
-          <p class="footer-note">Built as a fast, zero-dependency static site deployed via GitHub Pages.</p>
-        </div>
-        <div class="footer-meta">
-          <div class="footer-links">
-            <a href="./privacy.html">Privacy</a>
-            <a href="./terms.html">Terms</a>
-          </div>
-          <p class="footer-note">Typeset in Space Grotesk, DM Sans &amp; JetBrains Mono · © 2026</p>
+      <div class="container">
+        <div class="footer-base">
+          <span>Kishan Kumar · Static portfolio on GitHub Pages</span>
+          <span>
+            <a href="./privacy.html">Privacy</a> · <a href="./terms.html">Terms</a> · © 2026
+          </span>
         </div>
       </div>
     </footer>

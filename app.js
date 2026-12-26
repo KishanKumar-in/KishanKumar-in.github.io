@@ -1,764 +1,923 @@
-/* Editable profile configuration — add your public links anytime */
-const PROFILE = {
-  name: "Kishan Kumar",
-  email: "kishan.kumar.in@outlook.com",
-  linkedin: "https://www.linkedin.com/in/kishan-kumar-in/",
-  instagram: "https://www.instagram.com/idiosyncratic_kk/",
-  buyMeACoffee: "https://buymeacoffee.com/2k74bnnww5d",
-};
+/**
+ * Kishan Kumar Portfolio — Interactive UI & Motion Orchestrator
+ * Zero external runtime dependencies. Strictly DOM-safe (no innerHTML).
+ */
+import {
+  PROFILE,
+  PROJECTS,
+  VISION_LINES,
+  IMPACT_CARDS,
+  TRACKS,
+  FAQS,
+  el,
+} from "./data.js";
+import { LAB_ITEMS } from "./labs.js";
+import { mountPrismOrb, mountContourCanvas } from "./shader.js";
 
-const PROJECTS = [
-  {
-    id: "papertrail",
-    name: "Papertrail",
-    categoryKey: "utilities",
-    category: "Utilities",
-    shortNote: "443 browser-local tools across 11 categories",
-    stack: "Client-side JS · Local storage · Zero tracking",
-    url: "https://papertrail-three.vercel.app",
-    urlLabel: "papertrail-three.vercel.app",
-    summary:
-      "A free desk of 443 everyday work utilities — resume builder, bullet fixer, invoices, PDF editors, image converters, developer helpers, and privacy tools — all executed inside the user's browser.",
-    problem:
-      "Most quick online PDF, image, and resume tools force signups, upload private documents to unknown servers, or hide basic downloads behind paywalls.",
-    architecture: [
-      "Every single tool runs client-side with zero uploads, zero accounts, and zero third-party tracking scripts.",
-      "Hash-routed single-page workspace pairing a dark category sidebar with a warm paper desk and searchable 19-page directory.",
-      "Saved resumes, letters, and invoices stay strictly inside local browser storage on the user's own device.",
-    ],
-    highlights: [
-      "443 working tools across 11 categories",
-      "Transparent rule-based resume review (explicitly states it is rules, not a recruiter)",
-      "Optional Buy Me a Coffee link that unlocks nothing by design",
-    ],
-  },
-  {
-    id: "kagazflow",
-    name: "KagazFlow",
-    categoryKey: "ai",
-    category: "AI & SaaS",
-    shortNote: "WhatsApp document checks & Drive filing for India",
-    stack: "Next.js 16 · Gemini 3.5 Flash-Lite · Upstash Redis",
-    url: "https://kagazflow.vercel.app",
-    urlLabel: "kagazflow.vercel.app",
-    summary:
-      "Built for Indian loan DSAs, CAs, and visa firms to stop chasing blurry PAN photos, missing bank statement months, and password-locked PDFs across WhatsApp.",
-    problem:
-      "Western upload portals require client logins that Indian borrowers ignore, while manual WhatsApp sorting delays loan sanctions and GST filings.",
-    architecture: [
-      "Server route checks file magic bytes, detects PDF /Encrypt markers in memory, and calls Gemini 3.5 Flash-Lite with strict JSON responseSchema (2.57s live latency).",
-      "Regex PII redaction strips accidental PAN, Aadhaar, and long account numbers before responses return to the client.",
-      "Upstash Redis in Mumbai (bom1) stores pre-orders with atomic SHA-256 deduplication, distributed rate limits, instant Telegram Bot alerts, and a password-protected /admin dashboard.",
-    ],
-    highlights: [
-      "Live browser Laplacian variance blur detector + downloadable ZIP folder export",
-      "25/25 unit and negative security tests passing (mass assignment, spoofed SVG, auth fail-closed)",
-      "Hosted in Mumbai (bom1) with strict CSP, HSTS, X-Frame-Options, and nosniff headers",
-    ],
-  },
-  {
-    id: "trainify",
-    name: "Trainify",
-    categoryKey: "consumer",
-    category: "Consumer",
-    shortNote: "Seat-aware Indian Railways scenic shot planner",
-    stack: "Next.js 16 · Supabase PostGIS · MapLibre GL",
-    url: "https://trainify-umber.vercel.app",
-    urlLabel: "trainify-umber.vercel.app",
-    summary:
-      "Enter a 5-digit Indian Railways train number, class, and berth number to map trackside viaducts, waterfalls, and coastlines to your exact window side and sun lighting.",
-    problem:
-      "Passengers routinely miss India's best rail stretches because they sit on the wrong coach side, pass during harsh backlight or night, or lose cellular signal inside ghats and tunnels.",
-    architecture: [
-      "Projects landmarks onto directed route polylines adjusting for locomotive reversals across SL, 3A, 3E, 2A, 1A, CC, EC, 2S, and VS layouts.",
-      "Dual-provider rail router (RailRadar static GeoJSON + RailCore live status) with quota guards logged in Supabase PostGIS.",
-      "IndexedDB offline trip pack pairs device GPS with tunnel dead-reckoning and switches cleanly to an SVG OfflineTrackStrip when map tiles drop.",
-    ],
-    highlights: [
-      "Solar azimuth and golden-hour scoring via suncalc + Open-Meteo weather forecasts",
-      "Community trackside pins with moderation triggers and private photo storage",
-      "Optional Gemini Flash-Lite shot-director tips with deterministic fallback",
-    ],
-  },
-  {
-    id: "feezap",
-    name: "FeeZap",
-    categoryKey: "ai",
-    category: "AI & SaaS",
-    shortNote: "Monthly fee reminders & UPI receipts (PWA + APK)",
-    stack: "Web App · PWA · Android APK · UPI",
-    url: "https://feezap.130-210-42-252.sslip.io/",
-    urlLabel: "feezap.130-210-42-252.sslip.io",
-    summary:
-      "Automated monthly fee collection, payment reminders, and UPI receipts tailored for Indian gyms, coaching institutes, PGs/hostels, yoga/dance studios, and music academies.",
-    problem:
-      "Small local businesses manage monthly renewals in paper registers or messy chat threads, chasing late fees manually and issuing unorganized receipts.",
-    architecture: [
-      "Separate Owner and Member/Student sign-in flows under a single mobile-first interface.",
-      "Captures each business's UPI ID once during onboarding to generate frictionless payment links.",
-      "Distributed as an installable Progressive Web App plus a downloadable Android APK.",
-    ],
-    highlights: [
-      "Supports 5 local recurring-fee categories out of the box",
-      "Zero credit-card barrier — built around Indian UPI workflows",
-      "Direct Android APK download alongside browser access",
-    ],
-  },
-  {
-    id: "rideit",
-    name: "RideIt",
-    categoryKey: "consumer",
-    category: "Consumer",
-    shortNote: "University-gated student network",
-    stack: "Next.js · App Router · Campus Email Auth",
-    url: "https://ride-it-mauve.vercel.app",
-    urlLabel: "ride-it-mauve.vercel.app",
-    summary:
-      "An exclusive, student-only campus network restricting account creation strictly to verified university email domains.",
-    problem:
-      "Open social and ride-sharing boards inside college campuses fill quickly with unverified external accounts and spam.",
-    architecture: [
-      "Focused mobile-first sign-up and login flow restricting registration to @cuchd.in and @cumail.in domains.",
-      "Clean consent disclosure and minimal required fields for fast student onboarding.",
-    ],
-    highlights: [
-      "University email gating from day one",
-      "Optional gender preference field and crisp account toggle",
-      "Fast Next.js deployment on Vercel",
-    ],
-  },
-];
+const REDUCED = () =>
+  window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const FINE_POINTER = () =>
+  window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-const PAPERTRAIL_CATS = [
-  { name: "Developer", count: 90, desc: "Encoders, generators, tables, and quick formatters built for daily coding.", samples: ["ASCII table", "Axios generator", "Base32", "Base64 encoder", "Base64 decoder"] },
-  { name: "Images", count: 76, desc: "Convert, compress, resize, and frame assets locally without server uploads.", samples: ["AVIF to JPG", "AVIF to PNG", "Batch compress", "Batch convert", "App icon", "Add border"] },
-  { name: "Writing", count: 66, desc: "Plain editing, cleaning, and drafting utilities that run instantaneously.", samples: ["Rule-based checks", "Formatting helpers", "Length & reading tools", "Copy cleanup"] },
-  { name: "Numbers & time", count: 63, desc: "Fast everyday calculators with zero sign-up walls or ads.", samples: ["Amount in words", "Aspect ratio", "Attendance", "Average"] },
-  { name: "Business & money", count: 32, desc: "Practical client paperwork and quick rate math stored on your device.", samples: ["Invoice desk", "Rate math", "Letter drafts", "Client totals"] },
-  { name: "Design", count: 33, desc: "Layout helpers, grids, and visual utilities for quick interface checks.", samples: ["8px grid", "Background tools", "Spacing checks", "Export utilities"] },
-  { name: "Data", count: 25, desc: "Transform and inspect structured text or spreadsheets locally.", samples: ["Local parsing", "Format conversion", "Quick cleanup", "Table helpers"] },
-  { name: "PDF & documents", count: 23, desc: "Stamp, number, watermark, and prep PDFs right inside the browser.", samples: ["Add date to PDF", "Add page numbers", "Add watermark"] },
-  { name: "Privacy & security", count: 18, desc: "Security utilities that never send sensitive inputs off your device.", samples: ["2FA code", "Local checks", "No-upload workflows"] },
-  { name: "Career", count: 11, desc: "Local-only resume building, bullet fixing, and honest rule-based checks.", samples: ["Resume builder", "Bullet fixer", "ATS-friendly checklist"] },
-  { name: "Files", count: 6, desc: "Rename and organize batches cleanly on your machine.", samples: ["Batch rename", "Filename cleanup", "Local prep"] },
-];
-
-const KAGAZFLOW_PIPELINE = [
-  { id: "upload", label: "Upload in memory", code: "< 5 MB", title: "Strict in-memory intake", body: "Accepts JPG, PNG, and PDF files up to 5 MB inside FormData. Raw uploads are never written to disk." },
-  { id: "magic", label: "Magic-byte gate", code: "400 block", title: "Stops spoofed files before AI", body: "Inspects real JPEG, PNG, and %PDF- headers and blocks SVGs, ZIPs, HTML, and renamed executables. Scans PDFs for /Encrypt password locks." },
-  { id: "vision", label: "Gemini Vision check", code: "2.57 s", title: "gemini-3.5-flash-lite structured JSON", body: "Uses minimal thinking level and strict responseSchema to catch blur, cut corners, wrong documents, and missing pages, replying in Hinglish and English." },
-  { id: "redact", label: "PII redaction", code: "Regex guard", title: "Defense-in-depth ID scrubbing", body: "System instructions prohibit echoing full IDs, and output regex replaces accidental PAN, Aadhaar, and long bank account numbers before returning JSON." },
-  { id: "store", label: "Upstash Redis", code: "bom1", title: "Mumbai storage & atomic dedup", body: "Reservations save to Upstash Redis in ap-south-1 with SHA-256 phone/email deduplication and distributed rate limiting across serverless instances." },
-  { id: "alert", label: "Telegram & Admin", code: "Instant", title: "Zero missed leads", body: "Best-effort Telegram Bot push notifies the founder immediately with a reference ID, while /admin runs behind fail-closed HttpOnly session auth." },
-];
-
-const CORRIDOR_SPOTS = [
-  { km: 0, label: "Panvel", kind: "start", leftLit: "Station", rightLit: "Station", night: false },
-  { km: 140, label: "Chiplun Viaduct", kind: "spot", leftLit: "Valley mist & bridge arc", rightLit: "Rock cutting", night: false },
-  { km: 295, label: "Ratnagiri Coast", kind: "spot", leftLit: "Western hills", rightLit: "Arabian Sea horizon", night: false },
-  { km: 410, label: "Ghat Tunnel", kind: "tunnel", leftLit: "Dead-reckoning GPS", rightLit: "Dead-reckoning GPS", night: true },
-  { km: 525, label: "Dudhsagar Spur", kind: "spot", leftLit: "Cascade overlook", rightLit: "Canopy forest", night: false },
-];
-
-const STAGE_CONTENT = {
-  kagazflow: {
-    url: "kagazflow.vercel.app",
-    caption: "AI WhatsApp document checks with Gemini 3.5 Flash-Lite and Mumbai Redis.",
-    href: "https://kagazflow.vercel.app",
-    render() {
-      const img = document.createElement("img");
-      img.src = "./assets/kagazflow.png";
-      img.alt = "KagazFlow live home page";
-      return img;
-    },
-  },
-  papertrail: {
-    url: "papertrail-three.vercel.app",
-    caption: "443 browser-local work tools — zero accounts, nothing uploaded.",
-    href: "https://papertrail-three.vercel.app",
-    render() {
-      const wrap = document.createElement("div");
-      wrap.className = "stage-mock-papertrail";
-      const nav = document.createElement("div");
-      nav.className = "pt-mini-nav";
-      const title = document.createElement("strong");
-      title.textContent = "Papertrail";
-      nav.appendChild(title);
-      ["Your desk", "Directory (443)", "Career (11)", "PDF & docs (23)", "Images (76)", "Developer (90)"].forEach((t) => {
-        const s = document.createElement("span");
-        s.textContent = t;
-        nav.appendChild(s);
-      });
-      const main = document.createElement("div");
-      main.className = "pt-mini-main";
-      const h = document.createElement("h3");
-      h.textContent = "Free tools for everyday work.";
-      const p = document.createElement("p");
-      p.style.fontSize = "0.75rem";
-      p.style.color = "#4b5563";
-      p.textContent = "Nothing leaves this device. No account, no tracking, no third-party scripts.";
-      const grid = document.createElement("div");
-      grid.className = "pt-mini-grid";
-      [["Developer", "90"], ["Images", "76"], ["Writing", "66"], ["Numbers & time", "63"]].forEach(([n, c]) => {
-        const card = document.createElement("div");
-        card.className = "pt-mini-item";
-        const a = document.createElement("span");
-        a.textContent = n;
-        const b = document.createElement("strong");
-        b.textContent = c;
-        card.append(a, b);
-        grid.appendChild(card);
-      });
-      const top = document.createElement("div");
-      top.append(h, p, grid);
-      main.appendChild(top);
-      wrap.append(nav, main);
-      return wrap;
-    },
-  },
-  trainify: {
-    url: "trainify-umber.vercel.app",
-    caption: "Seat-aware Indian Railways scenic planner with offline SVG fallback.",
-    href: "https://trainify-umber.vercel.app",
-    render() {
-      const wrap = document.createElement("div");
-      wrap.className = "stage-mock";
-      const h = document.createElement("h3");
-      h.style.fontSize = "1.18rem";
-      h.textContent = "Trainify · Live Spotter";
-      const p = document.createElement("p");
-      p.style.fontSize = "0.82rem";
-      p.style.color = "#98a5ad";
-      p.textContent = "Projects viaducts, waterfalls, and coastlines onto your exact berth window side with suncalc lighting scores and offline GPS fallback.";
-
-      const SVG_NS = "http://www.w3.org/2000/svg";
-      const svg = document.createElementNS(SVG_NS, "svg");
-      svg.setAttribute("viewBox", "0 0 460 118");
-      svg.setAttribute("aria-hidden", "true");
-      svg.style.cssText = "width:100%;height:auto;border-radius:10px;border:1px solid rgba(238,241,242,0.10);background:#0f1316;";
-      const rail = document.createElementNS(SVG_NS, "line");
-      rail.setAttribute("x1", "38");
-      rail.setAttribute("y1", "62");
-      rail.setAttribute("x2", "422");
-      rail.setAttribute("y2", "62");
-      rail.setAttribute("stroke", "#52636e");
-      rail.setAttribute("stroke-width", "3.5");
-      rail.setAttribute("stroke-linecap", "round");
-      svg.appendChild(rail);
-      const activeRail = document.createElementNS(SVG_NS, "line");
-      activeRail.setAttribute("x1", "160");
-      activeRail.setAttribute("y1", "62");
-      activeRail.setAttribute("x2", "298");
-      activeRail.setAttribute("y2", "62");
-      activeRail.setAttribute("stroke", "#d49b54");
-      activeRail.setAttribute("stroke-width", "3.5");
-      activeRail.setAttribute("stroke-linecap", "round");
-      svg.appendChild(activeRail);
-      [
-        [38, "Panvel", "0 km", false],
-        [160, "Chiplun", "140 km", true],
-        [298, "Ratnagiri", "295 km", true],
-        [422, "Dudhsagar", "525 km", false],
-      ].forEach(([cx, name, km, hot]) => {
-        const dot = document.createElementNS(SVG_NS, "circle");
-        dot.setAttribute("cx", String(cx));
-        dot.setAttribute("cy", "62");
-        dot.setAttribute("r", hot ? "6" : "4.5");
-        dot.setAttribute("fill", hot ? "#d49b54" : "#98a5ad");
-        dot.setAttribute("stroke", "#0f1316");
-        dot.setAttribute("stroke-width", "2");
-        svg.appendChild(dot);
-
-        const lbl = document.createElementNS(SVG_NS, "text");
-        lbl.setAttribute("x", String(cx));
-        lbl.setAttribute("y", "42");
-        lbl.setAttribute("text-anchor", "middle");
-        lbl.setAttribute("fill", "#eef1f2");
-        lbl.setAttribute("font-size", "11");
-        lbl.setAttribute("font-family", "DM Sans, sans-serif");
-        lbl.setAttribute("font-weight", "600");
-        lbl.textContent = String(name);
-        svg.appendChild(lbl);
-
-        const sub = document.createElementNS(SVG_NS, "text");
-        sub.setAttribute("x", String(cx));
-        sub.setAttribute("y", "88");
-        sub.setAttribute("text-anchor", "middle");
-        sub.setAttribute("fill", hot ? "#d49b54" : "#98a5ad");
-        sub.setAttribute("font-size", "10");
-        sub.setAttribute("font-family", "JetBrains Mono, monospace");
-        sub.textContent = String(km);
-        svg.appendChild(sub);
-      });
-
-      const bar = document.createElement("div");
-      bar.style.cssText = "padding:11px 14px;border-radius:10px;border:1px solid rgba(238,241,242,0.12);background:#0e1113;font-family:var(--font-mono);font-size:0.75rem;display:flex;justify-content:space-between;align-items:center;gap:12px;";
-      const left = document.createElement("span");
-      left.style.color = "#eef1f2";
-      left.textContent = "SL / 3A / 2A / EC · Sun golden hour";
-      const right = document.createElement("span");
-      right.style.color = "#d49b54";
-      right.textContent = "Offline ready";
-      bar.append(left, right);
-      const top = document.createElement("div");
-      top.style.display = "grid";
-      top.style.gap = "8px";
-      top.append(h, p);
-      wrap.append(top, svg, bar);
-      return wrap;
-    },
-  },
-  rideit: {
-    url: "ride-it-mauve.vercel.app",
-    caption: "Student-only campus network gated by university email domains.",
-    href: "https://ride-it-mauve.vercel.app",
-    render() {
-      const wrap = document.createElement("div");
-      wrap.className = "rideit-stage";
-      const img = document.createElement("img");
-      img.src = "./assets/rideit.png";
-      img.alt = "RideIt live signup screen";
-      wrap.appendChild(img);
-      return wrap;
-    },
-  },
-};
-
-const formatINR = (n) =>
-  new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
-
-/* 1. Mobile Menu */
-const menuToggle = document.getElementById("menuToggle");
-const primaryNav = document.getElementById("primaryNav");
-menuToggle.addEventListener("click", () => {
-  const open = primaryNav.classList.toggle("open");
-  menuToggle.setAttribute("aria-expanded", String(open));
-  menuToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-});
-primaryNav.querySelectorAll("a").forEach((a) => {
-  a.addEventListener("click", () => {
-    primaryNav.classList.remove("open");
-    menuToggle.setAttribute("aria-expanded", "false");
-  });
-});
-
-/* 2. Hero Showcase Stage */
-const stageViewport = document.getElementById("stageViewport");
-const stageUrl = document.getElementById("stageUrl");
-const stageCaption = document.getElementById("stageCaption");
-const stageLink = document.getElementById("stageLink");
-
-function renderStage(key) {
-  const item = STAGE_CONTENT[key];
-  if (!item) return;
-  stageViewport.replaceChildren(item.render());
-  stageUrl.textContent = item.url;
-  stageCaption.textContent = item.caption;
-  stageLink.href = item.href;
-  document.querySelectorAll(".stage-tab").forEach((btn) => {
-    const active = btn.dataset.stage === key;
-    btn.classList.toggle("active", active);
-    btn.setAttribute("aria-selected", String(active));
-  });
-}
-document.querySelectorAll(".stage-tab").forEach((btn) => {
-  btn.addEventListener("click", () => renderStage(btn.dataset.stage));
-});
-renderStage("kagazflow");
-
-/* 3. Papertrail Interactive Category Browser */
-const ptCatsEl = document.getElementById("ptCategories");
-const ptDetailEl = document.getElementById("ptDetail");
-
-function renderPtCategory(index) {
-  const cat = PAPERTRAIL_CATS[index];
-  if (!cat) return;
-  ptCatsEl.querySelectorAll("button").forEach((b, i) => {
-    const active = i === index;
-    b.classList.toggle("active", active);
-    b.setAttribute("aria-selected", String(active));
-  });
-  ptDetailEl.replaceChildren();
-
-  const top = document.createElement("div");
-  top.className = "pt-detail-top";
-  const h3 = document.createElement("h3");
-  h3.textContent = cat.name;
-  const count = document.createElement("span");
-  count.className = "pt-detail-count";
-  count.textContent = cat.count + " tools";
-  top.append(h3, count);
-
-  const desc = document.createElement("p");
-  desc.className = "pt-detail-desc";
-  desc.textContent = cat.desc;
-
-  const ul = document.createElement("ul");
-  ul.className = "pt-tool-list";
-  cat.samples.forEach((s) => {
-    const li = document.createElement("li");
-    li.textContent = s;
-    ul.appendChild(li);
-  });
-
-  const note = document.createElement("p");
-  note.className = "pt-guarantees";
-  note.textContent = "Runs locally in browser · No account · Nothing uploaded";
-
-  ptDetailEl.append(top, desc, ul, note);
+/* -----------------------------------------------------------
+   Toast helper (aria-live="polite", interruptible timeout)
+----------------------------------------------------------- */
+let toastTimer = null;
+function showToast(msg) {
+  const toast = document.getElementById("toast");
+  if (!toast) return;
+  toast.textContent = msg;
+  toast.classList.add("visible");
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.classList.remove("visible");
+  }, 2600);
 }
 
-PAPERTRAIL_CATS.forEach((cat, i) => {
-  const btn = document.createElement("button");
-  btn.type = "button";
-  btn.role = "tab";
-  btn.className = "pt-cat-btn";
-  const name = document.createElement("span");
-  name.textContent = cat.name;
-  const c = document.createElement("span");
-  c.className = "pt-cat-count";
-  c.textContent = String(cat.count);
-  btn.append(name, c);
-  btn.addEventListener("click", () => renderPtCategory(i));
-  ptCatsEl.appendChild(btn);
-});
-renderPtCategory(0);
-
-/* 4. KagazFlow Pipeline Trace */
-const pipeStepsEl = document.getElementById("pipelineSteps");
-const pipeReadoutEl = document.getElementById("pipelineReadout");
-
-function renderPipeStep(idx) {
-  const step = KAGAZFLOW_PIPELINE[idx];
-  if (!step) return;
-  pipeStepsEl.querySelectorAll("button").forEach((b, i) => {
-    const active = i === idx;
-    b.classList.toggle("active", active);
-    b.setAttribute("aria-selected", String(active));
+/* -----------------------------------------------------------
+   1. WebGL2 Prism Orb & Ambient Contour Canvases
+----------------------------------------------------------- */
+function initVisuals() {
+  mountPrismOrb(document.getElementById("heroOrbCanvas"), { dark: false });
+  mountPrismOrb(document.getElementById("navOrbCanvas"), { dark: false });
+  mountPrismOrb(document.getElementById("trackOrbPrism"), { dark: false });
+  mountContourCanvas(document.getElementById("bentoContourCanvas"), {
+    lines: 11,
+    nodes: true,
+    stroke: "rgba(255,255,255,0.11)",
+    accentStroke: "rgba(205,226,255,0.22)",
   });
-  pipeReadoutEl.replaceChildren();
-  const strong = document.createElement("strong");
-  strong.textContent = step.title;
-  const p = document.createElement("p");
-  p.textContent = step.body;
-  pipeReadoutEl.append(strong, p);
+  mountContourCanvas(document.getElementById("visionContourCanvas"), {
+    lines: 18,
+    nodes: false,
+    stroke: "rgba(255,255,255,0.065)",
+    accentStroke: "rgba(205,226,255,0.16)",
+  });
+  mountContourCanvas(document.getElementById("ethosContourCanvas"), {
+    lines: 16,
+    nodes: true,
+    stroke: "rgba(255,255,255,0.09)",
+    accentStroke: "rgba(215,198,255,0.22)",
+  });
 }
 
-KAGAZFLOW_PIPELINE.forEach((step, i) => {
-  const btn = document.createElement("button");
-  btn.type = "button";
-  btn.role = "tab";
-  btn.className = "pipe-btn";
-  const lbl = document.createElement("span");
-  lbl.textContent = step.label;
-  const code = document.createElement("code");
-  code.textContent = step.code;
-  btn.append(lbl, code);
-  btn.addEventListener("click", () => renderPipeStep(i));
-  pipeStepsEl.appendChild(btn);
-});
-renderPipeStep(2);
+/* -----------------------------------------------------------
+   2. Precision Difference Crosshair Reticle + Magnetic CTAs
+----------------------------------------------------------- */
+function initPointerCraft() {
+  if (!FINE_POINTER() || REDUCED()) return;
+  const reticle = document.getElementById("reticle");
+  if (reticle) {
+    let tx = window.innerWidth * 0.5;
+    let ty = window.innerHeight * 0.5;
+    let cx = tx;
+    let cy = ty;
+    let active = false;
+    let raf = null;
 
-/* 5. Trainify Corridor Simulator */
-let railSide = "left";
-let railLight = "golden";
-const trackStops = document.getElementById("trackStops");
-const trackSummary = document.getElementById("trackSummary");
+    const tick = () => {
+      cx += (tx - cx) * 0.18;
+      cy += (ty - cy) * 0.18;
+      const hx = reticle.querySelector(".reticle-h");
+      const vy = reticle.querySelector(".reticle-v");
+      const dot = reticle.querySelector(".reticle-dot");
+      if (hx) hx.style.transform = `translate3d(0, ${cy}px, 0)`;
+      if (vy) vy.style.transform = `translate3d(${cx}px, 0, 0)`;
+      if (dot) dot.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+      if (Math.abs(tx - cx) > 0.2 || Math.abs(ty - cy) > 0.2) {
+        raf = requestAnimationFrame(tick);
+      } else {
+        raf = null;
+      }
+    };
 
-function renderTrack() {
-  const SVG_NS = "http://www.w3.org/2000/svg";
-  trackStops.replaceChildren();
-  const maxKm = 525;
-  const visibleSpots = [];
+    window.addEventListener(
+      "pointermove",
+      (e) => {
+        if (e.pointerType !== "mouse") return;
+        tx = e.clientX;
+        ty = e.clientY;
+        if (!active) {
+          active = true;
+          reticle.classList.add("ready");
+        }
+        if (!raf) raf = requestAnimationFrame(tick);
+      },
+      { passive: true }
+    );
 
-  CORRIDOR_SPOTS.forEach((s, idx) => {
-    const x = 56 + (s.km / maxKm) * 648;
-    const isDimmed = railLight === "night" && s.kind === "spot";
-    const isTunnel = s.kind === "tunnel";
+    window.addEventListener("pointerleave", () => {
+      reticle.classList.remove("ready");
+      active = false;
+    });
 
-    const circle = document.createElementNS(SVG_NS, "circle");
-    circle.setAttribute("cx", String(x));
-    circle.setAttribute("cy", "110");
-    circle.setAttribute("r", s.kind === "spot" ? "7" : "5.5");
-    circle.setAttribute("fill", isTunnel ? "#5e6c75" : isDimmed ? "#344048" : "#d49b54");
-    circle.setAttribute("stroke", "#0e1113");
-    circle.setAttribute("stroke-width", "2");
-    trackStops.appendChild(circle);
+    document.addEventListener("pointerover", (e) => {
+      const hit = e.target.closest("a, button, input, select, textarea, summary");
+      reticle.classList.toggle("hovering", Boolean(hit));
+    });
+  }
 
-    const above = idx % 2 === 0;
-    const text = document.createElementNS(SVG_NS, "text");
-    text.setAttribute("x", String(x));
-    text.setAttribute("y", above ? "80" : "148");
-    text.setAttribute("text-anchor", "middle");
-    text.setAttribute("fill", isDimmed ? "#5d6a72" : "#eef1f2");
-    text.setAttribute("font-size", "12");
-    text.setAttribute("font-family", "DM Sans, sans-serif");
-    text.setAttribute("font-weight", "600");
-    text.textContent = s.label;
-    trackStops.appendChild(text);
+  // Subtle magnetic pull capped <= 5px on hero & dock primary pills
+  document.querySelectorAll(".magnetic").forEach((btn) => {
+    btn.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      const rect = btn.getBoundingClientRect();
+      const dx = (e.clientX - (rect.left + rect.width * 0.5)) * 0.12;
+      const dy = (e.clientY - (rect.top + rect.height * 0.5)) * 0.18;
+      const cx = Math.max(-5, Math.min(5, dx));
+      const cy = Math.max(-4, Math.min(4, dy));
+      btn.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+    });
+    btn.addEventListener("pointerleave", () => {
+      btn.style.transform = "";
+    });
+  });
+}
 
-    const sub = document.createElementNS(SVG_NS, "text");
-    sub.setAttribute("x", String(x));
-    sub.setAttribute("y", above ? "63" : "166");
-    sub.setAttribute("text-anchor", "middle");
-    sub.setAttribute("fill", isTunnel ? "#98a5ad" : isDimmed ? "#4a565e" : "#d49b54");
-    sub.setAttribute("font-size", "11");
-    sub.setAttribute("font-family", "JetBrains Mono, monospace");
-    sub.textContent = railLight === "night" && s.kind === "spot" ? "Skipped" : s.km + " km";
-    trackStops.appendChild(sub);
+/* -----------------------------------------------------------
+   3. Header Mobile Menu & Scroll Choreography
+   - Hero track reveal -> Flagship Vault
+   - Vision sticky 4-statement progression
+   - Curved arch scale flattening
+   - Floating bottom optical dock hysteresis
+   - Scroll progress hairline + readout
+----------------------------------------------------------- */
+function initNavigationAndScroll() {
+  const menuToggle = document.getElementById("menuToggle");
+  const mobileDrawer = document.getElementById("mobileDrawer");
+  const header = document.getElementById("siteHeader");
+  const dock = document.getElementById("floatingDock");
+  const heroTrack = document.getElementById("heroTrack");
+  const heroSurface = document.getElementById("heroSurface");
+  const heroVault = document.getElementById("heroVault");
+  const visionTrack = document.getElementById("vision");
+  const visionLines = Array.from(document.querySelectorAll(".vision-line"));
+  const progressBar = document.getElementById("scrollProgress");
+  const dockPct = document.getElementById("dockPct");
+  const arches = Array.from(document.querySelectorAll(".arch-curve"));
+  const footer = document.getElementById("siteFooter");
 
-    if (s.kind === "spot" && !isDimmed) {
-      visibleSpots.push(`${s.label}: ${railSide === "left" ? s.leftLit : s.rightLit}`);
+  function setMenu(open) {
+    if (!menuToggle || !mobileDrawer) return;
+    mobileDrawer.classList.toggle("open", open);
+    mobileDrawer.setAttribute("aria-hidden", String(!open));
+    menuToggle.setAttribute("aria-expanded", String(open));
+    menuToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    document.body.classList.toggle("menu-lock", open);
+  }
+
+  menuToggle?.addEventListener("click", () => {
+    setMenu(!mobileDrawer.classList.contains("open"));
+  });
+  mobileDrawer?.querySelectorAll("a, button").forEach((node) => {
+    node.addEventListener("click", () => setMenu(false));
+  });
+
+  // Scroll-linked rAF batching (no layout reads mixed with writes)
+  let ticking = false;
+  function updateScroll() {
+    ticking = false;
+    const y = window.scrollY;
+    const vh = window.innerHeight || 1;
+    const docMax = Math.max(1, document.documentElement.scrollHeight - vh);
+    const pct = Math.max(0, Math.min(1, y / docMax));
+
+    // Top bar frosted elevation
+    header?.classList.toggle("scrolled", y > 24);
+
+    // Top progress hairline & dock telemetry
+    if (progressBar) progressBar.style.transform = `scaleX(${pct})`;
+    if (dockPct) dockPct.textContent = `${Math.round(pct * 100)}%`;
+
+    // Floating dock hysteresis: reveal after hero intro, hide near footer
+    const footerTop = footer ? footer.getBoundingClientRect().top : 9999;
+    const showDock = y > vh * 0.65 && footerTop > vh * 0.85;
+    dock?.classList.toggle("visible", showDock);
+
+    // Hero sticky reveal -> 2x2 Flagship Vault
+    if (heroTrack && heroSurface && heroVault && !REDUCED()) {
+      const rect = heroTrack.getBoundingClientRect();
+      const scrollable = Math.max(1, rect.height - vh);
+      const hp = Math.max(0, Math.min(1, -rect.top / scrollable));
+      const scale = 1 - hp * 0.08;
+      const radius = hp * 28;
+      const opacity = Math.max(0, 1 - hp * 1.45);
+      heroSurface.style.transform = `scale(${scale.toFixed(4)}) translate3d(0, ${(-hp * 24).toFixed(1)}px, 0)`;
+      heroSurface.style.borderRadius = `${radius.toFixed(1)}px`;
+      heroSurface.style.opacity = opacity.toFixed(3);
+      heroSurface.style.pointerEvents = opacity < 0.12 ? "none" : "auto";
+      heroVault.style.opacity = Math.min(1, hp * 1.45).toFixed(3);
+      heroVault.style.transform = `translate3d(0, ${((1 - hp) * 32).toFixed(1)}px, 0)`;
+      heroVault.setAttribute("aria-hidden", hp < 0.35 ? "true" : "false");
     }
-  });
 
-  trackSummary.replaceChildren();
-  const strong = document.createElement("strong");
-  strong.textContent =
-    railLight === "night"
-      ? "Night stretch skipped automatically."
-      : `Best window view (${railSide === "left" ? "Left" : "Right"} · ${
-          railLight === "golden" ? "Golden hour" : "Front-lit"
-        }): `;
-  trackSummary.appendChild(strong);
-  const span = document.createElement("span");
-  span.textContent =
-    railLight === "night"
-      ? " Trainify hides dark stretches (altitude < -6°) unless toggled, and uses dead-reckoning through tunnels."
-      : visibleSpots.join(" · ");
-  trackSummary.appendChild(span);
+    // Vision sticky statement progression
+    if (visionTrack && visionLines.length > 0) {
+      const vRect = visionTrack.getBoundingClientRect();
+      const vScrollable = Math.max(1, vRect.height - vh);
+      const vp = Math.max(0, Math.min(0.999, -vRect.top / vScrollable));
+      const activeIndex = Math.floor(vp * visionLines.length);
+      visionLines.forEach((line, idx) => {
+        const isActive = idx === activeIndex;
+        line.classList.toggle("active", isActive);
+        line.setAttribute("aria-hidden", String(!isActive));
+      });
+      const vIndex = document.getElementById("visionCounter");
+      if (vIndex) vIndex.textContent = `0${activeIndex + 1} / 0${visionLines.length}`;
+    }
+
+    // Curved arches gently flatten as they cross the viewport
+    if (!REDUCED()) {
+      arches.forEach((arch) => {
+        const r = arch.getBoundingClientRect();
+        const prog = Math.max(0, Math.min(1, (vh - r.top) / (vh + r.height)));
+        const sy = 1 - Math.abs(prog - 0.5) * 0.55;
+        arch.style.transform = `scaleY(${Math.max(0.42, sy).toFixed(3)})`;
+      });
+    }
+  }
+
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(updateScroll);
+      }
+    },
+    { passive: true }
+  );
+  window.addEventListener("resize", () => requestAnimationFrame(updateScroll), { passive: true });
+  updateScroll();
+
+  // Gentle scroll reveal for editorial plates & bento (compositor transform/opacity)
+  const reveals = document.querySelectorAll(".reveal");
+  if (REDUCED()) {
+    reveals.forEach((node) => node.classList.add("in"));
+  } else {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("in");
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
+    );
+    reveals.forEach((node) => io.observe(node));
+  }
 }
 
-document.querySelectorAll("[data-side]").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    railSide = btn.dataset.side;
-    document.querySelectorAll("[data-side]").forEach((b) => {
-      const a = b.dataset.side === railSide;
-      b.classList.toggle("active", a);
-      b.setAttribute("aria-pressed", String(a));
+/* -----------------------------------------------------------
+   4. Featured Work Showcase (Real plates + Filter sync)
+----------------------------------------------------------- */
+function renderVision() {
+  const host = document.getElementById("visionStatements");
+  if (!host) return;
+  host.replaceChildren(
+    ...VISION_LINES.map((v, i) =>
+      el(
+        "div",
+        { class: `vision-line${i === 0 ? " active" : ""}`, "aria-hidden": String(i !== 0) },
+        [
+          el("span", { class: "vision-idx tabular", text: v.index }),
+          el("p", { class: "vision-quote", text: v.text }),
+          el("p", { class: "vision-sub", text: v.sub }),
+        ]
+      )
+    )
+  );
+}
+
+/* -----------------------------------------------------------
+   5. Single-Active WAI-ARIA Interactive Labs Matrix
+   (Fixes Sourav's overlapping active rows bug completely!)
+----------------------------------------------------------- */
+let activateLabFn = () => {};
+
+function initLabsMatrix() {
+  const tabList = document.getElementById("labsTabList");
+  const panel = document.getElementById("labsPanel");
+  if (!tabList || !panel) return;
+
+  let activeIdx = 0;
+
+  function setLab(idx, focusTab = false) {
+    activeIdx = (idx + LAB_ITEMS.length) % LAB_ITEMS.length;
+    const item = LAB_ITEMS[activeIdx];
+    const tabs = Array.from(tabList.querySelectorAll('[role="tab"]'));
+    tabs.forEach((tab, i) => {
+      const selected = i === activeIdx;
+      tab.setAttribute("aria-selected", String(selected));
+      tab.setAttribute("tabindex", selected ? "0" : "-1");
+      tab.classList.toggle("active", selected);
     });
-    renderTrack();
-  });
-});
+    panel.setAttribute("aria-labelledby", `lab-tab-${item.id}`);
+    panel.replaceChildren();
+    item.render(panel);
+    if (focusTab && tabs[activeIdx]) tabs[activeIdx].focus();
+  }
 
-document.querySelectorAll("[data-light]").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    railLight = btn.dataset.light;
-    document.querySelectorAll("[data-light]").forEach((b) => {
-      const a = b.dataset.light === railLight;
-      b.classList.toggle("active", a);
-      b.setAttribute("aria-pressed", String(a));
+  activateLabFn = (labId) => {
+    const idx = LAB_ITEMS.findIndex((x) => x.id === labId);
+    if (idx >= 0) setLab(idx, false);
+  };
+
+  tabList.replaceChildren();
+  LAB_ITEMS.forEach((item, i) => {
+    const btn = el(
+      "button",
+      {
+        type: "button",
+        role: "tab",
+        id: `lab-tab-${item.id}`,
+        "aria-controls": "labsPanel",
+        "aria-selected": String(i === 0),
+        tabindex: i === 0 ? "0" : "-1",
+        class: `lab-row-btn${i === 0 ? " active" : ""}`,
+        onClick: () => setLab(i),
+      },
+      [
+        el("span", { class: "lab-row-num tabular", text: item.num }),
+        el("span", { class: "lab-row-text" }, [
+          el("strong", { text: item.title }),
+          el("span", { text: item.subtitle }),
+        ]),
+        el("span", { class: "lab-row-mark", "aria-hidden": "true", text: "→" }),
+      ]
+    );
+
+    btn.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+        e.preventDefault();
+        setLab(activeIdx + 1, true);
+      } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        setLab(activeIdx - 1, true);
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        setLab(0, true);
+      } else if (e.key === "End") {
+        e.preventDefault();
+        setLab(LAB_ITEMS.length - 1, true);
+      }
     });
-    renderTrack();
+
+    tabList.appendChild(btn);
   });
-});
-renderTrack();
 
-/* 6. FeeZap Interactive Calculator */
-const calcMembers = document.getElementById("calcMembers");
-const calcFee = document.getElementById("calcFee");
-function updateCalc() {
-  const m = Number(calcMembers.value);
-  const f = Number(calcFee.value);
-  document.getElementById("calcMembersVal").textContent = String(m);
-  document.getElementById("calcFeeVal").textContent = formatINR(f);
-  document.getElementById("calcTotal").textContent = formatINR(m * f);
-  document.getElementById("calcAnnual").textContent = formatINR(m * f * 12);
-}
-calcMembers.addEventListener("input", updateCalc);
-calcFee.addEventListener("input", updateCalc);
-updateCalc();
-
-/* 7. Work Index Ledger & Case Study Drawer */
-const indexBody = document.getElementById("indexBody");
-let activeFilter = "all";
-
-function renderIndex() {
-  indexBody.replaceChildren();
-  PROJECTS.filter((p) => activeFilter === "all" || p.categoryKey === activeFilter).forEach((p) => {
-    const tr = document.createElement("tr");
-
-    const tdName = document.createElement("td");
-    const nameBtn = document.createElement("button");
-    nameBtn.type = "button";
-    nameBtn.className = "row-name-btn";
-    nameBtn.textContent = p.name;
-    const note = document.createElement("span");
-    note.className = "row-note";
-    note.textContent = p.shortNote;
-    nameBtn.appendChild(note);
-    nameBtn.addEventListener("click", () => openCaseDrawer(p.id, nameBtn));
-    tdName.appendChild(nameBtn);
-
-    const tdCat = document.createElement("td");
-    tdCat.textContent = p.category;
-    tdCat.style.color = "var(--ink-muted)";
-
-    const tdStack = document.createElement("td");
-    tdStack.textContent = p.stack;
-    tdStack.style.color = "var(--ink-muted)";
-
-    const tdStatus = document.createElement("td");
-    const status = document.createElement("span");
-    status.className = "live-status";
-    const dot = document.createElement("span");
-    dot.className = "status-dot";
-    dot.setAttribute("aria-hidden", "true");
-    status.append(dot, document.createTextNode("Live"));
-    tdStatus.appendChild(status);
-
-    const tdAct = document.createElement("td");
-    tdAct.className = "right-col";
-    const link = document.createElement("a");
-    link.className = "text-link";
-    link.href = p.url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.textContent = "Visit";
-    tdAct.appendChild(link);
-
-    tr.append(tdName, tdCat, tdStack, tdStatus, tdAct);
-    indexBody.appendChild(tr);
-  });
+  setLab(0);
 }
 
-document.querySelectorAll("#indexFilters [data-filter]").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    activeFilter = btn.dataset.filter;
-    document.querySelectorAll("#indexFilters [data-filter]").forEach((b) => {
+/* -----------------------------------------------------------
+   6. Capabilities Tracks, 3D-Flip Impact Cards & FAQ Accordion
+----------------------------------------------------------- */
+function renderTracks() {
+  const host = document.getElementById("tracksGrid");
+  if (!host) return;
+  host.replaceChildren(
+    ...TRACKS.map((t) => {
+      const orbNode =
+        t.orbStyle === "prism"
+          ? el("canvas", { id: "trackOrbPrism", class: "track-orb-canvas", width: "160", height: "160", "aria-hidden": "true" })
+          : el("div", { class: "track-orb-mono", "aria-hidden": "true" });
+
+      return el("article", { class: `track-card ${t.orbStyle}` }, [
+        el("div", { class: "track-head" }, [
+          el("div", {}, [
+            el("p", { class: "track-kicker", text: t.eyebrow }),
+            el("h3", { class: "track-title", text: t.title }),
+          ]),
+          orbNode,
+        ]),
+        el("p", { class: "track-desc", text: t.desc }),
+        el(
+          "ul",
+          { class: "track-list" },
+          t.bullets.map((b) => el("li", { text: b }))
+        ),
+        el("button", {
+          type: "button",
+          class: `pill-btn ${t.orbStyle === "prism" ? "pill-dark" : "pill-light"} track-cta`,
+          text: t.cta,
+          onClick: () => {
+            const select = document.getElementById("briefKind");
+            if (select) {
+              select.value = t.scope;
+              select.dispatchEvent(new Event("input", { bubbles: true }));
+            }
+            document.getElementById("contact")?.scrollIntoView({ behavior: REDUCED() ? "auto" : "smooth" });
+            setTimeout(() => document.getElementById("briefName")?.focus({ preventScroll: true }), 420);
+          },
+        }),
+      ]);
+    })
+  );
+}
+
+function renderImpactCards() {
+  const host = document.getElementById("impactGrid");
+  if (!host) return;
+  host.replaceChildren(
+    ...IMPACT_CARDS.map((c, idx) => {
+      const btn = el(
+        "button",
+        {
+          type: "button",
+          class: `flip-card stagger-${idx}`,
+          "aria-pressed": "false",
+          "aria-label": `${c.num} ${c.label}. Activate to flip for engineering proof.`,
+        },
+        [
+          el("span", { class: "flip-inner" }, [
+            el("span", { class: "flip-face flip-front" }, [
+              el("span", { class: "flip-idx tabular", text: `0${idx + 1}` }),
+              el("strong", { class: "flip-num tabular", text: c.num }),
+              el("span", { class: "flip-label", text: c.label }),
+              el("span", { class: "flip-hint", text: "Hover or tap to inspect" }),
+            ]),
+            el("span", { class: "flip-face flip-back" }, [
+              el("span", { class: "flip-back-title", text: c.backTitle }),
+              el("span", { class: "flip-back-body", text: c.backBody }),
+              el("span", { class: "flip-back-foot", text: c.foot }),
+            ]),
+          ]),
+        ]
+      );
+      btn.addEventListener("click", () => {
+        const flipped = btn.classList.toggle("flipped");
+        btn.setAttribute("aria-pressed", String(flipped));
+      });
+      return btn;
+    })
+  );
+}
+
+function renderFaqs() {
+  const host = document.getElementById("faqGrid");
+  if (!host) return;
+  host.replaceChildren(
+    ...FAQS.map((item, i) => {
+      const panelId = `faq-panel-${i}`;
+      const btn = el(
+        "button",
+        {
+          type: "button",
+          class: "faq-trigger",
+          "aria-expanded": "false",
+          "aria-controls": panelId,
+        },
+        [
+          el("span", { class: "faq-num tabular", text: `0${i + 1}` }),
+          el("span", { class: "faq-q", text: item.q }),
+          el("span", { class: "faq-plus", "aria-hidden": "true", text: "+" }),
+        ]
+      );
+      const panel = el("div", { class: "faq-answer-wrap", id: panelId }, [
+        el("div", { class: "faq-answer-inner" }, [el("p", { text: item.a })]),
+      ]);
+      btn.addEventListener("click", () => {
+        const open = btn.getAttribute("aria-expanded") === "true";
+        btn.setAttribute("aria-expanded", String(!open));
+        panel.classList.toggle("open", !open);
+      });
+      return el("div", { class: "faq-item" }, [btn, panel]);
+    })
+  );
+}
+
+/* -----------------------------------------------------------
+   7. Filterable Work Index Ledger (with URL ?filter= sync)
+----------------------------------------------------------- */
+let setFilterFn = () => {};
+
+function initWorkIndex() {
+  const body = document.getElementById("indexBody");
+  const filterWrap = document.getElementById("indexFilters");
+  if (!body || !filterWrap) return;
+
+  const params = new URLSearchParams(window.location.search);
+  let activeFilter = ["all", "ai", "transit", "utilities"].includes(params.get("filter"))
+    ? params.get("filter")
+    : "all";
+
+  function render() {
+    filterWrap.querySelectorAll("button").forEach((b) => {
       const a = b.dataset.filter === activeFilter;
       b.classList.toggle("active", a);
       b.setAttribute("aria-pressed", String(a));
     });
-    renderIndex();
-  });
-});
-renderIndex();
 
-const drawerBackdrop = document.getElementById("drawerBackdrop");
-const drawerCat = document.getElementById("drawerCat");
-const drawerTitle = document.getElementById("drawerTitle");
-const drawerBody = document.getElementById("drawerBody");
-const drawerFoot = document.getElementById("drawerFoot");
-const drawerClose = document.getElementById("drawerClose");
-let lastTrigger = null;
+    const filtered = PROJECTS.filter((p) => activeFilter === "all" || p.filterKey === activeFilter);
+    body.replaceChildren(
+      ...filtered.map((p) => {
+        const links = [
+          el(
+            "a",
+            { class: "ledger-link", href: p.url, target: "_blank", rel: "noopener noreferrer" },
+            "Visit ↗"
+          ),
+        ];
+        if (p.repo) {
+          links.push(
+            el(
+              "a",
+              { class: "ledger-link subtle", href: p.repo, target: "_blank", rel: "noopener noreferrer" },
+              "GitHub"
+            )
+          );
+        }
+
+        return el("tr", {}, [
+          el("td", {}, [
+            el(
+              "button",
+              {
+                type: "button",
+                class: "ledger-name-btn",
+                onClick: (e) => openCaseDrawer(p.id, e.currentTarget),
+              },
+              [el("strong", { text: p.name }), el("span", { text: p.tagline })]
+            ),
+          ]),
+          el("td", { class: "muted-cell", text: p.category }),
+          el("td", { class: "muted-cell mono-cell", text: p.stack }),
+          el("td", {}, [
+            el("span", { class: "status-chip" }, [
+              el("span", { class: "live-dot", "aria-hidden": "true" }),
+              p.status,
+            ]),
+          ]),
+          el("td", { class: "right-col" }, [el("div", { class: "ledger-actions" }, links)]),
+        ]);
+      })
+    );
+  }
+
+  setFilterFn = (next, syncUrl = true) => {
+    activeFilter = next;
+    render();
+    if (syncUrl && window.history?.replaceState) {
+      const url = new URL(window.location.href);
+      if (next === "all") url.searchParams.delete("filter");
+      else url.searchParams.set("filter", next);
+      window.history.replaceState({}, "", url.toString());
+    }
+  };
+
+  filterWrap.querySelectorAll("[data-filter]").forEach((btn) => {
+    btn.addEventListener("click", () => setFilterFn(btn.dataset.filter, true));
+  });
+
+  render();
+}
+
+/* -----------------------------------------------------------
+   8. Accessible Case Notes Drawer (Focus trap, Escape, #case=)
+----------------------------------------------------------- */
+let lastDrawerTrigger = null;
+const backdrop = document.getElementById("drawerBackdrop");
+const drawer = document.getElementById("caseDrawer");
+
+function setPageInert(isInert) {
+  ["siteHeader", "mainContent", "siteFooter", "floatingDock"].forEach((id) => {
+    const node = document.getElementById(id);
+    if (node) node.inert = isInert;
+  });
+}
 
 function openCaseDrawer(id, triggerEl) {
   const p = PROJECTS.find((x) => x.id === id);
-  if (!p) return;
-  lastTrigger = triggerEl || document.activeElement;
+  if (!p || !backdrop || !drawer) return;
+  lastDrawerTrigger = triggerEl || document.activeElement;
 
-  drawerCat.textContent = p.category + " · Live product";
-  drawerTitle.textContent = p.name;
+  document.getElementById("drawerCat").textContent = `${p.category} · ${p.status}`;
+  document.getElementById("drawerTitle").textContent = p.name;
 
-  drawerBody.replaceChildren();
-  const makeBlock = (heading, content, isList = false) => {
-    const sec = document.createElement("section");
-    const h = document.createElement("h3");
-    h.textContent = heading;
-    sec.appendChild(h);
-    if (isList) {
-      const ul = document.createElement("ul");
-      content.forEach((line) => {
-        const li = document.createElement("li");
-        li.textContent = line;
-        ul.appendChild(li);
-      });
-      sec.appendChild(ul);
-    } else {
-      const para = document.createElement("p");
-      para.textContent = content;
-      sec.appendChild(para);
-    }
-    drawerBody.appendChild(sec);
+  const body = document.getElementById("drawerBody");
+  const blocks = [];
+  if (p.image) {
+    const isPortrait = p.imageH > p.imageW;
+    blocks.push(
+      el("figure", { class: `drawer-figure${isPortrait ? " portrait" : ""}` }, [
+        el("img", {
+          src: p.image,
+          alt: p.imageAlt || `${p.name} screenshot`,
+          width: String(p.imageW || 1280),
+          height: String(p.imageH || 800),
+          loading: "eager",
+        }),
+      ])
+    );
+  }
+
+  const addSec = (title, content, list = false) => {
+    blocks.push(
+      el("section", { class: "drawer-sec" }, [
+        el("h3", { text: title }),
+        list ? el("ul", {}, content.map((l) => el("li", { text: l }))) : el("p", { text: content }),
+      ])
+    );
   };
 
-  makeBlock("Overview", p.summary);
-  makeBlock("Problem solved", p.problem);
-  makeBlock("Architecture", p.architecture, true);
-  makeBlock("Key highlights", p.highlights, true);
-  makeBlock("Stack", p.stack);
+  addSec("Overview", p.summary);
+  addSec("Problem solved", p.problem);
+  addSec("Architecture", p.architecture, true);
+  addSec("Highlights", p.highlights, true);
+  addSec("Scope & honest limits", p.limits);
+  addSec("Primary stack", p.stack);
+  body.replaceChildren(...blocks);
 
-  drawerFoot.replaceChildren();
-  const visit = document.createElement("a");
-  visit.className = "btn btn-primary";
-  visit.href = p.url;
-  visit.target = "_blank";
-  visit.rel = "noopener noreferrer";
-  visit.textContent = "Open " + p.name;
-  drawerFoot.appendChild(visit);
+  const foot = document.getElementById("drawerFoot");
+  const actions = [
+    el("a", { class: "pill-btn pill-light", href: p.url, target: "_blank", rel: "noopener noreferrer" }, `Open ${p.name} ↗`),
+  ];
+  if (p.repo) {
+    actions.push(
+      el("a", { class: "pill-btn pill-outline-dark", href: p.repo, target: "_blank", rel: "noopener noreferrer" }, "View source")
+    );
+  }
+  actions.push(
+    el("button", {
+      type: "button",
+      class: "pill-btn pill-outline-dark",
+      text: "Open lab",
+      onClick: () => {
+        closeCaseDrawer();
+        activateLabFn(p.labId);
+        document.getElementById("labs")?.scrollIntoView({ behavior: REDUCED() ? "auto" : "smooth" });
+      },
+    })
+  );
+  foot.replaceChildren(...actions);
 
-  const doneBtn = document.createElement("button");
-  doneBtn.type = "button";
-  doneBtn.className = "btn btn-outline";
-  doneBtn.textContent = "Close notes";
-  doneBtn.addEventListener("click", closeCaseDrawer);
-  drawerFoot.appendChild(doneBtn);
+  backdrop.classList.add("open");
+  backdrop.setAttribute("aria-hidden", "false");
+  document.body.classList.add("menu-lock");
+  setPageInert(true);
 
-  drawerBackdrop.classList.remove("hidden");
-  document.body.style.overflow = "hidden";
-  drawerClose.focus();
+  if (window.history?.replaceState) {
+    const url = new URL(window.location.href);
+    url.hash = `case=${encodeURIComponent(p.id)}`;
+    window.history.replaceState({}, "", url.toString());
+  }
+
+  document.getElementById("drawerClose")?.focus();
 }
 
 function closeCaseDrawer() {
-  drawerBackdrop.classList.add("hidden");
-  document.body.style.overflow = "";
-  if (lastTrigger && typeof lastTrigger.focus === "function") {
-    lastTrigger.focus();
+  if (!backdrop || !backdrop.classList.contains("open")) return;
+  backdrop.classList.remove("open");
+  backdrop.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("menu-lock");
+  setPageInert(false);
+
+  if (window.location.hash.startsWith("#case=") && window.history?.replaceState) {
+    const url = new URL(window.location.href);
+    url.hash = "";
+    window.history.replaceState({}, "", url.toString());
+  }
+
+  if (lastDrawerTrigger && typeof lastDrawerTrigger.focus === "function") {
+    lastDrawerTrigger.focus();
   }
 }
 
-drawerClose.addEventListener("click", closeCaseDrawer);
-drawerBackdrop.addEventListener("click", (e) => {
-  if (e.target === drawerBackdrop) closeCaseDrawer();
-});
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && !drawerBackdrop.classList.contains("hidden")) {
-    closeCaseDrawer();
+function initDrawerTriggers() {
+  document.getElementById("drawerClose")?.addEventListener("click", closeCaseDrawer);
+  backdrop?.addEventListener("click", (e) => {
+    if (e.target === backdrop) closeCaseDrawer();
+  });
+  document.querySelectorAll("[data-open-case]").forEach((btn) => {
+    btn.addEventListener("click", () => openCaseDrawer(btn.dataset.openCase, btn));
+  });
+  if (window.location.hash.startsWith("#case=")) {
+    const cid = decodeURIComponent(window.location.hash.slice(6));
+    if (PROJECTS.some((p) => p.id === cid)) setTimeout(() => openCaseDrawer(cid, null), 120);
   }
-});
-document.querySelectorAll("[data-open-case]").forEach((btn) => {
-  btn.addEventListener("click", () => openCaseDrawer(btn.dataset.openCase, btn));
-});
-
-/* 8. Contact Brief Composer */
-const briefForm = document.getElementById("briefForm");
-const briefFeedback = document.getElementById("briefFeedback");
-const emailBriefLink = document.getElementById("emailBriefLink");
-const contactHint = document.getElementById("contactHint");
-
-if (PROFILE.email) {
-  emailBriefLink.classList.remove("hidden");
-  contactHint.textContent =
-    "Use the brief form to copy a structured summary or open a pre-filled email draft.";
 }
 
-function composeBrief() {
-  const name = document.getElementById("briefName").value.trim() || "Someone";
-  const kind = document.getElementById("briefKind").value;
-  const note = document.getElementById("briefNote").value.trim() || "(No extra notes yet)";
-  return `Hi ${PROFILE.name},\n\nName: ${name}\nProject type: ${kind}\nDetails: ${note}\n`;
+/* -----------------------------------------------------------
+   9. Instant Zero-Animation Cmd+K Command Palette
+   (Per emil-design-eng: keyboard-initiated actions NEVER animate)
+----------------------------------------------------------- */
+function initCommandPalette() {
+  const modal = document.getElementById("cmdPalette");
+  const input = document.getElementById("cmdInput");
+  const list = document.getElementById("cmdList");
+  if (!modal || !input || !list) return;
+
+  let prevFocus = null;
+  let activeIdx = 0;
+
+  const actions = [
+    { group: "Navigate", label: "Work showcase (8 products)", hint: "#work", run: () => document.getElementById("work")?.scrollIntoView() },
+    { group: "Navigate", label: "How I build", hint: "#build", run: () => document.getElementById("build")?.scrollIntoView() },
+    { group: "Navigate", label: "Interactive product labs", hint: "#labs", run: () => document.getElementById("labs")?.scrollIntoView() },
+    { group: "Navigate", label: "Capabilities & tracks", hint: "#capabilities", run: () => document.getElementById("capabilities")?.scrollIntoView() },
+    { group: "Navigate", label: "Work index ledger", hint: "#index", run: () => document.getElementById("index")?.scrollIntoView() },
+    { group: "Navigate", label: "Contact & project brief", hint: "#contact", run: () => document.getElementById("contact")?.scrollIntoView() },
+    ...PROJECTS.map((p) => ({
+      group: "Case notes",
+      label: `${p.name} — ${p.category}`,
+      hint: p.badge,
+      run: () => openCaseDrawer(p.id, null),
+    })),
+    {
+      group: "Actions",
+      label: "Copy email (kishan.kumar.in@outlook.com)",
+      hint: "Clipboard",
+      run: () => copyEmail(),
+    },
+    {
+      group: "Actions",
+      label: "Filter index: AI & Systems",
+      hint: "Index",
+      run: () => {
+        setFilterFn("ai", true);
+        document.getElementById("index")?.scrollIntoView();
+      },
+    },
+    {
+      group: "Links",
+      label: "Open GitHub (@KishanKumar-in)",
+      hint: "External ↗",
+      run: () => window.open(PROFILE.github, "_blank", "noopener,noreferrer"),
+    },
+    {
+      group: "Links",
+      label: "Open Coffee for Kishan (YouPI-PG)",
+      hint: "External ↗",
+      run: () => window.open(PROFILE.upiSupport, "_blank", "noopener,noreferrer"),
+    },
+  ];
+
+  let visibleActions = actions;
+
+  function renderList() {
+    const q = input.value.trim().toLowerCase();
+    visibleActions = q
+      ? actions.filter((a) => `${a.group} ${a.label} ${a.hint}`.toLowerCase().includes(q))
+      : actions;
+    activeIdx = Math.min(activeIdx, Math.max(0, visibleActions.length - 1));
+
+    if (!visibleActions.length) {
+      list.replaceChildren(el("li", { class: "cmd-empty", text: "No matching command. Try “KagazFlow”, “labs”, or “email”." }));
+      return;
+    }
+
+    list.replaceChildren(
+      ...visibleActions.map((a, i) =>
+        el("li", { role: "option", "aria-selected": String(i === activeIdx) }, [
+          el(
+            "button",
+            {
+              type: "button",
+              class: `cmd-item${i === activeIdx ? " active" : ""}`,
+              onMouseEnter: () => {
+                activeIdx = i;
+                list.querySelectorAll(".cmd-item").forEach((n, idx) => n.classList.toggle("active", idx === activeIdx));
+              },
+              onClick: () => {
+                close();
+                a.run();
+              },
+            },
+            [
+              el("span", { class: "cmd-main" }, [el("span", { class: "cmd-grp", text: a.group }), el("strong", { text: a.label })]),
+              el("span", { class: "cmd-hint tabular", text: a.hint }),
+            ]
+          ),
+        ])
+      )
+    );
+  }
+
+  function open() {
+    if (modal.classList.contains("open")) return;
+    prevFocus = document.activeElement;
+    input.value = "";
+    activeIdx = 0;
+    renderList();
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+    setPageInert(true);
+    input.focus();
+  }
+
+  function close() {
+    if (!modal.classList.contains("open")) return;
+    modal.classList.remove("open");
+    modal.setAttribute("aria-hidden", "true");
+    if (!backdrop?.classList.contains("open")) setPageInert(false);
+    if (prevFocus && typeof prevFocus.focus === "function") prevFocus.focus();
+  }
+
+  input.addEventListener("input", () => {
+    activeIdx = 0;
+    renderList();
+  });
+
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      activeIdx = (activeIdx + 1) % Math.max(1, visibleActions.length);
+      renderList();
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      activeIdx = (activeIdx - 1 + visibleActions.length) % Math.max(1, visibleActions.length);
+      renderList();
+    } else if (e.key === "Enter" && visibleActions[activeIdx]) {
+      e.preventDefault();
+      const chosen = visibleActions[activeIdx];
+      close();
+      chosen.run();
+    }
+  });
+
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) close();
+  });
+
+  document.querySelectorAll("[data-open-cmd]").forEach((btn) => btn.addEventListener("click", open));
+  document.getElementById("cmdClose")?.addEventListener("click", close);
+
+  document.addEventListener("keydown", (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      if (modal.classList.contains("open")) close();
+      else open();
+    } else if (e.key === "Escape") {
+      if (modal.classList.contains("open")) close();
+      else if (backdrop?.classList.contains("open")) closeCaseDrawer();
+    }
+  });
 }
 
-if (PROFILE.email) {
-  const syncMail = () => {
-    const kind = document.getElementById("briefKind").value;
-    emailBriefLink.href =
-      `mailto:${encodeURIComponent(PROFILE.email)}?subject=${encodeURIComponent(
-        `Project inquiry: ${kind}`
-      )}&body=${encodeURIComponent(composeBrief())}`;
-  };
-  briefForm.addEventListener("input", syncMail);
-  syncMail();
-}
-
-briefForm.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const text = composeBrief();
+/* -----------------------------------------------------------
+   10. Contact Brief Composer & One-Click Email Copy
+----------------------------------------------------------- */
+async function copyEmail() {
   try {
-    await navigator.clipboard.writeText(text);
-    briefFeedback.textContent = "Project brief copied to clipboard.";
+    await navigator.clipboard.writeText(PROFILE.email);
+    showToast(`Copied ${PROFILE.email}`);
   } catch {
-    briefFeedback.textContent = "Select and copy your message above (clipboard blocked by browser).";
+    showToast(`Email: ${PROFILE.email}`);
   }
-});
+}
+
+function initContact() {
+  document.querySelectorAll("[data-copy-email]").forEach((btn) => {
+    btn.addEventListener("click", copyEmail);
+  });
+
+  const form = document.getElementById("briefForm");
+  const feedback = document.getElementById("briefFeedback");
+  const mailLink = document.getElementById("emailBriefLink");
+  if (!form || !feedback || !mailLink) return;
+
+  function buildBrief() {
+    const name = document.getElementById("briefName")?.value.trim() || "Someone";
+    const kind = document.getElementById("briefKind")?.value || "Full-stack MVP";
+    const note = document.getElementById("briefNote")?.value.trim() || "(Details to follow)";
+    return `Hi ${PROFILE.name},\n\nName: ${name}\nProject type: ${kind}\nDetails: ${note}\n`;
+  }
+
+  function syncMail() {
+    const kind = document.getElementById("briefKind")?.value || "Project";
+    mailLink.href = `mailto:${encodeURIComponent(PROFILE.email)}?subject=${encodeURIComponent(
+      `Project inquiry: ${kind}`
+    )}&body=${encodeURIComponent(buildBrief())}`;
+  }
+
+  form.addEventListener("input", syncMail);
+  syncMail();
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const text = buildBrief();
+    try {
+      await navigator.clipboard.writeText(text);
+      feedback.textContent = "Project brief copied. Paste it anywhere or open the email draft.";
+      showToast("Brief copied to clipboard");
+    } catch {
+      feedback.textContent = "Clipboard blocked — use “Open email draft” or copy your message manually.";
+    }
+  });
+}
+
+/* Boot */
+renderVision();
+renderTracks();
+renderImpactCards();
+renderFaqs();
+initLabsMatrix();
+initWorkIndex();
+initDrawerTriggers();
+initCommandPalette();
+initContact();
+initVisuals();
+initPointerCraft();
+initNavigationAndScroll();

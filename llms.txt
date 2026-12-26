@@ -1,0 +1,35 @@
+# Kishan Kumar
+
+> Independent product engineer based in India shipping privacy-first browser tools, AI WhatsApp automation, Indian Railways software, accessibility tools, and UPI fintech utilities.
+
+## Profile & Contact
+- Site: https://kishankumar-in.github.io/
+- Email: kishan.kumar.in@outlook.com
+- GitHub: https://github.com/KishanKumar-in
+- LinkedIn: https://www.linkedin.com/in/kishan-kumar-in/
+- Instagram: https://www.instagram.com/idiosyncratic_kk/
+- Support: https://buymeacoffee.com/2k74bnnww5d
+
+## Core Stack
+- Frontend: Next.js App Router, React 19, TypeScript, Tailwind CSS, semantic HTML, WebGL2/Canvas, responsive SVG
+- Backend & Security: Node.js, PostgreSQL / Supabase + PostGIS, Upstash Redis (Mumbai bom1), Zod validation, HttpOnly session auth, HMAC-SHA256 webhooks, CSP & strict headers
+- AI & Automation: Gemini Vision structured JSON, prompt-injection hardening, PII redaction, Telegram Bot alerts, browser Laplacian blur scoring
+- Offline & Mobile: Progressive Web Apps (PWAs), IndexedDB offline packs, GPS tunnel dead-reckoning, Android APK packaging, Vercel, GitHub Pages
+
+## Verified Public Shipped Products (8)
+1. **Papertrail** — https://papertrail-three.vercel.app
+   443 browser-local work tools across 11 categories (Developer 90, Images 76, Writing 66, Numbers & time 63, Design 33, Business & money 32, Data 25, PDF & documents 23, Privacy & security 18, Career 11, Files 6). Zero uploads, zero accounts, zero tracking scripts.
+2. **KagazFlow** — https://kagazflow.vercel.app
+   AI WhatsApp document verification for Indian loan DSAs, CAs, and visa firms. Checks PAN, Aadhaar, and bank PDFs in Hinglish using Gemini 3.5 Flash-Lite structured JSON (2.57s live latency), magic-byte validation, PDF /Encrypt detection, regex PII redaction, Upstash Redis Mumbai (bom1) SHA-256 deduplication, and 25/25 unit and negative security tests passing.
+3. **Trainify** — https://trainify-umber.vercel.app
+   Seat-aware Indian Railways scenic shot planner and offline live spotter built with Next.js 16, Supabase PostGIS, MapLibre GL, suncalc solar azimuth scoring, Open-Meteo forecasts, RailRadar/RailCore routing, and IndexedDB + SVG OfflineTrackStrip fallback.
+4. **RailSetu Live** — https://railsetu-live.vercel.app (https://github.com/KishanKumar-in/railsetu-live)
+   Solo SyntaxHacks 2026 waitlisted Indian Railways ticket advisor (TypeScript, PWA, English/Hindi, light/dark). Includes confirmation heuristic, waitlist movement chart, chart-prep simulator, alternate boarding finder, split-ticket planner with layover warnings, and Tatkal countdown. Uses built-in illustrative demo data only (not connected to live IRCTC).
+5. **SignBridge Live** — https://signbridge-live-xi.vercel.app (https://github.com/KishanKumar-in/signbridge-live)
+   Cosmo Hacks accessible classroom captions, Hindi/English toggle, 546 illustrative gesture entries, local PDF/TXT note-cited Q&A, BroadcastChannel student-teacher sync, and offline service worker. Illustrative educational demo — not validated ISL translation and does not replace an interpreter.
+6. **FeeZap** — https://feezap.130-210-42-252.sslip.io/
+   Monthly fee collection, automated reminders, and UPI receipts for Indian gyms, coaching institutes, PGs/hostels, yoga/dance studios, and music academies. Ships as Owner + Member PWA and downloadable Android APK.
+7. **RideIt** — https://ride-it-mauve.vercel.app
+   University-gated student network restricting account creation strictly to verified @cuchd.in and @cumail.in email domains (Next.js App Router).
+8. **Coffee for Kishan (YouPI-PG)** — https://kishankumar-in.github.io/support/ (https://github.com/KishanKumar-in/support)
+   Zero-secret static UPI support page backed by self-hosted YouPI-PG on Oracle Cloud, HMAC-SHA256 V2 webhook verification, delivery-ID deduplication, email observation, and manual UTR/CSV reconciliation.

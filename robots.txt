@@ -1,0 +1,20 @@
+User-agent: *
+Allow: /
+
+# Search & AI answer engine crawlers welcome
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://kishankumar-in.github.io/sitemap.xml
