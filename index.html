@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light" data-palette="pearl">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#05060b" />
+    <meta name="theme-color" content="#FCFCFA" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta
       http-equiv="Content-Security-Policy"
@@ -126,9 +126,20 @@
           <button type="button" class="tool-chip" data-toggle-sound aria-pressed="false" aria-label="Toggle subtle interface sound">
             <span class="sound-label">Sound</span>
           </button>
-          <button type="button" class="tool-chip" data-toggle-theme aria-pressed="true" aria-label="Switch to Swiss light mode">
-            <span class="theme-label">Light</span>
-          </button>
+          <div class="palette-switcher" role="radiogroup" aria-label="Soft light palette" id="paletteSwitcher">
+            <button type="button" role="radio" aria-checked="true" tabindex="0" class="pal-btn active" data-palette-btn="pearl" title="Pearl palette" aria-label="Pearl soft light palette">
+              <i class="pal-dot pal-pearl" aria-hidden="true"></i>
+            </button>
+            <button type="button" role="radio" aria-checked="false" tabindex="-1" class="pal-btn" data-palette-btn="sage" title="Sage palette" aria-label="Sage soft light palette">
+              <i class="pal-dot pal-sage" aria-hidden="true"></i>
+            </button>
+            <button type="button" role="radio" aria-checked="false" tabindex="-1" class="pal-btn" data-palette-btn="sky" title="Sky palette" aria-label="Sky soft light palette">
+              <i class="pal-dot pal-sky" aria-hidden="true"></i>
+            </button>
+            <button type="button" role="radio" aria-checked="false" tabindex="-1" class="pal-btn" data-palette-btn="blush" title="Blush palette" aria-label="Blush soft light palette">
+              <i class="pal-dot pal-blush" aria-hidden="true"></i>
+            </button>
+          </div>
           <button type="button" class="tool-chip" data-open-term aria-label="Open Kishan OS terminal">
             <kbd>~</kbd>
           </button>
@@ -163,11 +174,24 @@
         <a href="#contact">Contact</a>
       </nav>
       <div class="mobile-drawer-foot">
-        <div class="mobile-toggles">
-          <button type="button" class="pill-btn pill-outline pill-sm" data-toggle-theme><span class="theme-label">Dark</span></button>
-          <button type="button" class="pill-btn pill-outline pill-sm" data-open-term>Terminal</button>
+        <div class="mobile-palettes" role="radiogroup" aria-label="Soft light palette">
+          <button type="button" role="radio" aria-checked="true" class="mob-pal-btn active" data-palette-btn="pearl">
+            <i class="pal-dot pal-pearl" aria-hidden="true"></i>Pearl
+          </button>
+          <button type="button" role="radio" aria-checked="false" class="mob-pal-btn" data-palette-btn="sage">
+            <i class="pal-dot pal-sage" aria-hidden="true"></i>Sage
+          </button>
+          <button type="button" role="radio" aria-checked="false" class="mob-pal-btn" data-palette-btn="sky">
+            <i class="pal-dot pal-sky" aria-hidden="true"></i>Sky
+          </button>
+          <button type="button" role="radio" aria-checked="false" class="mob-pal-btn" data-palette-btn="blush">
+            <i class="pal-dot pal-blush" aria-hidden="true"></i>Blush
+          </button>
         </div>
-        <button type="button" class="pill-btn pill-dark" data-copy-email>Copy email</button>
+        <div class="mobile-toggles">
+          <button type="button" class="pill-btn pill-outline pill-sm" data-open-term>Terminal</button>
+          <button type="button" class="pill-btn pill-dark pill-sm" data-copy-email>Copy email</button>
+        </div>
       </div>
     </div>
 
@@ -215,7 +239,11 @@
 
           <!-- Top Primary Optical Hero Surface -->
           <div class="hero-surface" id="heroSurface">
-            <canvas id="heroFieldCanvas" class="hero-field-canvas" aria-hidden="true"></canvas>
+            <canvas
+              id="heroEngineCanvas"
+              class="hero-engine-canvas"
+              aria-label="Interactive real-time WebGL2 3D sculpture above animated water plane. Click open space to trigger ripples."
+            ></canvas>
             <div class="hero-grid-lines" aria-hidden="true">
               <span class="reg-dot c"></span>
               <span class="reg-dot tl"></span>
@@ -245,37 +273,41 @@
               </div>
             </div>
 
-            <!-- Centered Raymarched 4-Mode SDF Sculpture + Orbital Telemetry Ring -->
-            <div class="hero-centerpiece">
-              <div class="hero-orb-wrap" aria-hidden="true">
-                <svg class="orbital-ring ring-a" viewBox="0 0 400 400" fill="none">
-                  <circle cx="200" cy="200" r="182" stroke="currentColor" stroke-width="0.8" stroke-dasharray="3 9" />
-                  <path d="M 200 18 A 182 182 0 0 1 364 124" stroke="currentColor" stroke-width="1.6" />
-                  <circle cx="364" cy="124" r="3.5" fill="currentColor" />
-                </svg>
-                <svg class="orbital-ring ring-b" viewBox="0 0 400 400" fill="none">
-                  <circle cx="200" cy="200" r="158" stroke="currentColor" stroke-width="0.7" stroke-dasharray="28 18" />
-                  <circle cx="42" cy="200" r="2.8" fill="currentColor" />
-                </svg>
-                <canvas id="heroOrbCanvas" class="hero-orb-canvas" width="900" height="900"></canvas>
-              </div>
-              <div class="orb-switcher" id="orbSwitcher" role="radiogroup" aria-label="Sculpture shader material">
-                <button type="button" role="radio" aria-checked="false" tabindex="-1" class="orb-pill" data-orb-mode="0">
-                  <i class="sw sw-glass" aria-hidden="true"></i>Glass
-                </button>
-                <button type="button" role="radio" aria-checked="false" tabindex="-1" class="orb-pill" data-orb-mode="1">
-                  <i class="sw sw-chrome" aria-hidden="true"></i>Mercury
-                </button>
-                <button type="button" role="radio" aria-checked="false" tabindex="-1" class="orb-pill" data-orb-mode="2">
-                  <i class="sw sw-prism" aria-hidden="true"></i>Prism
-                </button>
-                <button type="button" role="radio" aria-checked="true" tabindex="0" class="orb-pill active" data-orb-mode="3">
-                  <i class="sw sw-gyro" aria-hidden="true"></i>Gyro
-                </button>
-              </div>
-            </div>
-
             <div class="container hero-bottom arrive-3">
+              <!-- Sleek bottom-center 3D engine control pill -->
+              <div class="engine-pill-bar" id="enginePillBar" aria-label="3D Engine quick controls">
+                <div class="eng-group" id="engGeoGroup" role="radiogroup" aria-label="Sculpture geometry">
+                  <button type="button" role="radio" aria-checked="true" tabindex="0" class="eng-pill active" data-eng-geo="knot">Knot</button>
+                  <button type="button" role="radio" aria-checked="false" tabindex="-1" class="eng-pill" data-eng-geo="crystal">Crystal</button>
+                  <button type="button" role="radio" aria-checked="false" tabindex="-1" class="eng-pill" data-eng-geo="gyro">Gyro</button>
+                </div>
+                <span class="eng-sep" aria-hidden="true"></span>
+                <div class="eng-group" id="engMatGroup" role="radiogroup" aria-label="PBR material preset">
+                  <button type="button" role="radio" aria-checked="true" tabindex="0" class="eng-pill active" data-eng-mat="titanium">
+                    <i class="sw sw-titanium" aria-hidden="true"></i>Titanium
+                  </button>
+                  <button type="button" role="radio" aria-checked="false" tabindex="-1" class="eng-pill" data-eng-mat="glass">
+                    <i class="sw sw-glass" aria-hidden="true"></i>Glass
+                  </button>
+                  <button type="button" role="radio" aria-checked="false" tabindex="-1" class="eng-pill" data-eng-mat="obsidian">
+                    <i class="sw sw-obsidian" aria-hidden="true"></i>Obsidian
+                  </button>
+                  <button type="button" role="radio" aria-checked="false" tabindex="-1" class="eng-pill" data-eng-mat="copper">
+                    <i class="sw sw-copper" aria-hidden="true"></i>Copper
+                  </button>
+                </div>
+                <span class="eng-sep" aria-hidden="true"></span>
+                <button
+                  type="button"
+                  class="eng-pill eng-lab-trigger"
+                  data-toggle-engine-lab
+                  aria-expanded="false"
+                  aria-controls="engineLabDrawer"
+                >
+                  <i class="eng-lab-dot" aria-hidden="true"></i>Engine Lab
+                </button>
+              </div>
+
               <h1 class="hero-split-title" translate="no">
                 <span class="hero-split-word">Kishan</span>
                 <span class="hero-split-word">Kumar</span>
@@ -283,8 +315,8 @@
               <div class="hero-telemetry">
                 <span class="tel-item"><i class="live-dot" aria-hidden="true"></i> 8 / 8 systems live</span>
                 <span class="tel-item mono tabular" data-ist-clock>--:--:-- IST</span>
-                <span class="tel-item mono">BOM1 · <strong data-renderer-badge>WebGL2</strong></span>
-                <button type="button" class="tel-btn mono" data-toggle-hud>HUD (H)</button>
+                <span class="tel-item mono">BOM1 · <strong data-renderer-badge>WebGL2-HDR</strong></span>
+                <button type="button" class="tel-btn mono" data-toggle-engine-lab aria-expanded="false" aria-controls="engineLabDrawer">Studio Lab</button>
                 <button type="button" class="tel-btn mono" data-open-term>Terminal (~)</button>
               </div>
             </div>
@@ -841,8 +873,8 @@
           <div>
             <p class="footer-brand" translate="no">Kishan Kumar</p>
             <p class="footer-sub">
-              Zero-build static portfolio running WebGL2 raymarched SDF shaders, 3D Canvas2D warp
-              fields, and native ES modules on GitHub Pages. No trackers, no cookies.
+              Zero-build static portfolio running a real-time WebGL2 PBR 3D engine (shadows, Gerstner
+              water, instancing, HDR bloom) and native ES modules on GitHub Pages. No trackers, no cookies.
             </p>
           </div>
           <div class="footer-col">
@@ -876,7 +908,7 @@
         </div>
 
         <div class="footer-base">
-          <span>Engine: <span data-renderer-badge>WebGL2</span> · Space Grotesk, Inter &amp; JetBrains Mono</span>
+          <span>Engine: <span data-renderer-badge>WebGL2-HDR</span> · Space Grotesk, Inter &amp; JetBrains Mono</span>
           <span>© 2026 Kishan Kumar</span>
         </div>
       </div>
@@ -912,7 +944,7 @@
       <div class="cmd-box">
         <div class="cmd-head">
           <label for="cmdInput" class="sr-only">Search commands and projects</label>
-          <input id="cmdInput" type="text" placeholder="Jump to a project, shader, terminal, or action…" autocomplete="off" spellcheck="false" />
+          <input id="cmdInput" type="text" placeholder="Jump to a project, geometry, material, grade, or action…" autocomplete="off" spellcheck="false" />
           <button type="button" class="cmd-esc" id="cmdClose">ESC</button>
         </div>
         <ul class="cmd-list" id="cmdList" role="listbox" aria-label="Available commands"></ul>
@@ -930,25 +962,115 @@
         <div class="term-output" id="termOutput" aria-live="polite"></div>
         <form class="term-form" id="termForm">
           <label for="termInput" class="term-prompt" aria-label="Terminal command">$</label>
-          <input id="termInput" type="text" placeholder="help | ls | inspect kagazflow | orb chrome | theme dark" autocomplete="off" spellcheck="false" />
+          <input id="termInput" type="text" placeholder="help | ls | palette sky | geo crystal | mat copper | grade prism" autocomplete="off" spellcheck="false" />
         </form>
       </div>
     </div>
 
-    <!-- Holographic Telemetry HUD Overlay (toggle via H key or pill) -->
-    <aside class="hud-overlay" id="hudOverlay" aria-hidden="true" aria-label="Live shader telemetry">
-      <div class="hud-head">
-        <span>OPTICAL TELEMETRY</span>
-        <button type="button" class="hud-close" data-toggle-hud aria-label="Close HUD">×</button>
-      </div>
-      <dl class="hud-grid tabular">
-        <div><dt>FPS</dt><dd id="hudFps">60 fps</dd></div>
-        <div><dt>ENGINE</dt><dd id="hudEngine">WebGL2</dd></div>
-        <div><dt>SHADER</dt><dd id="hudMode">3 (Gyro)</dd></div>
-        <div><dt>CURSOR</dt><dd id="hudMouse">0.00, 0.00</dd></div>
-        <div><dt>SCROLL</dt><dd id="hudScroll">0%</dd></div>
-        <div><dt>VIEWPORT</dt><dd id="hudViewport">1440×900</dd></div>
+    <!-- Compact Single-Row Telemetry HUD Strip beneath header (toggle via H key or pill) -->
+    <aside class="hud-overlay" id="hudOverlay" aria-hidden="true" aria-label="Live 3D engine telemetry">
+      <span class="hud-badge">HUD</span>
+      <dl class="hud-strip tabular">
+        <div><dt>FPS</dt><dd id="hudFps">60</dd></div>
+        <div class="hud-opt-sm"><dt>ENGINE</dt><dd id="hudEngine">WebGL2-HDR</dd></div>
+        <div><dt>GEO</dt><dd id="hudGeo">Knot</dd></div>
+        <div class="hud-opt-md"><dt>MAT</dt><dd id="hudMat">Titanium</dd></div>
+        <div class="hud-opt-md"><dt>GRADE</dt><dd id="hudGrade">Pearl</dd></div>
+        <div class="hud-opt-lg"><dt>DRAWS</dt><dd id="hudDraws">—</dd></div>
+        <div class="hud-opt-lg"><dt>CURSOR</dt><dd id="hudMouse">0.00, 0.00</dd></div>
+        <div class="hud-opt-sm"><dt>SCROLL</dt><dd id="hudScroll">0%</dd></div>
       </dl>
+      <button type="button" class="hud-close" data-toggle-hud aria-label="Close HUD">×</button>
+    </aside>
+
+    <!-- Frosted Glass Real-Time 3D Engine Lab Drawer -->
+    <aside class="engine-lab-drawer" id="engineLabDrawer" aria-hidden="true" aria-label="Real-time 3D Engine Lab">
+      <div class="eng-drawer-head">
+        <div class="eng-drawer-title">
+          <span class="eng-lab-dot active" aria-hidden="true"></span>
+          <span>3D Engine Lab</span>
+        </div>
+        <div class="eng-drawer-actions">
+          <button type="button" class="eng-mini-btn" id="engResetBtn">Reset</button>
+          <button type="button" class="eng-close-btn" data-toggle-engine-lab aria-label="Close Engine Lab">×</button>
+        </div>
+      </div>
+
+      <dl class="eng-stats tabular" aria-label="Live engine counters">
+        <div><dt>INST</dt><dd id="engStatInstances">128</dd></div>
+        <div><dt>PTS</dt><dd id="engStatParticles">2,000</dd></div>
+        <div><dt>DRAWS</dt><dd id="engStatDraws">—</dd></div>
+        <div><dt>FPS</dt><dd id="engStatFps">60</dd></div>
+        <div><dt>PIPE</dt><dd id="engStatHdr">HDR</dd></div>
+      </dl>
+
+      <section class="eng-section">
+        <h3 class="eng-sec-label">Colour Grading</h3>
+        <div class="eng-grade-grid" id="engGradeGroup" role="radiogroup" aria-label="Colour grading preset">
+          <button type="button" role="radio" aria-checked="true" tabindex="0" class="eng-grade-pill active" data-eng-grade="pearl">
+            <i class="gr gr-pearl" aria-hidden="true"></i>Pearl
+          </button>
+          <button type="button" role="radio" aria-checked="false" tabindex="-1" class="eng-grade-pill" data-eng-grade="cobalt">
+            <i class="gr gr-cobalt" aria-hidden="true"></i>Cobalt
+          </button>
+          <button type="button" role="radio" aria-checked="false" tabindex="-1" class="eng-grade-pill" data-eng-grade="tealAmber">
+            <i class="gr gr-tealamber" aria-hidden="true"></i>Teal/Amber
+          </button>
+          <button type="button" role="radio" aria-checked="false" tabindex="-1" class="eng-grade-pill" data-eng-grade="noir">
+            <i class="gr gr-noir" aria-hidden="true"></i>Noir
+          </button>
+          <button type="button" role="radio" aria-checked="false" tabindex="-1" class="eng-grade-pill" data-eng-grade="prism">
+            <i class="gr gr-prism" aria-hidden="true"></i>Prism
+          </button>
+        </div>
+      </section>
+
+      <section class="eng-section">
+        <h3 class="eng-sec-label">Shading &amp; Optics</h3>
+        <div class="eng-sliders tabular">
+          <label class="eng-slider-row" for="engMetalness">
+            <span>Metalness <output id="engMetalnessOut" for="engMetalness">0.96</output></span>
+            <input id="engMetalness" type="range" min="0" max="1" step="0.01" value="0.96" data-eng-param="metalness" />
+          </label>
+          <label class="eng-slider-row" for="engRoughness">
+            <span>Roughness <output id="engRoughnessOut" for="engRoughness">0.16</output></span>
+            <input id="engRoughness" type="range" min="0.02" max="1" step="0.01" value="0.16" data-eng-param="roughness" />
+          </label>
+          <label class="eng-slider-row" for="engBloom">
+            <span>Bloom <output id="engBloomOut" for="engBloom">0.22</output></span>
+            <input id="engBloom" type="range" min="0" max="2" step="0.02" value="0.22" data-eng-param="bloom" />
+          </label>
+          <label class="eng-slider-row" for="engExposure">
+            <span>Exposure <output id="engExposureOut" for="engExposure">1.02</output></span>
+            <input id="engExposure" type="range" min="0.4" max="2.2" step="0.02" value="1.02" data-eng-param="exposure" />
+          </label>
+          <label class="eng-slider-row" for="engWaveHeight">
+            <span>Wave Height <output id="engWaveHeightOut" for="engWaveHeight">0.68</output></span>
+            <input id="engWaveHeight" type="range" min="0" max="2" step="0.02" value="0.68" data-eng-param="waveHeight" />
+          </label>
+          <label class="eng-slider-row" for="engChroma">
+            <span>Chromatic Aberration <output id="engChromaOut" for="engChroma">0.18</output></span>
+            <input id="engChroma" type="range" min="0" max="2" step="0.02" value="0.18" data-eng-param="chroma" />
+          </label>
+        </div>
+      </section>
+
+      <section class="eng-section eng-toggles">
+        <div class="eng-toggle-row">
+          <span>Shadow Mapping</span>
+          <button type="button" role="switch" aria-checked="true" class="eng-switch is-on" id="engToggleShadows" aria-label="Toggle shadow mapping">
+            <span class="eng-switch-thumb" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="eng-toggle-row">
+          <span>Particles</span>
+          <button type="button" role="switch" aria-checked="true" class="eng-switch is-on" id="engToggleParticles" aria-label="Toggle particles">
+            <span class="eng-switch-thumb" aria-hidden="true"></span>
+          </button>
+        </div>
+      </section>
+
+      <p class="eng-drawer-hint">Click open water in the hero stage to send radial ripples.</p>
     </aside>
 
     <!-- Fullscreen Gallery Lightbox Modal -->

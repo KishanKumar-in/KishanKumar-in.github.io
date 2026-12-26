@@ -1,9 +1,9 @@
 /**
  * Kishan Kumar v3.0 Futuristic Feature Suite
  * - Opt-in Web Audio API crystalline micro-synth (muted by default)
- * - Dual polarity toggle (default Obsidian Studio Dark <-> Swiss Gallery Light)
- * - 4-mode sculpture switcher (Glass / Chrome / Prism / Gyro Knot)
- * - Holographic HUD telemetry overlay (H key / button — live FPS, uMouse, uMode, uScroll)
+ * - Soft Light Palette switcher (Pearl | Sage | Sky | Blush — zero dark themes!)
+ * - Real-time WebGL2 3D Engine controls (Geometry, PBR Material, Colour Grading, sliders, toggles, water ripple)
+ * - Compact top-center Telemetry HUD strip (H key / button — live engine telemetry)
  * - Fullscreen Gallery Lightbox (click any showcase plate screenshot; arrows / Esc)
  * - Architecture Constellation with Auto-Tour / Pause mode
  * - Kinetic Proximity Letter Wave on split display name (Kishan / Kumar)
@@ -75,102 +75,381 @@ export function initSoundToggle(showToast) {
   sync();
 }
 
-export function initThemeToggle(controllers, showToast) {
-  const metaTheme = document.querySelector('meta[name="theme-color"]');
-  const buttons = document.querySelectorAll("[data-toggle-theme]");
+const PALETTES = {
+  pearl: { label: "Pearl", themeColor: "#FCFCFA" },
+  sage: { label: "Sage", themeColor: "#F5F8F6" },
+  sky: { label: "Sky", themeColor: "#F3F7FC" },
+  blush: { label: "Blush", themeColor: "#FBF5F7" },
+};
 
-  function applyTheme(next, announce = false) {
-    const theme = next === "light" ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", theme);
-    try { localStorage.setItem("kk-theme-v3", theme); } catch { /* ignore */ }
-    if (metaTheme) metaTheme.setAttribute("content", theme === "dark" ? "#05060b" : "#f4f4f1");
+export function initPaletteSwitcher(controllers, showToast) {
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  const buttons = Array.from(document.querySelectorAll("[data-palette-btn]"));
+
+  function applyPalette(next, announce = false) {
+    const key = String(next || "").toLowerCase();
+    const palette = key in PALETTES ? key : "pearl";
+    document.documentElement.setAttribute("data-theme", "light");
+    document.documentElement.setAttribute("data-palette", palette);
+    try {
+      localStorage.setItem("kk-palette-v4", palette);
+      localStorage.removeItem("kk-theme-v3");
+    } catch { /* ignore */ }
+    if (metaTheme) metaTheme.setAttribute("content", PALETTES[palette].themeColor);
     buttons.forEach((b) => {
-      b.setAttribute("aria-pressed", String(theme === "dark"));
-      const lbl = b.querySelector(".theme-label");
-      if (lbl) lbl.textContent = theme === "dark" ? "Light" : "Dark";
-      b.setAttribute("aria-label", theme === "dark" ? "Switch to Swiss light mode" : "Switch to Obsidian dark mode");
+      const active = b.dataset.paletteBtn === palette;
+      b.setAttribute("aria-checked", String(active));
+      b.classList.toggle("active", active);
+      if (b.closest("#paletteSwitcher")) b.setAttribute("tabindex", active ? "0" : "-1");
     });
-    controllers.forEach((ctrl) => ctrl?.setDark?.(theme === "dark"));
+    controllers.forEach((ctrl) => ctrl?.setDark?.(false));
     if (announce) {
-      playTick(theme === "dark" ? 420 : 780, 0.042);
-      showToast(theme === "dark" ? "Obsidian Studio mode active" : "Swiss Gallery Light active");
+      playTick(680 + Object.keys(PALETTES).indexOf(palette) * 65, 0.036);
+      showToast(`${PALETTES[palette].label} soft light palette active`);
     }
-    return theme;
+    return palette;
   }
 
-  applyTheme(document.documentElement.getAttribute("data-theme") || "dark", false);
+  const initial = document.documentElement.getAttribute("data-palette") || "pearl";
+  applyPalette(initial, false);
+
   buttons.forEach((b) => {
-    b.addEventListener("click", () => {
-      const curr = document.documentElement.getAttribute("data-theme");
-      applyTheme(curr === "dark" ? "light" : "dark", true);
-    });
+    b.addEventListener("click", () => applyPalette(b.dataset.paletteBtn, true));
   });
-  return applyTheme;
+
+  const headerGroup = document.getElementById("paletteSwitcher");
+  if (headerGroup) {
+    const hBtns = Array.from(headerGroup.querySelectorAll("[data-palette-btn]"));
+    hBtns.forEach((b, i) => {
+      b.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+          e.preventDefault();
+          const n = hBtns[(i + 1) % hBtns.length];
+          applyPalette(n.dataset.paletteBtn, true);
+          n.focus();
+        } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+          e.preventDefault();
+          const p = hBtns[(i - 1 + hBtns.length) % hBtns.length];
+          applyPalette(p.dataset.paletteBtn, true);
+          p.focus();
+        }
+      });
+    });
+  }
+
+  return applyPalette;
 }
 
-export function initOrbSwitcher(heroOrb, showToast) {
-  const group = document.getElementById("orbSwitcher");
-  if (!group || !heroOrb) return () => false;
-  const NAMES = ["Iridescent Glass", "Liquid Mercury", "Obsidian Prism", "Gyro Torus Core"];
+const MAT_DEFAULTS = {
+  titanium: { metalness: 0.96, roughness: 0.16 },
+  glass: { metalness: 0.12, roughness: 0.06 },
+  obsidian: { metalness: 0.55, roughness: 0.11 },
+  copper: { metalness: 0.96, roughness: 0.22 },
+};
+const ENGINE_DEFAULTS = {
+  bloom: 0.22,
+  exposure: 1.02,
+  waveHeight: 0.68,
+  chroma: 0.18,
+  shadows: true,
+  particles: true,
+};
+const GEO_LABELS = { knot: "Knot", crystal: "Crystal", gyro: "Gyro" };
+const MAT_LABELS = { titanium: "Titanium", glass: "Glass", obsidian: "Obsidian", copper: "Copper" };
+const GRADE_LABELS = { cobalt: "Cobalt", tealAmber: "Teal/Amber", noir: "Noir", prism: "Prism", pearl: "Pearl" };
 
-  function setMode(modeIdx, announce = false) {
-    const idx = Math.max(0, Math.min(3, Number(modeIdx) || 0));
-    heroOrb.setMode(idx);
-    group.querySelectorAll("button").forEach((b) => {
-      const active = Number(b.dataset.orbMode) === idx;
+function wireRadioGroup(container, attr, onPick) {
+  if (!container) return () => {};
+  const buttons = Array.from(container.querySelectorAll(`button[${attr}]`));
+  function sync(value) {
+    buttons.forEach((b) => {
+      const active = b.getAttribute(attr) === value;
       b.setAttribute("aria-checked", String(active));
       b.setAttribute("tabindex", active ? "0" : "-1");
       b.classList.toggle("active", active);
     });
+  }
+  buttons.forEach((b, i) => {
+    b.addEventListener("click", () => onPick(b.getAttribute(attr), true));
+    b.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+        e.preventDefault();
+        const next = buttons[(i + 1) % buttons.length];
+        onPick(next.getAttribute(attr), true);
+        next.focus();
+      } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        e.preventDefault();
+        const prev = buttons[(i - 1 + buttons.length) % buttons.length];
+        onPick(prev.getAttribute(attr), true);
+        prev.focus();
+      }
+    });
+  });
+  return sync;
+}
+
+export function initEngineControls(engine, showToast) {
+  const geoGroup = document.getElementById("engGeoGroup");
+  const matGroup = document.getElementById("engMatGroup");
+  const gradeGroup = document.getElementById("engGradeGroup");
+  const drawer = document.getElementById("engineLabDrawer");
+  const labTriggers = document.querySelectorAll("[data-toggle-engine-lab]");
+  const resetBtn = document.getElementById("engResetBtn");
+  const heroSurface = document.getElementById("heroSurface");
+  const swShadows = document.getElementById("engToggleShadows");
+  const swParticles = document.getElementById("engToggleParticles");
+
+  const statInst = document.getElementById("engStatInstances");
+  const statPts = document.getElementById("engStatParticles");
+  const statDraws = document.getElementById("engStatDraws");
+  const statFps = document.getElementById("engStatFps");
+  const statHdr = document.getElementById("engStatHdr");
+
+  const sliderKeys = ["metalness", "roughness", "bloom", "exposure", "waveHeight", "chroma"];
+  const sliders = Object.fromEntries(
+    sliderKeys.map((k) => [k, document.querySelector(`[data-eng-param="${k}"]`)])
+  );
+  const outputs = {
+    metalness: document.getElementById("engMetalnessOut"),
+    roughness: document.getElementById("engRoughnessOut"),
+    bloom: document.getElementById("engBloomOut"),
+    exposure: document.getElementById("engExposureOut"),
+    waveHeight: document.getElementById("engWaveHeightOut"),
+    chroma: document.getElementById("engChromaOut"),
+  };
+
+  let currGeo = "knot";
+  let currMat = "titanium";
+  let currGrade = "pearl";
+  let shadowsOn = true;
+  let particlesOn = true;
+  let labOpen = false;
+  let statsTimer = null;
+
+  const setSliderUi = (key, val) => {
+    const num = Number(val);
+    if (!Number.isFinite(num)) return;
+    if (sliders[key]) sliders[key].value = String(num);
+    if (outputs[key]) outputs[key].textContent = num.toFixed(2);
+  };
+
+  const setSwitchUi = (btn, on) => {
+    if (!btn) return;
+    btn.setAttribute("aria-checked", String(on));
+    btn.classList.toggle("is-on", on);
+  };
+
+  function updateStats() {
+    const t = engine?.getTelemetry?.();
+    if (!t) return;
+    if (statInst) statInst.textContent = String(t.instances ?? 128);
+    if (statPts) statPts.textContent = Number(t.particles ?? 2000).toLocaleString("en-US");
+    if (statDraws) statDraws.textContent = String(t.drawCalls ?? "—");
+    if (statFps) statFps.textContent = String(t.fps ?? 60);
+    if (statHdr) statHdr.textContent = t.hdr ? "HDR" : "LDR";
+  }
+
+  function setGeometry(name, announce = false) {
+    const key = String(name || "").toLowerCase();
+    const alias = key === "torus" || key === "torusknot" ? "knot" : key;
+    if (!(alias in GEO_LABELS)) return false;
+    currGeo = alias;
+    syncGeo(alias);
+    engine?.setGeometry?.(alias);
     if (announce) {
-      playTick(520 + idx * 115, 0.04);
-      showToast(`Sculpture: ${NAMES[idx]}`);
+      playTick(540 + Object.keys(GEO_LABELS).indexOf(alias) * 110, 0.036);
+      showToast(`Geometry: ${GEO_LABELS[alias]}`);
+    }
+    updateStats();
+    return true;
+  }
+
+  function setMaterial(name, announce = false) {
+    const key = String(name || "").toLowerCase();
+    const alias = key === "chrome" || key === "mercury" ? "titanium" : key;
+    if (!(alias in MAT_LABELS)) return false;
+    currMat = alias;
+    syncMat(alias);
+    engine?.setMaterial?.(alias);
+    const matDefaults = MAT_DEFAULTS[alias];
+    if (matDefaults) {
+      setSliderUi("metalness", matDefaults.metalness);
+      setSliderUi("roughness", matDefaults.roughness);
+      engine?.setParams?.({ metalness: matDefaults.metalness, roughness: matDefaults.roughness });
+    }
+    if (announce) {
+      playTick(620 + Object.keys(MAT_LABELS).indexOf(alias) * 70, 0.036);
+      showToast(`Material: ${MAT_LABELS[alias]}`);
+    }
+    updateStats();
+    return true;
+  }
+
+  function setGrade(name, announce = false) {
+    const raw = String(name || "").trim();
+    const lower = raw.toLowerCase();
+    const matched = Object.keys(GRADE_LABELS).find((g) => g.toLowerCase() === lower || (lower === "teal-amber" || lower === "teal" ? g === "tealAmber" : false));
+    if (!matched) return false;
+    currGrade = matched;
+    syncGrade(matched);
+    engine?.setGrade?.(matched);
+    if (announce) {
+      playTick(700, 0.034);
+      showToast(`Grade: ${GRADE_LABELS[matched]}`);
+    }
+    updateStats();
+    return true;
+  }
+
+  function setLabOpen(next, announce = false) {
+    labOpen = Boolean(next);
+    if (drawer) {
+      drawer.classList.toggle("open", labOpen);
+      drawer.setAttribute("aria-hidden", String(!labOpen));
+    }
+    labTriggers.forEach((b) => {
+      b.setAttribute("aria-expanded", String(labOpen));
+      b.classList.toggle("is-on", labOpen);
+    });
+    if (labOpen) {
+      updateStats();
+      if (!statsTimer) statsTimer = setInterval(updateStats, 260);
+    } else if (statsTimer) {
+      clearInterval(statsTimer);
+      statsTimer = null;
+    }
+    if (announce) {
+      playTick(labOpen ? 760 : 480, 0.034);
+      showToast(labOpen ? "3D Engine Lab opened" : "3D Engine Lab closed");
     }
   }
 
-  const buttons = Array.from(group.querySelectorAll("button"));
-  buttons.forEach((b, i) => {
-    b.addEventListener("click", () => setMode(Number(b.dataset.orbMode), true));
-    b.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); const n = (i + 1) % buttons.length; setMode(n, true); buttons[n].focus(); }
-      else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); const n = (i - 1 + buttons.length) % buttons.length; setMode(n, true); buttons[n].focus(); }
+  function resetParams() {
+    const matDef = MAT_DEFAULTS[currMat] || MAT_DEFAULTS.titanium;
+    const next = { ...ENGINE_DEFAULTS, ...matDef };
+    shadowsOn = true;
+    particlesOn = true;
+    Object.entries(next).forEach(([k, v]) => { if (k in sliders) setSliderUi(k, v); });
+    setSwitchUi(swShadows, true);
+    setSwitchUi(swParticles, true);
+    engine?.setParams?.(next);
+    updateStats();
+    playTick(580, 0.032);
+    showToast("Engine optical defaults restored");
+  }
+
+  function syncFromTelemetry() {
+    const t = engine?.getTelemetry?.();
+    if (!t) return;
+    const geo = t.mode in GEO_LABELS ? t.mode : currGeo;
+    const mat = t.material in MAT_LABELS ? t.material : currMat;
+    const gr = t.grade in GRADE_LABELS ? t.grade : currGrade;
+    currGeo = geo;
+    currMat = mat;
+    currGrade = gr;
+    syncGeo(geo);
+    syncMat(mat);
+    syncGrade(gr);
+    if (typeof t.shadows === "boolean") { shadowsOn = t.shadows; setSwitchUi(swShadows, shadowsOn); }
+    updateStats();
+  }
+
+  const syncGeo = wireRadioGroup(geoGroup, "data-eng-geo", setGeometry);
+  const syncMat = wireRadioGroup(matGroup, "data-eng-mat", setMaterial);
+  const syncGrade = wireRadioGroup(gradeGroup, "data-eng-grade", setGrade);
+
+  labTriggers.forEach((b) => b.addEventListener("click", () => setLabOpen(!labOpen, false)));
+  resetBtn?.addEventListener("click", resetParams);
+
+  sliderKeys.forEach((key) => {
+    const input = sliders[key];
+    if (!input) return;
+    input.addEventListener("input", () => {
+      const val = Number(input.value);
+      if (outputs[key]) outputs[key].textContent = val.toFixed(2);
+      engine?.setParams?.({ [key]: val });
     });
   });
 
-  return (nameOrIdx) => {
-    if (typeof nameOrIdx === "string") {
-      const map = { glass: 0, chrome: 1, mercury: 1, prism: 2, obsidian: 2, gyro: 3, knot: 3 };
-      if (nameOrIdx.toLowerCase() in map) { setMode(map[nameOrIdx.toLowerCase()], true); return true; }
-      return false;
+  swShadows?.addEventListener("click", () => {
+    shadowsOn = !shadowsOn;
+    setSwitchUi(swShadows, shadowsOn);
+    engine?.setParams?.({ shadows: shadowsOn });
+    playTick(shadowsOn ? 690 : 450, 0.028);
+    updateStats();
+  });
+
+  swParticles?.addEventListener("click", () => {
+    particlesOn = !particlesOn;
+    setSwitchUi(swParticles, particlesOn);
+    engine?.setParams?.({ particles: particlesOn });
+    playTick(particlesOn ? 720 : 430, 0.028);
+    updateStats();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !labOpen) return;
+    if (
+      document.getElementById("cmdPalette")?.classList.contains("open") ||
+      document.getElementById("termModal")?.classList.contains("open") ||
+      document.getElementById("drawerBackdrop")?.classList.contains("open") ||
+      document.getElementById("lightboxModal")?.classList.contains("open")
+    ) return;
+    setLabOpen(false, false);
+  });
+
+  // Click open hero space to send real radial ripples across the Gerstner water plane
+  heroSurface?.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    if (e.target.closest("a, button, input, select, textarea, label, summary, .engine-pill-bar, .engine-lab-drawer, .hud-overlay, .hero-vault, .hero-cta-row, .hero-telemetry, .hero-disciplines, .hero-pitch")) {
+      return;
     }
-    setMode(nameOrIdx, true);
-    return true;
-  };
+    const r = heroSurface.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) return;
+    const normX = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+    const normY = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+    engine?.triggerRipple?.(normX, normY);
+    playTick(320, 0.03);
+  });
+
+  syncFromTelemetry();
+  return { setGeometry, setMaterial, setGrade, setLabOpen, resetParams, syncFromTelemetry };
 }
 
-/* Holographic Engineering HUD Overlay (`H` key or button) */
-export function initHudOverlay(showToast) {
+/* Compact Top-Center Telemetry HUD Strip (`H` key or button) */
+export function initHudOverlay(showToast, getTelemetry) {
   const hud = document.getElementById("hudOverlay");
   const btns = document.querySelectorAll("[data-toggle-hud]");
   if (!hud) return () => {};
   let active = false;
   let timer = null;
-  const MODE_NAMES = ["Glass", "Mercury", "Prism", "Gyro"];
 
   const fFps = document.getElementById("hudFps");
-  const fMode = document.getElementById("hudMode");
+  const fEng = document.getElementById("hudEngine");
+  const fGeo = document.getElementById("hudGeo");
+  const fMat = document.getElementById("hudMat");
+  const fGrade = document.getElementById("hudGrade");
+  const fDraws = document.getElementById("hudDraws");
   const fMouse = document.getElementById("hudMouse");
   const fScroll = document.getElementById("hudScroll");
-  const fView = document.getElementById("hudViewport");
-  const fEng = document.getElementById("hudEngine");
 
   function update() {
-    if (fFps) fFps.textContent = `${SHADER_TELEMETRY.fps} fps`;
-    if (fMode) fMode.textContent = `${SHADER_TELEMETRY.mode} (${MODE_NAMES[SHADER_TELEMETRY.mode] || "Glass"})`;
+    const t = getTelemetry?.();
+    if (t) {
+      if (fFps) fFps.textContent = String(t.fps ?? 60);
+      if (fEng) fEng.textContent = t.renderer || (t.hdr ? "WebGL2-HDR" : "WebGL2");
+      if (fGeo) fGeo.textContent = GEO_LABELS[t.mode] || String(t.mode || "Knot");
+      if (fMat) fMat.textContent = MAT_LABELS[t.material] || String(t.material || "Titanium");
+      if (fGrade) fGrade.textContent = GRADE_LABELS[t.grade] || String(t.grade || "Cobalt");
+      if (fDraws) fDraws.textContent = String(t.drawCalls ?? "—");
+      if (fMouse) fMouse.textContent = `${Number(t.mx ?? 0).toFixed(2)}, ${Number(t.my ?? 0).toFixed(2)}`;
+      if (fScroll) fScroll.textContent = `${Math.round(Number(t.scroll ?? 0) * 100)}%`;
+      return;
+    }
+    if (fFps) fFps.textContent = String(SHADER_TELEMETRY.fps);
+    if (fEng) fEng.textContent = SHADER_TELEMETRY.renderer;
     if (fMouse) fMouse.textContent = `${SHADER_TELEMETRY.mx.toFixed(2)}, ${SHADER_TELEMETRY.my.toFixed(2)}`;
     if (fScroll) fScroll.textContent = `${Math.round(SHADER_TELEMETRY.scroll * 100)}%`;
-    if (fView) fView.textContent = `${window.innerWidth}×${window.innerHeight}`;
-    if (fEng) fEng.textContent = SHADER_TELEMETRY.renderer;
   }
 
   function setHud(next, announce = false) {
@@ -356,8 +635,8 @@ export function initConstellation(openCaseDrawer) {
 
   const layerGroup = svgEl("g", { class: "const-layers", "aria-hidden": "true" });
   ARCH_LAYERS.forEach((l) => {
-    const line = svgEl("line", { x1: String(l.x), y1: "48", x2: String(l.x), y2: "400", stroke: "rgba(255,255,255,0.08)", "stroke-dasharray": "4 6" });
-    const txt = svgEl("text", { x: String(l.x), y: "32", "text-anchor": "middle", fill: l.color, "font-size": "12", "font-family": "JetBrains Mono, monospace" });
+    const line = svgEl("line", { x1: String(l.x), y1: "48", x2: String(l.x), y2: "400", stroke: "rgba(28,35,48,0.12)", "stroke-dasharray": "4 6" });
+    const txt = svgEl("text", { x: String(l.x), y: "32", "text-anchor": "middle", fill: "#3B4A62", "font-size": "12", "font-weight": "600", "font-family": "JetBrains Mono, monospace" });
     txt.textContent = l.label;
     layerGroup.append(line, txt);
   });
@@ -375,15 +654,16 @@ export function initConstellation(openCaseDrawer) {
     edgeGroup.append(base, pulse);
   });
 
+  const LIGHT_LAYER_DOTS = ["#4F6FA8", "#3D8070", "#7D62A8", "#B06D7E"];
   const nodeEls = new Map();
   const nodeGroup = svgEl("g", { class: "const-nodes" });
   ARCH_NODES.forEach((n) => {
-    const x = ARCH_LAYERS[n.col].x, color = ARCH_LAYERS[n.col].color;
+    const x = ARCH_LAYERS[n.col].x, color = LIGHT_LAYER_DOTS[n.col] || "#4F6FA8";
     const g = svgEl("g", { class: "const-node", tabindex: "0", role: "button", "aria-label": `${n.label}: ${n.desc}`, transform: `translate(${x}, ${n.y})` });
     g.append(svgEl("rect", { x: "-76", y: "-28", width: "152", height: "56", rx: "14", class: "const-box" }), svgEl("circle", { cx: "-56", cy: "0", r: "4.5", fill: color }));
-    const t1 = svgEl("text", { x: "-44", y: "-3", fill: "#f5f5f2", "font-size": "13", "font-weight": "600", "font-family": "Space Grotesk, sans-serif" });
+    const t1 = svgEl("text", { x: "-44", y: "-3", fill: "#1C2330", "font-size": "13", "font-weight": "600", "font-family": "Space Grotesk, sans-serif" });
     t1.textContent = n.label;
-    const t2 = svgEl("text", { x: "-44", y: "14", fill: "#9ea7b2", "font-size": "10", "font-family": "JetBrains Mono, monospace" });
+    const t2 = svgEl("text", { x: "-44", y: "14", fill: "#515B6A", "font-size": "10", "font-family": "JetBrains Mono, monospace" });
     t2.textContent = n.sub;
     g.append(t1, t2);
     const pick = () => { stopTour(); activeId = n.id; update(); playTick(600 + n.col * 80, 0.028); };
@@ -478,7 +758,7 @@ export function downloadSummaryFile(showToast) {
   showToast("Downloaded kishan-kumar-portfolio-summary.txt");
 }
 
-export function initTerminal({ openCaseDrawer, setTheme, setOrb, setHud, showToast, rendererName }) {
+export function initTerminal({ openCaseDrawer, setPalette, engineControls, setHud, triggerRipple, showToast, rendererName }) {
   const modal = document.getElementById("termModal");
   const out = document.getElementById("termOutput");
   const form = document.getElementById("termForm");
@@ -489,8 +769,8 @@ export function initTerminal({ openCaseDrawer, setTheme, setOrb, setHud, showToa
 
   function greet() {
     out.replaceChildren();
-    print(`KISHAN OS v3.0 · Spatial Runtime (${rendererName})`, "term-line term-accent");
-    print("Type 'help' for commands. Try 'orb gyro', 'hud on', or 'inspect kagazflow'.");
+    print(`KISHAN OS v3.1 · Real-Time 3D Engine (${rendererName})`, "term-line term-accent");
+    print("Type 'help' for commands. Try 'geo crystal', 'mat copper', 'grade tealAmber', or 'lab on'.");
     print("─────────────────────────────────────────────────────────────────────────");
   }
 
@@ -503,7 +783,7 @@ export function initTerminal({ openCaseDrawer, setTheme, setOrb, setHud, showToa
     const arg = rest.join(" ").toLowerCase();
     switch (cmd) {
       case "help":
-        print("whoami | ls | inspect <id> | stack | metrics | links | theme [dark|light] | orb [glass|chrome|prism|gyro] | hud [on|off] | summary | clear | exit");
+        print("whoami | ls | inspect <id> | stack | metrics | links | palette [pearl|sage|sky|blush] | geo [knot|crystal|gyro] | mat [titanium|glass|obsidian|copper] | grade [pearl|cobalt|tealAmber|noir|prism] | lab [on|off] | ripple | hud [on|off] | summary | clear | exit");
         break;
       case "whoami":
         print(`${PROFILE.name} — ${PROFILE.role} (${PROFILE.location})`);
@@ -518,7 +798,7 @@ export function initTerminal({ openCaseDrawer, setTheme, setOrb, setHud, showToa
         break;
       }
       case "stack":
-        print("Frontend : Next.js 16, React 19, TypeScript, WebGL2/GLSL, Canvas2D");
+        print("Frontend : Next.js 16, React 19, TypeScript, WebGL2 PBR/HDR, Canvas2D");
         print("Backend  : Node.js, PostgreSQL/Supabase + PostGIS, Upstash Redis (bom1)");
         print("AI / Sec : Gemini 3.5 Flash-Lite, Laplacian CV, PII regex, HMAC-SHA256, CSP");
         break;
@@ -528,16 +808,35 @@ export function initTerminal({ openCaseDrawer, setTheme, setOrb, setHud, showToa
       case "links":
         print(`Email: ${PROFILE.email}\nGitHub: ${PROFILE.github}\nLinkedIn: ${PROFILE.linkedin}\nUPI: ${PROFILE.upiSupport}`);
         break;
-      case "theme": {
-        const curr = document.documentElement.getAttribute("data-theme");
-        const next = arg === "dark" || arg === "light" ? arg : curr === "dark" ? "light" : "dark";
-        setTheme(next, true);
-        print(`Polarity -> ${next}`);
+      case "palette": case "theme": {
+        const order = ["pearl", "sage", "sky", "blush"];
+        const curr = document.documentElement.getAttribute("data-palette") || "pearl";
+        const next = order.includes(arg) ? arg : order[(order.indexOf(curr) + 1) % order.length];
+        setPalette?.(next, true);
+        print(`Palette -> ${next} (soft light)`);
         break;
       }
-      case "orb":
-        if (!setOrb(arg || 0)) print("Usage: orb glass | chrome | prism | gyro", "term-line term-warn");
-        else print(`Sculpture -> ${arg || "glass"}`);
+      case "geo":
+        if (!engineControls?.setGeometry(arg, true)) print("Usage: geo knot | crystal | gyro", "term-line term-warn");
+        else print(`Geometry -> ${arg}`);
+        break;
+      case "mat": case "orb":
+        if (!engineControls?.setMaterial(arg, true)) print("Usage: mat titanium | glass | obsidian | copper", "term-line term-warn");
+        else print(`Material -> ${arg}`);
+        break;
+      case "grade":
+        if (!engineControls?.setGrade(arg, true)) print("Usage: grade cobalt | tealAmber | noir | prism | pearl", "term-line term-warn");
+        else print(`Grade -> ${arg}`);
+        break;
+      case "lab": {
+        const next = arg === "on" ? true : arg === "off" ? false : !document.getElementById("engineLabDrawer")?.classList.contains("open");
+        engineControls?.setLabOpen(next, true);
+        print(`Engine Lab -> ${next ? "OPEN" : "CLOSED"}`);
+        break;
+      }
+      case "ripple":
+        triggerRipple?.(0.5, 0.56);
+        print("Ripple dispatched across Gerstner water plane.");
         break;
       case "hud": {
         const next = arg === "on" ? true : arg === "off" ? false : !document.body.classList.contains("hud-grid-on");

@@ -487,7 +487,7 @@ export function mountWarpField(canvas) {
       x: (seed / 233280 - 0.5) * 2.5,
       y: (((seed * 7 + 12345) % 233280) / 233280 - 0.5) * 2.0,
       z: (((seed * 13 + 6789) % 233280) / 233280) * 1.9 + 0.15,
-      hue: i % 3 === 0 ? "152,206,255" : i % 3 === 1 ? "204,176,255" : "245,245,242",
+      hue: i % 3 === 0 ? "82,126,196" : i % 3 === 1 ? "144,116,196" : "196,124,154",
     };
   });
   let w = 0, h = 0, dpr = 1, visible = true, raf = null, mx = 0, my = 0, lastY = window.scrollY, vel = 0;
@@ -510,16 +510,16 @@ export function mountWarpField(canvas) {
       if (!REDUCED_MOTION()) { p.z -= speed; if (p.z < 0.08) p.z = 2.05; }
       const k = 1.0 / p.z, sx = cx + p.x * scale * k, sy = cy + p.y * scale * k;
       if (sx < -40 || sx > w + 40 || sy < -40 || sy > h + 40) continue;
-      const alpha = Math.max(0.08, Math.min(0.92, (2.0 - p.z) * 0.56));
-      const size = Math.max(1.0, (2.3 - p.z) * 1.55 * dpr);
+      const alpha = Math.max(0.08, Math.min(0.62, (2.0 - p.z) * 0.34));
+      const size = Math.max(1.1, (2.3 - p.z) * 1.55 * dpr);
       if (Math.abs(vel) > 1.8 && !REDUCED_MOTION()) {
         const pk = 1.0 / (p.z + speed * 5.2);
-        ctx.strokeStyle = `rgba(${p.hue},${(alpha * 0.65).toFixed(2)})`;
-        ctx.lineWidth = Math.max(0.9, size * 0.58);
+        ctx.strokeStyle = `rgba(${p.hue},${(alpha * 0.75).toFixed(2)})`;
+        ctx.lineWidth = Math.max(1.0, size * 0.58);
         ctx.beginPath(); ctx.moveTo(cx + p.x * scale * pk, cy + p.y * scale * pk); ctx.lineTo(sx, sy); ctx.stroke();
       } else {
         ctx.fillStyle = `rgba(${p.hue},${alpha.toFixed(2)})`;
-        ctx.beginPath(); ctx.arc(sx, sy, size * 0.62, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(sx, sy, size * 0.65, 0, Math.PI * 2); ctx.fill();
       }
     }
   }
@@ -554,7 +554,7 @@ export function mountContourCanvas(canvas, opts = {}) {
       const baseY = h * (0.12 + p * 0.76);
       ctx.beginPath();
       ctx.lineWidth = i === Math.floor(lines * 0.5) ? 1.5 : 0.9;
-      ctx.strokeStyle = i % 4 === 0 ? "rgba(176,210,255,0.28)" : "rgba(255,255,255,0.09)";
+      ctx.strokeStyle = i % 4 === 0 ? "rgba(75,105,158,0.28)" : "rgba(28,35,48,0.08)";
       for (let s = 0; s <= 56; s++) {
         const u = s / 56;
         const y = baseY + Math.sin(u * 5.0 + t + i * 0.44) * (h * 0.048) + Math.cos(u * 9.0 - t * 0.65 + i * 0.31) * (h * 0.018);
@@ -567,7 +567,7 @@ export function mountContourCanvas(canvas, opts = {}) {
       [[0.22, 0.38], [0.36, 0.62], [0.52, 0.44], [0.68, 0.32], [0.82, 0.58]].forEach(([px, py], idx) => {
         const pulse = 0.5 + 0.5 * Math.sin(t * 4.2 + idx * 1.3);
         ctx.beginPath(); ctx.arc(px * w, py * h, (idx === 2 ? 4.6 : 2.8) * dpr, 0, Math.PI * 2);
-        ctx.fillStyle = idx === 2 ? `rgba(255,255,255,${0.75 + pulse * 0.25})` : `rgba(170,210,255,${0.30 + pulse * 0.45})`;
+        ctx.fillStyle = idx === 2 ? `rgba(58,92,150,${0.68 + pulse * 0.28})` : `rgba(115,135,190,${0.28 + pulse * 0.42})`;
         ctx.fill();
       });
     }

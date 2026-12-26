@@ -13,12 +13,13 @@ import {
   el,
 } from "./data.js";
 import { LAB_ITEMS } from "./labs.js";
-import { mountHeroField, mountPrismOrb, mountWarpField, mountContourCanvas } from "./shader.js";
+import { mountPrismOrb, mountWarpField, mountContourCanvas } from "./shader.js";
+import { createEngine3D } from "./engine/renderer.js";
 import {
   playTick,
   initSoundToggle,
-  initThemeToggle,
-  initOrbSwitcher,
+  initPaletteSwitcher,
+  initEngineControls,
   initHudOverlay,
   initKineticName,
   initLightbox,
@@ -530,7 +531,7 @@ function closeCaseDrawer() {
 }
 
 /* 9. Instant Zero-Animation Cmd+K Command Palette */
-function initCommandPalette({ setTheme, setOrb, terminal }) {
+function initCommandPalette({ setPalette, engineControls, triggerRipple, terminal }) {
   const modal = document.getElementById("cmdPalette");
   const input = document.getElementById("cmdInput");
   const list = document.getElementById("cmdList");
@@ -545,13 +546,26 @@ function initCommandPalette({ setTheme, setOrb, terminal }) {
     { group: "Navigate", label: "Capabilities & tracks", hint: "#capabilities", run: () => document.getElementById("capabilities")?.scrollIntoView() },
     { group: "Navigate", label: "Work index ledger", hint: "#index", run: () => document.getElementById("index")?.scrollIntoView() },
     { group: "Navigate", label: "Contact & project brief", hint: "#contact", run: () => document.getElementById("contact")?.scrollIntoView() },
+    { group: "Palette", label: "Palette: Pearl (Warm Porcelain)", hint: "Light", run: () => setPalette("pearl", true) },
+    { group: "Palette", label: "Palette: Sage (Botanical Mist)", hint: "Light", run: () => setPalette("sage", true) },
+    { group: "Palette", label: "Palette: Sky (Nordic Cloud)", hint: "Light", run: () => setPalette("sky", true) },
+    { group: "Palette", label: "Palette: Blush (Rose Quartz)", hint: "Light", run: () => setPalette("blush", true) },
+    { group: "Engine", label: "Open 3D Engine Studio", hint: "Lab", run: () => { window.scrollTo({ top: 0, behavior: REDUCED() ? "auto" : "smooth" }); engineControls.setLabOpen(true, true); } },
+    { group: "Engine", label: "Geometry: Torus Knot", hint: "knot", run: () => { window.scrollTo({ top: 0, behavior: REDUCED() ? "auto" : "smooth" }); engineControls.setGeometry("knot", true); } },
+    { group: "Engine", label: "Geometry: Crystal Monolith", hint: "crystal", run: () => { window.scrollTo({ top: 0, behavior: REDUCED() ? "auto" : "smooth" }); engineControls.setGeometry("crystal", true); } },
+    { group: "Engine", label: "Geometry: Gyro Gimbal Core", hint: "gyro", run: () => { window.scrollTo({ top: 0, behavior: REDUCED() ? "auto" : "smooth" }); engineControls.setGeometry("gyro", true); } },
+    { group: "Engine", label: "Material: Titanium", hint: "PBR", run: () => engineControls.setMaterial("titanium", true) },
+    { group: "Engine", label: "Material: Glass", hint: "PBR", run: () => engineControls.setMaterial("glass", true) },
+    { group: "Engine", label: "Material: Obsidian", hint: "PBR", run: () => engineControls.setMaterial("obsidian", true) },
+    { group: "Engine", label: "Material: Copper", hint: "PBR", run: () => engineControls.setMaterial("copper", true) },
+    { group: "Engine", label: "Grade: Pearl (Daylight)", hint: "LUT", run: () => engineControls.setGrade("pearl", true) },
+    { group: "Engine", label: "Grade: Cobalt (Nordic Sky)", hint: "LUT", run: () => engineControls.setGrade("cobalt", true) },
+    { group: "Engine", label: "Grade: Teal & Amber", hint: "LUT", run: () => engineControls.setGrade("tealAmber", true) },
+    { group: "Engine", label: "Grade: Noir (Silver Mist)", hint: "LUT", run: () => engineControls.setGrade("noir", true) },
+    { group: "Engine", label: "Grade: Prism (Pastel)", hint: "LUT", run: () => engineControls.setGrade("prism", true) },
+    { group: "Engine", label: "Trigger Water Ripple", hint: "Water", run: () => { window.scrollTo({ top: 0, behavior: REDUCED() ? "auto" : "smooth" }); triggerRipple(0.5, 0.56); } },
     { group: "System", label: "Toggle Telemetry HUD Overlay", hint: "H", run: () => document.querySelector("[data-toggle-hud]")?.click() },
     { group: "System", label: "Open Kishan OS Terminal", hint: "`", run: () => terminal.open() },
-    { group: "System", label: "Toggle Theme (Obsidian Dark ↔ Light)", hint: "Polarity", run: () => setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark", true) },
-    { group: "Shader", label: "Sculpture: Iridescent Glass", hint: "Orb 0", run: () => setOrb("glass") },
-    { group: "Shader", label: "Sculpture: Liquid Mercury", hint: "Orb 1", run: () => setOrb("mercury") },
-    { group: "Shader", label: "Sculpture: Obsidian Prism", hint: "Orb 2", run: () => setOrb("prism") },
-    { group: "Shader", label: "Sculpture: Gyro Torus Core", hint: "Orb 3", run: () => setOrb("gyro") },
     { group: "Export", label: "Download plain-text portfolio summary (.txt)", hint: "Blob", run: () => downloadSummaryFile(showToast) },
     { group: "Actions", label: "Copy email (kishan.kumar.in@outlook.com)", hint: "Clipboard", run: () => copyEmail() },
     ...PROJECTS.map((p) => ({ group: "Case notes", label: `${p.name} — ${p.category}`, hint: p.badge, run: () => openCaseDrawer(p.id, null) })),
@@ -666,25 +680,29 @@ if (window.location.hash.startsWith("#case=")) {
   if (PROJECTS.some((p) => p.id === cid)) setTimeout(() => openCaseDrawer(cid, null), 120);
 }
 
-const isDarkNow = document.documentElement.getAttribute("data-theme") === "dark";
-const heroField = mountHeroField(document.getElementById("heroFieldCanvas"), { dark: isDarkNow });
-const heroOrb = mountPrismOrb(document.getElementById("heroOrbCanvas"), { dark: isDarkNow, mode: 3, primary: true });
-const navOrb = mountPrismOrb(document.getElementById("navOrbCanvas"), { dark: isDarkNow, mode: 0 });
-const trackOrb = mountPrismOrb(document.getElementById("trackOrbPrism"), { dark: isDarkNow, mode: 3 });
+const heroCanvas = document.getElementById("heroEngineCanvas");
+const heroEngine = heroCanvas ? createEngine3D(heroCanvas, { dark: false, grade: "pearl" }) : null;
+const navOrb = mountPrismOrb(document.getElementById("navOrbCanvas"), { dark: false, mode: 0 });
+const trackOrb = mountPrismOrb(document.getElementById("trackOrbPrism"), { dark: false, mode: 3 });
 mountWarpField(document.getElementById("visionWarpCanvas"));
 mountContourCanvas(document.getElementById("bentoContourCanvas"), { lines: 11, nodes: true });
 mountContourCanvas(document.getElementById("ethosContourCanvas"), { lines: 16, nodes: true });
 
+const triggerRipple = (nx, ny) => heroEngine?.triggerRipple?.(nx, ny);
+const engineName = heroEngine?.renderer || "WebGL2-HDR";
+
 initSoundToggle(showToast);
-const setTheme = initThemeToggle([heroField, heroOrb, navOrb, trackOrb], showToast);
-const setOrb = initOrbSwitcher(heroOrb, showToast);
-setOrb(3); // Default to jaw-dropping Gyro Torus Core!
-const setHud = initHudOverlay(showToast);
+const engineControls = initEngineControls(heroEngine, showToast);
+const setPalette = initPaletteSwitcher([heroEngine, navOrb, trackOrb], showToast);
+const setHud = initHudOverlay(showToast, () => heroEngine?.getTelemetry?.());
 initKineticName();
 initLightbox();
-const terminal = initTerminal({ openCaseDrawer, setTheme, setOrb, setHud, showToast, rendererName: heroOrb.renderer });
-initCommandPalette({ setTheme, setOrb, terminal });
-initTelemetryAndSpy(heroOrb.renderer);
+const terminal = initTerminal({ openCaseDrawer, setPalette, engineControls, setHud, triggerRipple, showToast, rendererName: engineName });
+initCommandPalette({ setPalette, engineControls, triggerRipple, terminal });
+initTelemetryAndSpy(engineName);
 initPointerReticle();
 initSmartCursorAndTilt();
 initNavigationAndScroll();
+
+window.addEventListener("resize", () => heroEngine?.resize?.(), { passive: true });
+window.addEventListener("pagehide", () => heroEngine?.destroy?.());
