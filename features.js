@@ -102,7 +102,10 @@ export function initPaletteSwitcher(controllers, showToast) {
       b.classList.toggle("active", active);
       if (b.closest("#paletteSwitcher")) b.setAttribute("tabindex", active ? "0" : "-1");
     });
-    controllers.forEach((ctrl) => ctrl?.setDark?.(false));
+    controllers.forEach((ctrl) => {
+      ctrl?.setDark?.(false);
+      ctrl?.setPaletteTint?.(palette);
+    });
     if (announce) {
       playTick(680 + Object.keys(PALETTES).indexOf(palette) * 65, 0.036);
       showToast(`${PALETTES[palette].label} soft light palette active`);
@@ -398,12 +401,24 @@ export function initEngineControls(engine, showToast) {
     setLabOpen(false, false);
   });
 
-  // Click open hero space to send real radial ripples across the Gerstner water plane
+  // Click open hero space to send real radial ripples across the Gerstner water plane (skip drags > 4px!)
+  let rippleDownX = 0;
+  let rippleDownY = 0;
+  let ripplePointerDown = false;
   heroSurface?.addEventListener("pointerdown", (e) => {
+    ripplePointerDown = false;
     if (e.button !== 0 && e.pointerType === "mouse") return;
-    if (e.target.closest("a, button, input, select, textarea, label, summary, .engine-pill-bar, .engine-lab-drawer, .hud-overlay, .hero-vault, .hero-cta-row, .hero-telemetry, .hero-disciplines, .hero-pitch")) {
+    if (e.target.closest("a, button, input, select, textarea, label, summary, .engine-pill-bar, .v5-cam-bar, .v5-status-pill, .engine-lab-drawer, .hud-overlay, .hero-vault, .hero-cta-row, .hero-telemetry, .hero-disciplines, .hero-pitch")) {
       return;
     }
+    ripplePointerDown = true;
+    rippleDownX = e.clientX;
+    rippleDownY = e.clientY;
+  });
+  window.addEventListener("pointerup", (e) => {
+    if (!ripplePointerDown) return;
+    ripplePointerDown = false;
+    if (Math.hypot(e.clientX - rippleDownX, e.clientY - rippleDownY) > 4) return;
     const r = heroSurface.getBoundingClientRect();
     if (r.width <= 0 || r.height <= 0) return;
     const normX = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
@@ -411,6 +426,7 @@ export function initEngineControls(engine, showToast) {
     engine?.triggerRipple?.(normX, normY);
     playTick(320, 0.03);
   });
+  window.addEventListener("pointercancel", () => { ripplePointerDown = false; });
 
   syncFromTelemetry();
   return { setGeometry, setMaterial, setGrade, setLabOpen, resetParams, syncFromTelemetry };
@@ -758,7 +774,7 @@ export function downloadSummaryFile(showToast) {
   showToast("Downloaded kishan-kumar-portfolio-summary.txt");
 }
 
-export function initTerminal({ openCaseDrawer, setPalette, engineControls, setHud, triggerRipple, showToast, rendererName }) {
+export function initTerminal({ openCaseDrawer, setPalette, engineControls, setHud, triggerRipple, v5, showToast, rendererName }) {
   const modal = document.getElementById("termModal");
   const out = document.getElementById("termOutput");
   const form = document.getElementById("termForm");
@@ -783,7 +799,7 @@ export function initTerminal({ openCaseDrawer, setPalette, engineControls, setHu
     const arg = rest.join(" ").toLowerCase();
     switch (cmd) {
       case "help":
-        print("whoami | ls | inspect <id> | stack | metrics | links | palette [pearl|sage|sky|blush] | geo [knot|crystal|gyro] | mat [titanium|glass|obsidian|copper] | grade [pearl|cobalt|tealAmber|noir|prism] | lab [on|off] | ripple | hud [on|off] | summary | clear | exit");
+        print("whoami | ls | inspect <id> | stack | metrics | links | palette [pearl|sage|sky|blush] | cam [hero|aerial|macro|horizon] | geo [knot|crystal|gyro] | mat [titanium|glass|obsidian|copper] | grade [pearl|cobalt|tealAmber|noir|prism] | lab [on|off] | ripple | share | spark | ambient | hud [on|off] | summary | clear | exit");
         break;
       case "whoami":
         print(`${PROFILE.name} — ${PROFILE.role} (${PROFILE.location})`);
@@ -834,6 +850,22 @@ export function initTerminal({ openCaseDrawer, setPalette, engineControls, setHu
         print(`Engine Lab -> ${next ? "OPEN" : "CLOSED"}`);
         break;
       }
+      case "cam":
+        if (!v5?.setCamPreset?.(arg || "hero")) print("Usage: cam hero | aerial | macro | horizon", "term-line term-warn");
+        else print(`Camera -> ${arg || "hero"}`);
+        break;
+      case "share":
+        close();
+        v5?.openShare?.();
+        break;
+      case "spark":
+        v5?.triggerSpark?.();
+        print("Spark saved locally.");
+        break;
+      case "ambient":
+        v5?.toggleAmbient?.();
+        print("Toggled ambient pastel pad.");
+        break;
       case "ripple":
         triggerRipple?.(0.5, 0.56);
         print("Ripple dispatched across Gerstner water plane.");

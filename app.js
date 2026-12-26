@@ -15,6 +15,7 @@ import {
 import { LAB_ITEMS } from "./labs.js";
 import { mountPrismOrb, mountWarpField, mountContourCanvas } from "./shader.js";
 import { createEngine3D } from "./engine/renderer.js";
+import { initV5Polish } from "./v5-polish.js";
 import {
   playTick,
   initSoundToggle,
@@ -531,11 +532,11 @@ function closeCaseDrawer() {
 }
 
 /* 9. Instant Zero-Animation Cmd+K Command Palette */
-function initCommandPalette({ setPalette, engineControls, triggerRipple, terminal }) {
+function initCommandPalette({ setPalette, engineControls, triggerRipple, v5, terminal }) {
   const modal = document.getElementById("cmdPalette");
   const input = document.getElementById("cmdInput");
   const list = document.getElementById("cmdList");
-  if (!modal || !input || !list) return;
+  if (!modal || !input || !list) return { open() {} };
   let prevFocus = null;
   let activeIdx = 0;
 
@@ -550,6 +551,10 @@ function initCommandPalette({ setPalette, engineControls, triggerRipple, termina
     { group: "Palette", label: "Palette: Sage (Botanical Mist)", hint: "Light", run: () => setPalette("sage", true) },
     { group: "Palette", label: "Palette: Sky (Nordic Cloud)", hint: "Light", run: () => setPalette("sky", true) },
     { group: "Palette", label: "Palette: Blush (Rose Quartz)", hint: "Light", run: () => setPalette("blush", true) },
+    { group: "Camera", label: "Camera: Hero (Centered)", hint: "hero", run: () => { window.scrollTo({ top: 0, behavior: REDUCED() ? "auto" : "smooth" }); v5?.setCamPreset?.("hero"); } },
+    { group: "Camera", label: "Camera: Aerial (Archipelago)", hint: "aerial", run: () => { window.scrollTo({ top: 0, behavior: REDUCED() ? "auto" : "smooth" }); v5?.setCamPreset?.("aerial"); } },
+    { group: "Camera", label: "Camera: Macro (Sculpture Detail)", hint: "macro", run: () => { window.scrollTo({ top: 0, behavior: REDUCED() ? "auto" : "smooth" }); v5?.setCamPreset?.("macro"); } },
+    { group: "Camera", label: "Camera: Horizon (Water Skim)", hint: "horizon", run: () => { window.scrollTo({ top: 0, behavior: REDUCED() ? "auto" : "smooth" }); v5?.setCamPreset?.("horizon"); } },
     { group: "Engine", label: "Open 3D Engine Studio", hint: "Lab", run: () => { window.scrollTo({ top: 0, behavior: REDUCED() ? "auto" : "smooth" }); engineControls.setLabOpen(true, true); } },
     { group: "Engine", label: "Geometry: Torus Knot", hint: "knot", run: () => { window.scrollTo({ top: 0, behavior: REDUCED() ? "auto" : "smooth" }); engineControls.setGeometry("knot", true); } },
     { group: "Engine", label: "Geometry: Crystal Monolith", hint: "crystal", run: () => { window.scrollTo({ top: 0, behavior: REDUCED() ? "auto" : "smooth" }); engineControls.setGeometry("crystal", true); } },
@@ -564,13 +569,16 @@ function initCommandPalette({ setPalette, engineControls, triggerRipple, termina
     { group: "Engine", label: "Grade: Noir (Silver Mist)", hint: "LUT", run: () => engineControls.setGrade("noir", true) },
     { group: "Engine", label: "Grade: Prism (Pastel)", hint: "LUT", run: () => engineControls.setGrade("prism", true) },
     { group: "Engine", label: "Trigger Water Ripple", hint: "Water", run: () => { window.scrollTo({ top: 0, behavior: REDUCED() ? "auto" : "smooth" }); triggerRipple(0.5, 0.56); } },
+    { group: "Studio", label: "Share Bento Card PNG", hint: "1200×630", run: () => v5?.openShare?.() },
+    { group: "Studio", label: "Send a Spark", hint: "Local ✨", run: () => v5?.triggerSpark?.() },
+    { group: "Studio", label: "Toggle Ambient Chime", hint: "Fmaj9", run: () => v5?.toggleAmbient?.() },
     { group: "System", label: "Toggle Telemetry HUD Overlay", hint: "H", run: () => document.querySelector("[data-toggle-hud]")?.click() },
     { group: "System", label: "Open Kishan OS Terminal", hint: "`", run: () => terminal.open() },
     { group: "Export", label: "Download plain-text portfolio summary (.txt)", hint: "Blob", run: () => downloadSummaryFile(showToast) },
     { group: "Actions", label: "Copy email (kishan.kumar.in@outlook.com)", hint: "Clipboard", run: () => copyEmail() },
     ...PROJECTS.map((p) => ({ group: "Case notes", label: `${p.name} — ${p.category}`, hint: p.badge, run: () => openCaseDrawer(p.id, null) })),
     { group: "Links", label: "Open GitHub (@KishanKumar-in)", hint: "External ↗", run: () => window.open(PROFILE.github, "_blank", "noopener,noreferrer") },
-    { group: "Links", label: "Open Coffee for Kishan (YouPI-PG)", hint: "External ↗", run: () => window.open(PROFILE.upiSupport, "_blank", "noopener,noreferrer") },
+    { group: "Links", label: "Open Buy Me a Coffee", hint: "External ↗", run: () => window.open(PROFILE.buyMeACoffee, "_blank", "noopener,noreferrer") },
   ];
 
   let visible = actions;
@@ -626,6 +634,7 @@ function initCommandPalette({ setPalette, engineControls, triggerRipple, termina
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); modal.classList.contains("open") ? close() : open(); }
     else if (e.key === "Escape") { if (modal.classList.contains("open")) close(); else if (backdrop?.classList.contains("open")) closeCaseDrawer(); }
   });
+  return { open, close };
 }
 
 /* 10. Contact Brief & Summary Export */
@@ -697,8 +706,17 @@ const setPalette = initPaletteSwitcher([heroEngine, navOrb, trackOrb], showToast
 const setHud = initHudOverlay(showToast, () => heroEngine?.getTelemetry?.());
 initKineticName();
 initLightbox();
-const terminal = initTerminal({ openCaseDrawer, setPalette, engineControls, setHud, triggerRipple, showToast, rendererName: engineName });
-initCommandPalette({ setPalette, engineControls, triggerRipple, terminal });
+let cmdApi = { open() {} };
+const v5 = initV5Polish({
+  engine: heroEngine,
+  openCmd: () => cmdApi.open(),
+  showToast,
+  playTick,
+  projects: PROJECTS,
+  profile: PROFILE,
+});
+const terminal = initTerminal({ openCaseDrawer, setPalette, engineControls, setHud, triggerRipple, v5, showToast, rendererName: engineName });
+cmdApi = initCommandPalette({ setPalette, engineControls, triggerRipple, v5, terminal });
 initTelemetryAndSpy(engineName);
 initPointerReticle();
 initSmartCursorAndTilt();

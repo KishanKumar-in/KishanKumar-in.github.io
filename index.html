@@ -45,6 +45,7 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./v5-styles.css" />
 
     <script type="application/ld+json">
       {
@@ -253,13 +254,21 @@
             </div>
 
             <div class="hero-top container">
-              <ul class="hero-disciplines arrive-1" aria-label="Focus areas">
-                <li>Web Systems</li>
-                <li>AI Automation</li>
-                <li>Transit Software</li>
-                <li>Offline PWAs</li>
-                <li>Local-First Tools</li>
-              </ul>
+              <div class="hero-left arrive-1">
+                <div class="v5-status-pill" data-v5-greeting role="status" aria-live="polite">
+                  <span class="v5-status-dot" aria-hidden="true"></span>
+                  <span class="v5-status-greeting">Hello from India</span>
+                  <span class="v5-status-sep" aria-hidden="true">·</span>
+                  <span class="v5-status-meta tabular">--:-- IST</span>
+                </div>
+                <ul class="hero-disciplines" aria-label="Focus areas">
+                  <li>Web Systems</li>
+                  <li>AI Automation</li>
+                  <li>Transit Software</li>
+                  <li>Offline PWAs</li>
+                  <li>Local-First Tools</li>
+                </ul>
+              </div>
 
               <div class="hero-pitch arrive-2">
                 <p>
@@ -274,6 +283,15 @@
             </div>
 
             <div class="container hero-bottom arrive-3">
+              <!-- Compact Camera Preset Pills -->
+              <div class="v5-cam-bar" role="group" aria-label="3D camera viewpoint">
+                <span class="v5-cam-label" aria-hidden="true">CAM</span>
+                <button type="button" class="v5-cam-btn active" data-cam-preset="hero" aria-pressed="true">Hero</button>
+                <button type="button" class="v5-cam-btn" data-cam-preset="aerial" aria-pressed="false">Aerial</button>
+                <button type="button" class="v5-cam-btn" data-cam-preset="macro" aria-pressed="false">Macro</button>
+                <button type="button" class="v5-cam-btn" data-cam-preset="horizon" aria-pressed="false">Horizon</button>
+              </div>
+
               <!-- Sleek bottom-center 3D engine control pill -->
               <div class="engine-pill-bar" id="enginePillBar" aria-label="3D Engine quick controls">
                 <div class="eng-group" id="engGeoGroup" role="radiogroup" aria-label="Sculpture geometry">
@@ -823,6 +841,7 @@
             <div class="contact-links">
               <button type="button" class="copy-inline-btn" data-copy-email>kishan.kumar.in@outlook.com</button>
               <button type="button" class="copy-inline-btn" data-download-summary>Download portfolio summary (.txt)</button>
+              <button type="button" class="copy-inline-btn" data-open-share>Share bento card (.png)</button>
               <a class="contact-row-link" href="https://github.com/KishanKumar-in" target="_blank" rel="noopener noreferrer">GitHub (@KishanKumar-in) ↗</a>
               <a class="contact-row-link" href="https://www.linkedin.com/in/kishan-kumar-in/" target="_blank" rel="noopener noreferrer">LinkedIn (/in/kishan-kumar-in) ↗</a>
               <a class="contact-row-link" href="https://www.instagram.com/idiosyncratic_kk/" target="_blank" rel="noopener noreferrer">Instagram (@idiosyncratic_kk) ↗</a>
@@ -865,7 +884,20 @@
       <div class="container">
         <div class="footer-hero">
           <h2 class="footer-cta-title">Let’s build something worth shipping.</h2>
-          <a class="pill-btn pill-light" href="#contact">Start a project</a>
+          <div class="v5-footer-actions">
+            <button type="button" class="v5-spark-btn" data-v5-spark aria-label="Send a spark (saved locally in your browser)">
+              <span class="v5-spark-icon" aria-hidden="true">✨</span>
+              <span>Send a spark</span>
+              <span class="v5-spark-count tabular" data-v5-spark-count="num">0</span>
+            </button>
+            <button type="button" class="v5-ambient-btn" data-toggle-ambient aria-pressed="false" aria-label="Toggle ambient pastel audio pad">
+              <span class="v5-ambient-dot" aria-hidden="true"></span>
+              <span class="ambient-label">Ambient</span>
+            </button>
+            <button type="button" class="pill-btn pill-outline pill-sm" data-open-share>Share card</button>
+            <a class="pill-btn pill-light" href="#contact">Start a project</a>
+          </div>
+          <span class="v5-spark-meta" data-v5-spark-meta>Saved locally</span>
         </div>
 
         <div class="footer-cols">
@@ -1068,8 +1100,35 @@
         </div>
       </section>
 
-      <p class="eng-drawer-hint">Click open water in the hero stage to send radial ripples.</p>
+      <p class="eng-drawer-hint">Drag open hero space to orbit · Click open water for ripples.</p>
     </aside>
+
+    <!-- Optical Right-Edge Vertical Chapter Rail (populated by v5-polish.js) -->
+    <nav class="v5-rail" aria-label="Page sections"></nav>
+
+    <!-- Shareable 1200×630 Bento Social Card Modal -->
+    <div class="v5-share-modal" id="v5ShareModal" role="dialog" aria-modal="true" aria-labelledby="v5ShareTitle" aria-hidden="true">
+      <div class="v5-share-card">
+        <div class="v5-share-head">
+          <div>
+            <h2 class="v5-share-title" id="v5ShareTitle">Share portfolio card</h2>
+            <p class="v5-share-sub">Rendered locally in Canvas2D using your active soft palette.</p>
+          </div>
+          <button type="button" class="v5-share-close" id="v5ShareClose" data-close-share aria-label="Close share card">Close</button>
+        </div>
+        <div class="v5-share-preview">
+          <canvas id="v5ShareCanvas" class="v5-share-canvas" width="1200" height="630" aria-label="Preview of downloadable Kishan Kumar portfolio summary card"></canvas>
+        </div>
+        <div class="v5-share-actions">
+          <button type="button" class="pill-btn pill-dark pill-sm" id="v5ShareDownload" data-share-download>Download PNG</button>
+          <button type="button" class="pill-btn pill-outline pill-sm" id="v5ShareCopy" data-share-copy>Copy portfolio link</button>
+          <span class="v5-share-note">1200 × 630 · Verified facts only · Zero uploads</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full-viewport pastel confetti canvas (pointer-events: none) -->
+    <canvas id="v5ConfettiCanvas" class="v5-confetti-canvas" aria-hidden="true"></canvas>
 
     <!-- Fullscreen Gallery Lightbox Modal -->
     <div class="lightbox-modal" id="lightboxModal" role="dialog" aria-modal="true" aria-label="Screenshot gallery viewer" aria-hidden="true">

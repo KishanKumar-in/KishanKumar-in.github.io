@@ -45,6 +45,54 @@ const CENTER_Y = 1.66;
 const VALID_MODES = ["knot", "crystal", "gyro"];
 const VALID_MATERIALS = Object.keys(PBR_MATERIALS);
 const VALID_GRADES = Object.keys(COLOR_GRADES);
+const VALID_CAMERA_PRESETS = ["hero", "aerial", "macro", "horizon"];
+const VALID_PALETTE_TINTS = ["pearl", "sage", "sky", "blush"];
+
+const CAMERA_PRESETS = Object.freeze({
+  hero: Object.freeze({
+    pos: Object.freeze([0.0, 3.0, 9.2]),
+    target: Object.freeze([0.0, 1.35, 0.0]),
+  }),
+  aerial: Object.freeze({
+    pos: Object.freeze([1.8, 7.6, 8.0]),
+    target: Object.freeze([0.0, 0.85, 0.0]),
+  }),
+  macro: Object.freeze({
+    pos: Object.freeze([1.55, 1.95, 4.35]),
+    target: Object.freeze([0.0, 1.40, 0.0]),
+  }),
+  horizon: Object.freeze({
+    pos: Object.freeze([-2.8, 1.15, 10.6]),
+    target: Object.freeze([0.0, 1.55, 0.0]),
+  }),
+});
+
+const PALETTE_TINTS = Object.freeze({
+  pearl: Object.freeze({
+    fog: Object.freeze([0.922, 0.938, 0.965]),
+    zenith: Object.freeze([0.74, 0.84, 0.96]),
+    mid: Object.freeze([0.88, 0.92, 0.98]),
+    horizon: Object.freeze([0.98, 0.97, 0.95]),
+  }),
+  sage: Object.freeze({
+    fog: Object.freeze([0.902, 0.942, 0.922]),
+    zenith: Object.freeze([0.71, 0.86, 0.82]),
+    mid: Object.freeze([0.86, 0.93, 0.90]),
+    horizon: Object.freeze([0.96, 0.98, 0.95]),
+  }),
+  sky: Object.freeze({
+    fog: Object.freeze([0.888, 0.932, 0.978]),
+    zenith: Object.freeze([0.65, 0.81, 0.98]),
+    mid: Object.freeze([0.83, 0.91, 0.99]),
+    horizon: Object.freeze([0.96, 0.98, 1.00]),
+  }),
+  blush: Object.freeze({
+    fog: Object.freeze([0.952, 0.918, 0.934]),
+    zenith: Object.freeze([0.86, 0.82, 0.93]),
+    mid: Object.freeze([0.94, 0.90, 0.94]),
+    horizon: Object.freeze([0.99, 0.96, 0.95]),
+  }),
+});
 
 const KEY_LIGHT_DIR = vec3Normalize([0.52, 0.78, 0.36]);
 const LIGHT_FOG_COLOR = [0.915, 0.935, 0.968];
@@ -552,6 +600,7 @@ function createCanvas2DFallback(canvas, state, listeners) {
         mode: state.mode,
         material: state.material,
         grade: state.grade,
+        cameraPreset: state.cameraPreset,
         instances: 0,
         particles: state.particles ? 48 : 0,
         drawCalls: 1,
@@ -562,6 +611,14 @@ function createCanvas2DFallback(canvas, state, listeners) {
         scroll: Number(state.scroll.toFixed(3)),
         renderer: "Canvas2D",
       };
+    },
+    setCameraPreset(name) {
+      if (VALID_CAMERA_PRESETS.includes(name)) state.cameraPreset = name;
+      if (state.reducedMotion) renderFrame(0);
+    },
+    setPaletteTint(name) {
+      if (VALID_PALETTE_TINTS.includes(name)) state.paletteTint = name;
+      if (state.reducedMotion) renderFrame(0);
     },
     resize() {
       resize();
@@ -590,6 +647,8 @@ export function createEngine3D(canvas, opts = {}) {
     : "knot";
   const initialMat = VALID_MATERIALS.includes(opts.material) ? opts.material : "titanium";
   const initialGrade = pickInitialGrade(opts.grade);
+  const initialPreset = VALID_CAMERA_PRESETS.includes(opts.cameraPreset) ? opts.cameraPreset : "hero";
+  const initialTint = VALID_PALETTE_TINTS.includes(opts.paletteTint) ? opts.paletteTint : "pearl";
   const matPreset = PBR_MATERIALS[initialMat];
   const gradePreset = COLOR_GRADES[initialGrade];
 
@@ -601,6 +660,8 @@ export function createEngine3D(canvas, opts = {}) {
     mode: initialMode,
     material: initialMat,
     grade: initialGrade,
+    cameraPreset: initialPreset,
+    paletteTint: initialTint,
     targetDark: 0,
     darkMix: 0,
     metalness: matPreset.metalness,
@@ -615,18 +676,75 @@ export function createEngine3D(canvas, opts = {}) {
     my: 0,
     tmx: 0,
     tmy: 0,
+    orbitYaw: 0,
+    orbitPitch: 0,
+    orbitVelYaw: 0,
+    orbitVelPitch: 0,
+    dragging: false,
     scroll: 0,
     tScroll: 0,
     scrollVel: 0,
     reducedMotion: Boolean(reducedMotionQuery && reducedMotionQuery.matches),
   };
 
-  // Shared pointer + scroll + reduced-motion listeners
+  // Shared pointer + scroll + reduced-motion + interactive orbit drag listeners
+  let activeDragId = null;
+  let lastDragX = 0;
+  let lastDragY = 0;
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let dragDist = 0;
+  let dragReleasedAt = 0;
+
   const onPointerMove = (e) => {
     const w = window.innerWidth || 1;
     const h = window.innerHeight || 1;
     state.tmx = clamp((e.clientX / w) * 2 - 1, -1, 1);
     state.tmy = clamp((e.clientY / h) * 2 - 1, -1, 1);
+
+    if (state.dragging && activeDragId === e.pointerId) {
+      const dx = e.clientX - lastDragX;
+      const dy = e.clientY - lastDragY;
+      lastDragX = e.clientX;
+      lastDragY = e.clientY;
+      dragDist = Math.max(dragDist, Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY));
+      if (dragDist > 4) {
+        const yawDelta = -dx * 0.0068;
+        const pitchDelta = dy * 0.0052;
+        state.orbitYaw = clamp(state.orbitYaw + yawDelta, -1.65, 1.65);
+        state.orbitPitch = clamp(state.orbitPitch + pitchDelta, -0.58, 0.72);
+        state.orbitVelYaw = yawDelta * 18.0;
+        state.orbitVelPitch = pitchDelta * 18.0;
+      }
+    }
+  };
+  const onCanvasPointerDown = (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    activeDragId = e.pointerId;
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    lastDragX = e.clientX;
+    lastDragY = e.clientY;
+    dragDist = 0;
+    state.dragging = true;
+    state.orbitVelYaw = 0;
+    state.orbitVelPitch = 0;
+    if (canvas && typeof canvas.setPointerCapture === "function" && e.pointerId !== undefined) {
+      try { canvas.setPointerCapture(e.pointerId); } catch {}
+    }
+  };
+  const onCanvasPointerUp = (e) => {
+    if (activeDragId !== null && e.pointerId !== undefined && e.pointerId !== activeDragId) return;
+    if (canvas && typeof canvas.releasePointerCapture === "function" && activeDragId !== null) {
+      try { canvas.releasePointerCapture(activeDragId); } catch {}
+    }
+    const wasDrag = dragDist > 4;
+    state.dragging = false;
+    activeDragId = null;
+    if (wasDrag) {
+      dragReleasedAt = typeof performance !== "undefined" ? performance.now() : Date.now();
+    }
+    dragDist = 0;
   };
   const onScroll = () => {
     const h = Math.max(window.innerHeight || 1, 1);
@@ -641,9 +759,14 @@ export function createEngine3D(canvas, opts = {}) {
 
   if (typeof window !== "undefined") {
     window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerup", onCanvasPointerUp, { passive: true });
+    window.addEventListener("pointercancel", onCanvasPointerUp, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
     state.scroll = state.tScroll;
+  }
+  if (canvas && typeof canvas.addEventListener === "function") {
+    canvas.addEventListener("pointerdown", onCanvasPointerDown, { passive: true });
   }
   if (reducedMotionQuery && typeof reducedMotionQuery.addEventListener === "function") {
     reducedMotionQuery.addEventListener("change", onReducedMotionChange);
@@ -653,7 +776,12 @@ export function createEngine3D(canvas, opts = {}) {
     cleanup() {
       if (typeof window !== "undefined") {
         window.removeEventListener("pointermove", onPointerMove);
+        window.removeEventListener("pointerup", onCanvasPointerUp);
+        window.removeEventListener("pointercancel", onCanvasPointerUp);
         window.removeEventListener("scroll", onScroll);
+      }
+      if (canvas && typeof canvas.removeEventListener === "function") {
+        canvas.removeEventListener("pointerdown", onCanvasPointerDown);
       }
       if (reducedMotionQuery && typeof reducedMotionQuery.removeEventListener === "function") {
         reducedMotionQuery.removeEventListener("change", onReducedMotionChange);
@@ -720,8 +848,12 @@ export function createEngine3D(canvas, opts = {}) {
   const lightViewProj = mat4Create();
   const identityMat = mat4Identity(mat4Create());
   const modelMat = mat4Create();
-  const cameraPos = new Float32Array([0, 3.0, 9.2]);
-  const cameraTarget = new Float32Array([0, 1.35, 0]);
+  const initPresetObj = CAMERA_PRESETS[initialPreset] || CAMERA_PRESETS.hero;
+  const initTintObj = PALETTE_TINTS[initialTint] || PALETTE_TINTS.pearl;
+  const cameraBasePos = new Float32Array(initPresetObj.pos);
+  const cameraBaseTarget = new Float32Array(initPresetObj.target);
+  const cameraPos = new Float32Array(initPresetObj.pos);
+  const cameraTarget = new Float32Array(initPresetObj.target);
   const worldUp = new Float32Array([0, 1, 0]);
   const lightEye = new Float32Array([
     KEY_LIGHT_DIR[0] * 28.0,
@@ -729,13 +861,17 @@ export function createEngine3D(canvas, opts = {}) {
     KEY_LIGHT_DIR[2] * 28.0,
   ]);
   const lightTarget = new Float32Array([0, 0.85, 0]);
-  const fogColor = new Float32Array(LIGHT_FOG_COLOR);
+  const fogColor = new Float32Array(initTintObj.fog);
   const lightColor = new Float32Array(LIGHT_LIGHT_COLOR);
-  const zenithColor = new Float32Array(GRADE_ATMOSPHERE.pearl.zenith);
-  const midColor = new Float32Array(GRADE_ATMOSPHERE.pearl.mid);
-  const horizonColor = new Float32Array(GRADE_ATMOSPHERE.pearl.horizon);
+  const zenithColor = new Float32Array(initTintObj.zenith);
+  const midColor = new Float32Array(initTintObj.mid);
+  const horizonColor = new Float32Array(initTintObj.horizon);
   const auroraA = new Float32Array(GRADE_ATMOSPHERE.pearl.auroraA);
   const auroraB = new Float32Array(GRADE_ATMOSPHERE.pearl.auroraB);
+  const targetFog = new Float32Array(initTintObj.fog);
+  const targetZenith = new Float32Array(initTintObj.zenith);
+  const targetMid = new Float32Array(initTintObj.mid);
+  const targetHorizon = new Float32Array(initTintObj.horizon);
   const monoBase = new Float32Array(3);
   const monoEmissive = new Float32Array(3);
   const coreBase = new Float32Array(3);
@@ -968,18 +1104,36 @@ export function createEngine3D(canvas, opts = {}) {
 
   function updateCamera() {
     const s = clamp(state.scroll, 0, 1.35);
-    // Gentle orbital parallax from pointer + cinematic swoop on scroll Hero -> Vault
-    const yaw = state.mx * 0.22 + Math.sin(time * 0.14) * 0.045 + s * 0.42;
-    const pitchLift = -state.my * 0.34 - s * 0.72;
-    const radius = 9.2 - s * 1.55;
+    const preset = CAMERA_PRESETS[state.cameraPreset] || CAMERA_PRESETS.hero;
+    const camLerp = state.reducedMotion ? 1.0 : 0.085;
+    mix3(cameraBasePos, cameraBasePos, preset.pos, camLerp);
+    mix3(cameraBaseTarget, cameraBaseTarget, preset.target, camLerp);
 
-    cameraPos[0] = Math.sin(yaw) * radius;
-    cameraPos[1] = clamp(3.0 + pitchLift + Math.sin(time * 0.22) * 0.06, 1.25, 4.4);
-    cameraPos[2] = Math.cos(yaw) * radius;
+    // Derive spherical coords around current preset target so orbit drag & presets blend seamlessly
+    const offX = cameraBasePos[0] - cameraBaseTarget[0];
+    const offY = cameraBasePos[1] - cameraBaseTarget[1];
+    const offZ = cameraBasePos[2] - cameraBaseTarget[2];
+    const baseDist = Math.hypot(offX, offY, offZ) || 9.2;
+    const baseYaw = Math.atan2(offX, offZ);
+    const basePitch = Math.asin(clamp(offY / baseDist, -0.85, 0.92));
 
-    cameraTarget[0] = state.mx * 0.24;
-    cameraTarget[1] = 1.35 - s * 0.36;
-    cameraTarget[2] = 0;
+    // Gentle pointer parallax + interactive orbit drag + scroll cinematic swoop
+    const yaw = baseYaw + state.orbitYaw + state.mx * 0.19 + Math.sin(time * 0.14) * 0.04 + s * 0.42;
+    const pitch = clamp(
+      basePitch + state.orbitPitch - state.my * 0.055 - s * 0.09,
+      -0.06,
+      1.18,
+    );
+    const radius = Math.max(3.6, baseDist - s * 1.45);
+    const cosP = Math.cos(pitch);
+
+    cameraTarget[0] = cameraBaseTarget[0] + state.mx * 0.22;
+    cameraTarget[1] = cameraBaseTarget[1] - s * 0.34;
+    cameraTarget[2] = cameraBaseTarget[2];
+
+    cameraPos[0] = cameraTarget[0] + Math.sin(yaw) * cosP * radius;
+    cameraPos[1] = clamp(cameraTarget[1] + Math.sin(pitch) * radius + Math.sin(time * 0.22) * 0.05, 0.72, 10.5);
+    cameraPos[2] = cameraTarget[2] + Math.cos(yaw) * cosP * radius;
 
     const aspect = Math.max(0.2, width / Math.max(1, height));
     mat4Perspective(proj, (42 * Math.PI) / 180, aspect, 0.25, 110.0);
@@ -988,18 +1142,29 @@ export function createEngine3D(canvas, opts = {}) {
     mat4Invert(invViewProj, viewProj);
   }
 
+  function applyAtmosphereTargets() {
+    const atmo = GRADE_ATMOSPHERE[state.grade] || GRADE_ATMOSPHERE.pearl;
+    const tint = PALETTE_TINTS[state.paletteTint] || PALETTE_TINTS.pearl;
+    // Harmonize grade mood (62%) with active page palette tint (38%)
+    mix3(targetFog, atmo.fog, tint.fog, state.paletteTint === "pearl" ? 0.22 : 0.48);
+    mix3(targetZenith, atmo.zenith, tint.zenith, state.paletteTint === "pearl" ? 0.22 : 0.46);
+    mix3(targetMid, atmo.mid, tint.mid, state.paletteTint === "pearl" ? 0.22 : 0.46);
+    mix3(targetHorizon, atmo.horizon, tint.horizon, state.paletteTint === "pearl" ? 0.22 : 0.46);
+  }
+
   function renderFrame() {
     if (!res || contextLost || destroyed) return;
 
     drawCalls = 0;
     const darkMix = 0.0;
     const atmo = GRADE_ATMOSPHERE[state.grade] || GRADE_ATMOSPHERE.pearl;
+    applyAtmosphereTargets();
     const blendSpeed = state.reducedMotion ? 1.0 : 0.08;
-    mix3(fogColor, fogColor, atmo.fog, blendSpeed);
+    mix3(fogColor, fogColor, targetFog, blendSpeed);
     mix3(lightColor, lightColor, atmo.light, blendSpeed);
-    mix3(zenithColor, zenithColor, atmo.zenith, blendSpeed);
-    mix3(midColor, midColor, atmo.mid, blendSpeed);
-    mix3(horizonColor, horizonColor, atmo.horizon, blendSpeed);
+    mix3(zenithColor, zenithColor, targetZenith, blendSpeed);
+    mix3(midColor, midColor, targetMid, blendSpeed);
+    mix3(horizonColor, horizonColor, targetHorizon, blendSpeed);
     mix3(auroraA, auroraA, atmo.auroraA, blendSpeed);
     mix3(auroraB, auroraB, atmo.auroraB, blendSpeed);
 
@@ -1267,6 +1432,21 @@ export function createEngine3D(canvas, opts = {}) {
     state.scrollVel += (clamp(instantVel, -6, 6) - state.scrollVel) * Math.min(1, dt * 8.0);
     state.darkMix = 0;
 
+    // Inertial orbit damping + soft gentle spring return after release
+    if (!state.dragging) {
+      state.orbitYaw = clamp(state.orbitYaw + state.orbitVelYaw * dt, -1.65, 1.65);
+      state.orbitPitch = clamp(state.orbitPitch + state.orbitVelPitch * dt, -0.58, 0.72);
+      const damp = Math.exp(-dt * 4.8);
+      state.orbitVelYaw *= damp;
+      state.orbitVelPitch *= damp;
+      const nowMs = typeof performance !== "undefined" ? performance.now() : Date.now();
+      if (nowMs - dragReleasedAt > 1800) {
+        const settle = Math.min(1, dt * 0.55);
+        state.orbitYaw += (0 - state.orbitYaw) * settle;
+        state.orbitPitch += (0 - state.orbitPitch) * settle;
+      }
+    }
+
     time += dt;
     rippleAge += dt;
 
@@ -1383,13 +1563,45 @@ export function createEngine3D(canvas, opts = {}) {
       state.chroma = preset.chroma;
       if (state.reducedMotion) {
         const atmo = GRADE_ATMOSPHERE[name] || GRADE_ATMOSPHERE.pearl;
-        fogColor.set(atmo.fog);
+        applyAtmosphereTargets();
+        fogColor.set(targetFog);
         lightColor.set(atmo.light);
-        zenithColor.set(atmo.zenith);
-        midColor.set(atmo.mid);
-        horizonColor.set(atmo.horizon);
+        zenithColor.set(targetZenith);
+        midColor.set(targetMid);
+        horizonColor.set(targetHorizon);
         auroraA.set(atmo.auroraA);
         auroraB.set(atmo.auroraB);
+        renderFrame();
+      }
+    },
+
+    setCameraPreset(name) {
+      if (!VALID_CAMERA_PRESETS.includes(name)) return;
+      state.cameraPreset = name;
+      // Gently reset drag offset so preset framing lands cleanly
+      state.orbitVelYaw = 0;
+      state.orbitVelPitch = 0;
+      if (state.reducedMotion) {
+        state.orbitYaw = 0;
+        state.orbitPitch = 0;
+        const p = CAMERA_PRESETS[name];
+        cameraBasePos.set(p.pos);
+        cameraBaseTarget.set(p.target);
+        renderFrame();
+      } else {
+        dragReleasedAt = 0;
+      }
+    },
+
+    setPaletteTint(name) {
+      if (!VALID_PALETTE_TINTS.includes(name)) return;
+      state.paletteTint = name;
+      if (state.reducedMotion) {
+        applyAtmosphereTargets();
+        fogColor.set(targetFog);
+        zenithColor.set(targetZenith);
+        midColor.set(targetMid);
+        horizonColor.set(targetHorizon);
         renderFrame();
       }
     },
@@ -1457,6 +1669,7 @@ export function createEngine3D(canvas, opts = {}) {
         mode: state.mode,
         material: state.material,
         grade: state.grade,
+        cameraPreset: state.cameraPreset,
         instances: INSTANCE_COUNT,
         particles: state.particles ? PARTICLE_COUNT : 0,
         drawCalls,
