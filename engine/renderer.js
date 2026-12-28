@@ -47,6 +47,140 @@ const VALID_MATERIALS = Object.keys(PBR_MATERIALS);
 const VALID_GRADES = Object.keys(COLOR_GRADES);
 const VALID_CAMERA_PRESETS = ["hero", "aerial", "macro", "horizon"];
 const VALID_PALETTE_TINTS = ["pearl", "sage", "sky", "blush"];
+const VALID_QUALITY_MODES = ["auto", "ultra", "balanced", "lite"];
+
+const QUALITY_TIERS = Object.freeze({
+  ultra: Object.freeze({
+    maxDpr: 1.75,
+    renderScale: 1.0,
+    shadowSize: 1024,
+    shadowsDefault: true,
+    instances: 128,
+    particles: 2000,
+    waterSegs: 96,
+    knotTubular: 160,
+    knotRadial: 28,
+    ringTubular: 128,
+    ringRadial: 20,
+    sphereLat: 28,
+    sphereLon: 40,
+    bloomIterations: 2,
+    skipChroma: false,
+    skipGrain: false,
+  }),
+  balanced: Object.freeze({
+    maxDpr: 1.2,
+    renderScale: 0.92,
+    shadowSize: 512,
+    shadowsDefault: true,
+    instances: 84,
+    particles: 950,
+    waterSegs: 64,
+    knotTubular: 120,
+    knotRadial: 22,
+    ringTubular: 96,
+    ringRadial: 16,
+    sphereLat: 20,
+    sphereLon: 28,
+    bloomIterations: 1,
+    skipChroma: false,
+    skipGrain: false,
+  }),
+  lite: Object.freeze({
+    maxDpr: 1.0,
+    renderScale: 0.78,
+    shadowSize: 512,
+    shadowsDefault: false,
+    instances: 48,
+    particles: 420,
+    waterSegs: 40,
+    knotTubular: 88,
+    knotRadial: 16,
+    ringTubular: 64,
+    ringRadial: 12,
+    sphereLat: 16,
+    sphereLon: 20,
+    bloomIterations: 0,
+    skipChroma: true,
+    skipGrain: true,
+  }),
+});
+
+const SOFTWARE_GPU_REGEX = /swiftshader|llvmpipe|software|microsoft basic render|virtualbox|mesa/i;
+
+function detectInitialTier(gl) {
+  let gpuRenderer = "";
+  let isSoftware = false;
+  if (gl) {
+    try {
+      const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+      if (dbg) {
+        gpuRenderer = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || "");
+      } else {
+        gpuRenderer = String(gl.getParameter(gl.RENDERER) || "");
+      }
+      if (SOFTWARE_GPU_REGEX.test(gpuRenderer)) isSoftware = true;
+    } catch {
+      gpuRenderer = "";
+    }
+  }
+
+  let cores = 8;
+  let mem = 8;
+  let saveData = false;
+  if (typeof navigator !== "undefined") {
+    if (Number.isFinite(navigator.hardwareConcurrency)) cores = navigator.hardwareConcurrency;
+    if (Number.isFinite(navigator.deviceMemory)) mem = navigator.deviceMemory;
+    if (navigator.connection && navigator.connection.saveData === true) saveData = true;
+  }
+
+  if (isSoftware) return { tier: "lite", reason: "software-gpu" };
+  if (saveData) return { tier: "lite", reason: "save-data" };
+  if (cores <= 4 || mem <= 4) return { tier: "balanced", reason: cores <= 4 ? "low-cores" : "low-ram" };
+  return { tier: "ultra", reason: "hardware-default" };
+}
+
+const CANVAS2D_PALETTES = Object.freeze({
+  pearl: Object.freeze({
+    skyTop: "#cddcf0", skyMid: "#eaf0f8", skyBot: "#f8f6f2",
+    waterTop: "#e6eef6", waterMid: "#c7dae9", waterBot: "#a8c4d9",
+    aura: "rgba(255, 252, 246, 0.78)", auraEdge: "rgba(182, 206, 238, 0.22)",
+    shadow: "rgba(76, 102, 140, 0.16)", crest: "rgba(255, 255, 255, 0.44)",
+    crystalA: "#d8e6f7", crystalB: "#b5cbe5", crystalEdge: "rgba(72, 104, 150, 0.45)",
+    dust: ["rgba(110, 148, 196, 0.42)", "rgba(196, 174, 214, 0.36)", "rgba(224, 198, 154, 0.38)"],
+  }),
+  sage: Object.freeze({
+    skyTop: "#c4dfd7", skyMid: "#e4f1ec", skyBot: "#f6f8f4",
+    waterTop: "#dfeee9", waterMid: "#bcd8d0", waterBot: "#9abfb6",
+    aura: "rgba(252, 255, 251, 0.78)", auraEdge: "rgba(154, 204, 190, 0.24)",
+    shadow: "rgba(62, 104, 96, 0.16)", crest: "rgba(255, 255, 255, 0.42)",
+    crystalA: "#d4ebe3", crystalB: "#a8cec2", crystalEdge: "rgba(56, 108, 96, 0.44)",
+    dust: ["rgba(88, 146, 134, 0.40)", "rgba(174, 202, 186, 0.38)", "rgba(222, 196, 152, 0.38)"],
+  }),
+  sky: Object.freeze({
+    skyTop: "#bad4f4", skyMid: "#deebfb", skyBot: "#f4f7fc",
+    waterTop: "#dceaf8", waterMid: "#b7d3ef", waterBot: "#94b9df",
+    aura: "rgba(250, 253, 255, 0.80)", auraEdge: "rgba(148, 194, 240, 0.26)",
+    shadow: "rgba(58, 92, 142, 0.16)", crest: "rgba(255, 255, 255, 0.46)",
+    crystalA: "#cfe3f8", crystalB: "#a4c6ea", crystalEdge: "rgba(54, 96, 152, 0.46)",
+    dust: ["rgba(86, 138, 204, 0.42)", "rgba(170, 192, 232, 0.38)", "rgba(228, 204, 162, 0.34)"],
+  }),
+  blush: Object.freeze({
+    skyTop: "#e2d4e8", skyMid: "#f4eaf0", skyBot: "#fbf6f4",
+    waterTop: "#f1e6ec", waterMid: "#ddcad6", waterBot: "#c7aebf",
+    aura: "rgba(255, 251, 250, 0.80)", auraEdge: "rgba(222, 184, 202, 0.25)",
+    shadow: "rgba(116, 86, 108, 0.15)", crest: "rgba(255, 253, 254, 0.44)",
+    crystalA: "#efe0e8", crystalB: "#d7bccc", crystalEdge: "rgba(128, 86, 114, 0.42)",
+    dust: ["rgba(168, 122, 158, 0.38)", "rgba(222, 178, 194, 0.38)", "rgba(228, 198, 154, 0.38)"],
+  }),
+});
+
+const CANVAS2D_MATERIALS = Object.freeze({
+  titanium: Object.freeze({ base: "#c8d4e4", hi: "#ffffff", mid: "#8ea2bc", rim: "#5f7492" }),
+  glass: Object.freeze({ base: "#cfe7fb", hi: "#ffffff", mid: "#8abce8", rim: "#5a90be" }),
+  obsidian: Object.freeze({ base: "#6f778c", hi: "#e6e0f8", mid: "#474e63", rim: "#2f3548" }),
+  copper: Object.freeze({ base: "#e6b497", hi: "#fff1e4", mid: "#b97c5b", rim: "#865239" }),
+});
 
 const CAMERA_PRESETS = Object.freeze({
   hero: Object.freeze({
@@ -389,8 +523,13 @@ function pickInitialGrade(requested) {
   return "pearl";
 }
 
-function createCanvas2DFallback(canvas, state, listeners) {
-  const ctx = canvas.getContext("2d");
+function createCanvas2DFallback(canvas, state, listeners, onQualityChange, reason = "no-webgl2") {
+  let ctx = null;
+  try {
+    ctx = canvas.getContext("2d");
+  } catch {
+    ctx = null;
+  }
   let destroyed = false;
   let rafId = 0;
   let inView = true;
@@ -403,108 +542,308 @@ function createCanvas2DFallback(canvas, state, listeners) {
   let fps = 60;
   let fpsFrames = 0;
   let fpsAccum = 0;
-  let ripple = { x: 0.5, y: 0.68, age: 99 };
+  const ripples = [];
+
+  state.effectiveQuality = "lite";
+  state.tierReason = reason;
+  if (typeof onQualityChange === "function") {
+    try { onQualityChange("lite", reason); } catch {}
+  }
+
+  // Deterministic floating pastel crystal monoliths orbiting in 2.5D perspective
+  const crystals = Array.from({ length: 24 }, (_, i) => {
+    const h = Math.sin(i * 12.9898 + 4.1414) * 43758.5453;
+    const f1 = h - Math.floor(h);
+    const h2 = Math.sin(i * 78.233 + 1.71) * 19283.17;
+    const f2 = h2 - Math.floor(h2);
+    // Keep front camera corridor (+Z) open so center sculpture stays pristine
+    const arc = 0.55 + ((i + 0.5) / 24) * (Math.PI * 2 - 1.1);
+    return {
+      angle: arc,
+      radius: 3.8 + f1 * 6.4,
+      yOff: -0.35 + f2 * 2.1,
+      scale: 0.42 + f1 * 0.52,
+      phase: f2 * Math.PI * 2,
+      tilt: (f1 - 0.5) * 0.28,
+    };
+  });
 
   const dust = Array.from({ length: 48 }, (_, i) => {
     const s = Math.sin(i * 12.9898 + 4.1414) * 43758.5453;
     const f1 = s - Math.floor(s);
     const s2 = Math.sin(i * 78.233 + 1.19) * 19283.17;
     const f2 = s2 - Math.floor(s2);
-    return { x: f1, y: f2, r: 0.9 + (i % 4) * 0.55, sp: 0.015 + f1 * 0.03 };
+    return { x: f1, y: f2, r: 1.0 + (i % 4) * 0.65, sp: 0.012 + f1 * 0.025, ci: i % 3 };
   });
 
   const resize = () => {
     const rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : { width: 0, height: 0 };
     width = Math.max(1, Math.round(rect.width || (typeof window !== "undefined" ? window.innerWidth : 1280)));
     height = Math.max(1, Math.round(rect.height || (typeof window !== "undefined" ? window.innerHeight : 720)));
-    dpr = Math.min((typeof window !== "undefined" && window.devicePixelRatio) || 1, MAX_DPR);
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
+    dpr = Math.min((typeof window !== "undefined" && window.devicePixelRatio) || 1, 1.5);
+    canvas.width = Math.max(1, Math.round(width * dpr));
+    canvas.height = Math.max(1, Math.round(height * dpr));
+  };
+
+  const drawMonolith = (sx, sy, s, tilt, pal, depthAlpha) => {
+    const hw = 14 * s;
+    const hh = 42 * s;
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.rotate(tilt);
+    ctx.globalAlpha = depthAlpha;
+    ctx.beginPath();
+    ctx.moveTo(0, -hh);
+    ctx.lineTo(-hw, -hh * 0.16);
+    ctx.lineTo(-hw * 0.72, hh * 0.62);
+    ctx.lineTo(0, hh);
+    ctx.lineTo(0, -hh * 0.1);
+    ctx.closePath();
+    ctx.fillStyle = pal.crystalA;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(0, -hh);
+    ctx.lineTo(hw, -hh * 0.16);
+    ctx.lineTo(hw * 0.72, hh * 0.62);
+    ctx.lineTo(0, hh);
+    ctx.lineTo(0, -hh * 0.1);
+    ctx.closePath();
+    ctx.fillStyle = pal.crystalB;
+    ctx.fill();
+    ctx.strokeStyle = pal.crystalEdge;
+    ctx.lineWidth = Math.max(0.6, 0.9 * s);
+    ctx.beginPath();
+    ctx.moveTo(0, -hh);
+    ctx.lineTo(hw, -hh * 0.16);
+    ctx.lineTo(hw * 0.72, hh * 0.62);
+    ctx.lineTo(0, hh);
+    ctx.lineTo(-hw * 0.72, hh * 0.62);
+    ctx.lineTo(-hw, -hh * 0.16);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.restore();
   };
 
   const renderFrame = (dt) => {
     if (!ctx || destroyed) return;
     time += dt;
-    ripple.age += dt;
     state.darkMix = 0;
 
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const horizonY = height * 0.58;
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      ripples[i].age += dt;
+      if (ripples[i].age >= 3.8) ripples.splice(i, 1);
+    }
 
-    // Soft sunlit sky gradient (always light & luminous)
-    const sky = ctx.createLinearGradient(0, 0, 0, horizonY + 40);
-    sky.addColorStop(0, "#cfdcf0");
-    sky.addColorStop(0.55, "#e8eef7");
-    sky.addColorStop(1, "#f7f5f2");
+    const pal = CANVAS2D_PALETTES[state.paletteTint] || CANVAS2D_PALETTES.pearl;
+    const mat = CANVAS2D_MATERIALS[state.material] || CANVAS2D_MATERIALS.titanium;
+    const cam = state.cameraPreset || "hero";
+    const camElev = cam === "aerial" ? 0.14 : cam === "horizon" ? -0.10 : cam === "macro" ? -0.02 : 0;
+    const camZoom = cam === "macro" ? 1.48 : cam === "aerial" ? 0.88 : cam === "horizon" ? 1.06 : 1.0;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const horizonY = height * (0.56 + camElev * 0.85) - state.my * 12;
+
+    const sky = ctx.createLinearGradient(0, 0, 0, horizonY + 48);
+    sky.addColorStop(0, pal.skyTop);
+    sky.addColorStop(0.58, pal.skyMid);
+    sky.addColorStop(1, pal.skyBot);
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, width, height);
 
-    // Glacial pearl-aqua water gradient
+    const sunGrad = ctx.createRadialGradient(width * 0.74, height * 0.22, 8, width * 0.74, height * 0.22, Math.max(width, height) * 0.42);
+    sunGrad.addColorStop(0, pal.aura);
+    sunGrad.addColorStop(0.5, pal.auraEdge);
+    sunGrad.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = sunGrad;
+    ctx.fillRect(0, 0, width, height);
+
     const water = ctx.createLinearGradient(0, horizonY, 0, height);
-    water.addColorStop(0, "#e5eef6");
-    water.addColorStop(0.45, "#c5d9e8");
-    water.addColorStop(1, "#a7c3d8");
+    water.addColorStop(0, pal.waterTop);
+    water.addColorStop(0.45, pal.waterMid);
+    water.addColorStop(1, pal.waterBot);
     ctx.fillStyle = water;
     ctx.fillRect(0, horizonY, width, height - horizonY);
 
-    // Centerpiece aura & orbital wireframe rings
-    const cx = width * 0.5 + state.mx * 18;
-    const cy = height * 0.42 + state.my * 12;
-    const baseR = Math.min(width, height) * 0.16;
+    const waveAmp = 4 + clamp(state.waveHeight ?? 0.68, 0, 2.2) * 8;
+    for (let w = 0; w < 6; w++) {
+      const f = (w + 1) / 7;
+      const baseY = horizonY + (height - horizonY) * (f * f * 0.88 + 0.04);
+      ctx.beginPath();
+      const segs = 28;
+      for (let s = 0; s <= segs; s++) {
+        const u = s / segs;
+        const x = u * width;
+        const y = baseY + Math.sin(u * 9.0 + time * (0.85 + w * 0.14) + w * 1.4) * waveAmp * (0.28 + f * 0.68)
+          + Math.cos(u * 17.0 - time * 1.15 + w) * waveAmp * 0.16 * f;
+        if (s === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = pal.crest;
+      ctx.globalAlpha = 0.25 + f * 0.4;
+      ctx.lineWidth = 1.0 + f * 1.5;
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
 
-    const glow = ctx.createRadialGradient(cx, cy, 4, cx, cy, baseR * 2.2);
-    glow.addColorStop(0, "rgba(255, 252, 245, 0.72)");
-    glow.addColorStop(0.55, "rgba(182, 206, 238, 0.22)");
-    glow.addColorStop(1, "rgba(182, 206, 238, 0)");
-    ctx.fillStyle = glow;
+    const focal = Math.min(width, height) * 0.92 * camZoom;
+    const yaw = state.orbitYaw + state.mx * 0.2 + Math.sin(time * 0.18) * 0.08;
+    const cosY = Math.cos(yaw);
+    const sinY = Math.sin(yaw);
+    const cx = width * 0.5;
+    const cy = height * (0.43 - camElev * 0.28) + state.my * 10;
+
+    const projected = [];
+    for (let i = 0; i < crystals.length; i++) {
+      const c = crystals[i];
+      const wx = Math.sin(c.angle) * c.radius;
+      const wz = Math.cos(c.angle) * c.radius;
+      const rx = wx * cosY - wz * sinY;
+      const rz = wx * sinY + wz * cosY + 9.2;
+      if (rz <= 1.2) continue;
+      const persp = focal / rz;
+      const wy = c.yOff + Math.sin(time * 0.9 + c.phase) * 0.18;
+      projected.push({
+        sx: cx + rx * persp * 0.125,
+        sy: horizonY - (wy + 0.55) * persp * 0.125,
+        scale: (c.scale * persp) / 115,
+        rz,
+        tilt: c.tilt + Math.sin(time * 0.4 + c.phase) * 0.04,
+      });
+    }
+    projected.sort((a, b) => b.rz - a.rz);
+
+    for (let i = 0; i < projected.length; i++) {
+      const p = projected[i];
+      if (p.rz >= 9.2) {
+        drawMonolith(p.sx, p.sy, p.scale, p.tilt, pal, clamp(1.25 - p.rz / 18, 0.28, 0.88));
+      }
+    }
+
+    const baseR = Math.min(width, height) * (0.145 * camZoom);
+    const hover = Math.sin(time * 0.95) * 7;
+    if (state.shadows !== false) {
+      const shY = Math.max(horizonY + 18, cy + baseR * 1.48);
+      const shGrad = ctx.createRadialGradient(cx, shY, 4, cx, shY, baseR * 1.15);
+      shGrad.addColorStop(0, pal.shadow);
+      shGrad.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.save();
+      ctx.translate(cx, shY);
+      ctx.scale(1.45, 0.28);
+      ctx.fillStyle = shGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, baseR * 0.92, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    const scY = cy + hover;
+    const aura = ctx.createRadialGradient(cx, scY, 4, cx, scY, baseR * 2.0);
+    aura.addColorStop(0, pal.aura);
+    aura.addColorStop(0.5, pal.auraEdge);
+    aura.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = aura;
     ctx.fillRect(0, 0, width, height);
 
     ctx.save();
-    ctx.translate(cx, cy);
-    const rings = state.mode === "gyro" ? 3 : 2;
-    for (let i = 0; i < rings; i++) {
-      ctx.save();
-      ctx.rotate(time * (0.28 + i * 0.14) * (i % 2 === 0 ? 1 : -1) + i * 0.9);
-      ctx.scale(1, 0.44 + i * 0.16);
+    ctx.translate(cx, scY);
+    const matGrad = ctx.createLinearGradient(-baseR, -baseR, baseR, baseR);
+    matGrad.addColorStop(0, mat.hi);
+    matGrad.addColorStop(0.38, mat.base);
+    matGrad.addColorStop(0.76, mat.mid);
+    matGrad.addColorStop(1, mat.rim);
+
+    if (state.mode === "knot") {
       ctx.beginPath();
-      ctx.arc(0, 0, baseR * (0.72 + i * 0.24), 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(52, 78, 120, ${0.42 - i * 0.08})`;
-      ctx.lineWidth = state.mode === "gyro" ? 2.4 : 1.5;
+      const steps = 110;
+      for (let i = 0; i <= steps; i++) {
+        const u = (i / steps) * Math.PI * 2;
+        const r = (Math.cos(5 * u) * 0.34 + 0.72) * baseR * 0.95;
+        const kx = r * Math.cos(3 * u + time * 0.28 + yaw * 0.5);
+        const ky = r * Math.sin(3 * u + time * 0.28 + yaw * 0.5) * 0.84 + Math.sin(5 * u + time * 0.4) * baseR * 0.14;
+        if (i === 0) ctx.moveTo(kx, ky);
+        else ctx.lineTo(kx, ky);
+      }
+      ctx.closePath();
+      ctx.strokeStyle = mat.rim;
+      ctx.lineWidth = Math.max(10, baseR * 0.26);
+      ctx.lineJoin = "round";
+      ctx.globalAlpha = 0.26;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = matGrad;
+      ctx.lineWidth = Math.max(8, baseR * 0.21);
+      ctx.stroke();
+      ctx.strokeStyle = mat.hi;
+      ctx.lineWidth = Math.max(1.8, baseR * 0.045);
+      ctx.globalAlpha = 0.72;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    } else if (state.mode === "crystal") {
+      drawMonolith(0, 0, baseR / 46, Math.sin(time * 0.5) * 0.06, pal, 0.98);
+      for (let k = 0; k < 4; k++) {
+        const a = (k / 4) * Math.PI * 2 + time * 0.45 + yaw * 0.6;
+        drawMonolith(Math.cos(a) * baseR * 0.82, Math.sin(a) * baseR * 0.24, baseR / 96, Math.cos(a) * 0.22, pal, 0.86);
+      }
+    } else {
+      const cg = ctx.createRadialGradient(-baseR * 0.12, -baseR * 0.12, 2, 0, 0, baseR * 0.42);
+      cg.addColorStop(0, "#ffffff");
+      cg.addColorStop(0.5, mat.base);
+      cg.addColorStop(1, mat.mid);
+      ctx.fillStyle = cg;
+      ctx.beginPath();
+      ctx.arc(0, 0, baseR * 0.36, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const ringCount = state.mode === "gyro" ? 3 : 2;
+    for (let i = 0; i < ringCount; i++) {
+      ctx.save();
+      ctx.rotate(time * (0.24 + i * 0.16) * (i % 2 === 0 ? 1 : -1) + i * 1.05 + yaw * 0.35);
+      ctx.scale(1, 0.38 + i * 0.18);
+      ctx.beginPath();
+      ctx.arc(0, 0, baseR * (state.mode === "gyro" ? 0.68 + i * 0.28 : 1.02 + i * 0.22), 0, Math.PI * 2);
+      ctx.strokeStyle = matGrad;
+      ctx.lineWidth = state.mode === "gyro" ? Math.max(4, baseR * 0.085) : Math.max(1.8, baseR * 0.032);
+      ctx.globalAlpha = 0.88 - i * 0.16;
       ctx.stroke();
       ctx.restore();
     }
-    if (state.mode === "crystal") {
-      ctx.beginPath();
-      ctx.moveTo(0, -baseR * 0.86);
-      ctx.lineTo(baseR * 0.42, 0);
-      ctx.lineTo(0, baseR * 0.86);
-      ctx.lineTo(-baseR * 0.42, 0);
-      ctx.closePath();
-      ctx.fillStyle = "rgba(128, 162, 206, 0.24)";
-      ctx.fill();
-      ctx.strokeStyle = "rgba(56, 86, 134, 0.50)";
-      ctx.stroke();
-    }
     ctx.restore();
 
-    // Ripple ring on water
-    if (ripple.age < 3.6) {
-      const rpR = ripple.age * 140;
-      const alpha = Math.max(0, 1 - ripple.age / 3.6) * 0.42;
-      ctx.beginPath();
-      ctx.ellipse(ripple.x * width, Math.max(horizonY + 8, ripple.y * height), rpR, rpR * 0.22, 0, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(68, 114, 162, ${alpha})`;
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
+    for (let i = 0; i < projected.length; i++) {
+      const p = projected[i];
+      if (p.rz < 9.2) {
+        drawMonolith(p.sx, p.sy, p.scale, p.tilt, pal, clamp(1.25 - p.rz / 18, 0.38, 0.94));
+      }
     }
 
-    // Soft opalescent bokeh dust
-    if (state.particles) {
-      for (const p of dust) {
-        const py = ((p.y - time * p.sp) % 1 + 1) % 1;
-        ctx.fillStyle = "rgba(110, 142, 188, 0.26)";
+    for (let i = 0; i < ripples.length; i++) {
+      const rp = ripples[i];
+      const rpR = rp.age * 135;
+      const alpha = Math.max(0, 1 - rp.age / 3.8) * 0.48;
+      ctx.beginPath();
+      ctx.ellipse(rp.x * width, Math.max(horizonY + 8, rp.y * height), rpR, rpR * 0.22, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = pal.crystalEdge;
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      if (rp.age > 0.25) {
         ctx.beginPath();
-        ctx.arc(p.x * width, py * height, p.r, 0, Math.PI * 2);
+        ctx.ellipse(rp.x * width, Math.max(horizonY + 8, rp.y * height), rpR * 0.68, rpR * 0.15, 0, 0, Math.PI * 2);
+        ctx.globalAlpha = alpha * 0.65;
+        ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    if (state.particles) {
+      for (let i = 0; i < dust.length; i++) {
+        const p = dust[i];
+        const py = ((p.y - time * p.sp) % 1 + 1) % 1;
+        const px = ((p.x + Math.sin(time * 0.3 + i) * 0.015) % 1 + 1) % 1;
+        ctx.fillStyle = pal.dust[p.ci];
+        ctx.beginPath();
+        ctx.arc(px * width, py * height, p.r, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -528,6 +867,10 @@ function createCanvas2DFallback(canvas, state, listeners) {
 
     state.mx += (state.tmx - state.mx) * Math.min(1, dt * 4.5);
     state.my += (state.tmy - state.my) * Math.min(1, dt * 4.5);
+    if (!state.dragging) {
+      state.orbitYaw = clamp(state.orbitYaw + state.orbitVelYaw * dt, -1.65, 1.65);
+      state.orbitVelYaw *= Math.exp(-dt * 4.8);
+    }
     renderFrame(dt);
     rafId = requestAnimationFrame(loop);
   };
@@ -578,20 +921,29 @@ function createCanvas2DFallback(canvas, state, listeners) {
       if (VALID_GRADES.includes(name)) state.grade = name;
       if (state.reducedMotion) renderFrame(0);
     },
+    setQuality(mode) {
+      if (VALID_QUALITY_MODES.includes(mode)) state.qualityMode = mode;
+      if (typeof onQualityChange === "function") {
+        try { onQualityChange("lite", reason); } catch {}
+      }
+    },
     setParams(partial = {}) {
       if (typeof partial.particles === "boolean") state.particles = partial.particles;
       if (typeof partial.shadows === "boolean") state.shadows = partial.shadows;
+      if (Number.isFinite(partial.waveHeight)) state.waveHeight = clamp(partial.waveHeight, 0, 2.2);
       if (state.reducedMotion) renderFrame(0);
     },
     setDark() {
-      // Strictly light luxury palette; method retained for API compatibility.
       state.targetDark = 0;
       if (state.reducedMotion) renderFrame(0);
     },
     triggerRipple(normX = 0.5, normY = 0.68) {
-      ripple.x = clamp(Number(normX) || 0.5, 0, 1);
-      ripple.y = clamp(Number(normY) || 0.68, 0, 1);
-      ripple.age = 0.02;
+      ripples.push({
+        x: clamp(Number(normX) || 0.5, 0, 1),
+        y: clamp(Number(normY) || 0.68, 0, 1),
+        age: 0.02,
+      });
+      if (ripples.length > 5) ripples.shift();
       if (state.reducedMotion) renderFrame(0);
     },
     getTelemetry() {
@@ -601,11 +953,15 @@ function createCanvas2DFallback(canvas, state, listeners) {
         material: state.material,
         grade: state.grade,
         cameraPreset: state.cameraPreset,
-        instances: 0,
+        qualityMode: state.qualityMode,
+        effectiveQuality: "lite",
+        tierReason: reason,
+        dpr: Number(dpr.toFixed(2)),
+        instances: 24,
         particles: state.particles ? 48 : 0,
         drawCalls: 1,
         hdr: false,
-        shadows: false,
+        shadows: Boolean(state.shadows),
         mx: Number(state.mx.toFixed(3)),
         my: Number(state.my.toFixed(3)),
         scroll: Number(state.scroll.toFixed(3)),
@@ -649,6 +1005,8 @@ export function createEngine3D(canvas, opts = {}) {
   const initialGrade = pickInitialGrade(opts.grade);
   const initialPreset = VALID_CAMERA_PRESETS.includes(opts.cameraPreset) ? opts.cameraPreset : "hero";
   const initialTint = VALID_PALETTE_TINTS.includes(opts.paletteTint) ? opts.paletteTint : "pearl";
+  const initialQualityMode = VALID_QUALITY_MODES.includes(opts.quality) ? opts.quality : "auto";
+  const onQualityChange = typeof opts.onQualityChange === "function" ? opts.onQualityChange : null;
   const matPreset = PBR_MATERIALS[initialMat];
   const gradePreset = COLOR_GRADES[initialGrade];
 
@@ -662,6 +1020,10 @@ export function createEngine3D(canvas, opts = {}) {
     grade: initialGrade,
     cameraPreset: initialPreset,
     paletteTint: initialTint,
+    qualityMode: initialQualityMode,
+    effectiveQuality: initialQualityMode === "auto" ? "ultra" : initialQualityMode,
+    tierReason: initialQualityMode === "auto" ? "hardware-default" : "manual",
+    userTouchedShadows: false,
     targetDark: 0,
     darkMix: 0,
     metalness: matPreset.metalness,
@@ -794,25 +1156,47 @@ export function createEngine3D(canvas, opts = {}) {
     throw new TypeError("createEngine3D requires a valid canvas element");
   }
 
+  let contextCreationFailed = false;
+  const onContextCreationError = () => { contextCreationFailed = true; };
+  if (canvas && typeof canvas.addEventListener === "function") {
+    canvas.addEventListener("webglcontextcreationerror", onContextCreationError, false);
+  }
+
   let gl = null;
   try {
     gl = canvas.getContext("webgl2", {
       alpha: false,
-      antialias: false, // Post-FX FBO + DPR supersampling handles smoothing cleanly
+      antialias: false,
       depth: true,
       stencil: false,
-      powerPreference: "high-performance",
+      powerPreference: "default",
+      failIfMajorPerformanceCaveat: false,
       preserveDrawingBuffer: false,
     });
   } catch {
     gl = null;
   }
 
-  if (!gl) {
-    return createCanvas2DFallback(canvas, state, listenerController);
+  if (canvas && typeof canvas.removeEventListener === "function") {
+    canvas.removeEventListener("webglcontextcreationerror", onContextCreationError, false);
   }
 
-  // GPU resource container (rebuilt cleanly on webglcontextrestored)
+  if (!gl || contextCreationFailed) {
+    return createCanvas2DFallback(canvas, state, listenerController, onQualityChange, "no-webgl2");
+  }
+
+  const detected = detectInitialTier(gl);
+  if (state.qualityMode === "auto") {
+    state.effectiveQuality = detected.tier;
+    state.tierReason = detected.reason;
+  } else {
+    state.effectiveQuality = state.qualityMode;
+    state.tierReason = "manual";
+  }
+  const activeTierCfg = () => QUALITY_TIERS[state.effectiveQuality] || QUALITY_TIERS.ultra;
+  const initTier = activeTierCfg();
+  state.shadows = initTier.shadowsDefault;
+
   let res = null;
   let destroyed = false;
   let contextLost = false;
@@ -831,8 +1215,19 @@ export function createEngine3D(canvas, opts = {}) {
   let fps = 60;
   let fpsFrames = 0;
   let fpsAccum = 0;
+  let smoothFrameMs = 16.7;
+  let lowFpsAccum = 0;
+  let lastStepDownAt = -Infinity;
   let drawCalls = 0;
   let isHDR = false;
+  let activeInstances = initTier.instances;
+  let activeParticles = initTier.particles;
+
+  const notifyQuality = () => {
+    if (onQualityChange) {
+      try { onQualityChange(state.effectiveQuality, state.tierReason); } catch {}
+    }
+  };
 
   // Interactive water ripple state (inactive when rippleAge >= 6.5)
   const ripplePos = new Float32Array([0, 0]);
@@ -893,85 +1288,81 @@ export function createEngine3D(canvas, opts = {}) {
 
   function initGLResources() {
     disposeGLResources();
+    const tier = activeTierCfg();
 
-    const pbrSolid = createPBRShader(gl, { instanced: false });
-    const pbrInst = createPBRShader(gl, { instanced: true });
-    const shadowSolid = createShadowShader(gl, { instanced: false });
-    const shadowInst = createShadowShader(gl, { instanced: true });
-    const waterShader = createWaterShader(gl);
-    const skyShader = createSkyShader(gl);
+    try {
+      const pbrSolid = createPBRShader(gl, { instanced: false });
+      const pbrInst = createPBRShader(gl, { instanced: true });
+      const shadowSolid = createShadowShader(gl, { instanced: false });
+      const shadowInst = createShadowShader(gl, { instanced: true });
+      const waterShader = createWaterShader(gl);
+      const skyShader = createSkyShader(gl);
 
-    if (!pbrSolid || !pbrInst || !shadowSolid || !shadowInst || !waterShader || !skyShader) {
-      if (pbrSolid) gl.deleteProgram(pbrSolid.program);
-      if (pbrInst) gl.deleteProgram(pbrInst.program);
-      if (shadowSolid) gl.deleteProgram(shadowSolid.program);
-      if (shadowInst) gl.deleteProgram(shadowInst.program);
-      if (waterShader) gl.deleteProgram(waterShader.program);
-      if (skyShader) gl.deleteProgram(skyShader.program);
+      if (!pbrSolid || !pbrInst || !shadowSolid || !shadowInst || !waterShader || !skyShader) {
+        if (pbrSolid) gl.deleteProgram(pbrSolid.program);
+        if (pbrInst) gl.deleteProgram(pbrInst.program);
+        if (shadowSolid) gl.deleteProgram(shadowSolid.program);
+        if (shadowInst) gl.deleteProgram(shadowInst.program);
+        if (waterShader) gl.deleteProgram(waterShader.program);
+        if (skyShader) gl.deleteProgram(skyShader.program);
+        return false;
+      }
+
+      const skyVao = gl.createVertexArray();
+      const knotMesh = uploadMesh(gl, createTorusKnot(3, 5, tier.knotTubular, tier.knotRadial, 1.05, 0.28));
+      const ringMesh = uploadMesh(gl, createGyroRing(1.35, 0.055, tier.ringTubular, tier.ringRadial));
+      const sphereMesh = uploadMesh(gl, createSphere(0.42, tier.sphereLat, tier.sphereLon));
+      const waterMesh = uploadMesh(gl, createWaterPlane(48, tier.waterSegs));
+      const instData = createInstanceTransforms(INSTANCE_COUNT, 42);
+      const crystalMesh = uploadMesh(gl, createCrystalMonolith(6, 1.8, 0.34, 0.28));
+      const instCrystalMesh = uploadMesh(gl, createCrystalMonolith(6, 1.8, 0.34, 0.28), instData);
+
+      const shadowMap = createShadowMap(gl, tier.shadowSize);
+      const particles = createParticleSystem(gl, tier.particles);
+      const postfx = createPostFXPipeline(gl, drawW, drawH);
+
+      if (!skyVao || !knotMesh || !ringMesh || !sphereMesh || !waterMesh || !crystalMesh || !instCrystalMesh || !shadowMap || !particles || !postfx) {
+        gl.deleteProgram(pbrSolid.program);
+        gl.deleteProgram(pbrInst.program);
+        gl.deleteProgram(shadowSolid.program);
+        gl.deleteProgram(shadowInst.program);
+        gl.deleteProgram(waterShader.program);
+        gl.deleteProgram(skyShader.program);
+        if (skyVao) gl.deleteVertexArray(skyVao);
+        deleteMesh(gl, knotMesh);
+        deleteMesh(gl, ringMesh);
+        deleteMesh(gl, sphereMesh);
+        deleteMesh(gl, waterMesh);
+        deleteMesh(gl, crystalMesh);
+        deleteMesh(gl, instCrystalMesh);
+        if (shadowMap) shadowMap.destroy();
+        if (particles) particles.destroy();
+        if (postfx) postfx.destroy();
+        return false;
+      }
+
+      if (typeof postfx.setScale === "function") postfx.setScale(tier.renderScale);
+      particles.setDpr(dpr * tier.renderScale);
+      isHDR = postfx.isHDR();
+      activeInstances = tier.instances;
+      activeParticles = particles.count;
+
+      res = {
+        pbrSolid, pbrInst, shadowSolid, shadowInst, waterShader, skyShader,
+        skyVao, knotMesh, ringMesh, sphereMesh, waterMesh, crystalMesh, instCrystalMesh,
+        shadowMap, particles, postfx,
+      };
+
+      gl.disable(gl.SCISSOR_TEST);
+      gl.disable(gl.STENCIL_TEST);
+      gl.depthFunc(gl.LEQUAL);
+      gl.frontFace(gl.CCW);
+      gl.cullFace(gl.BACK);
+      return true;
+    } catch {
+      disposeGLResources();
       return false;
     }
-
-    const skyVao = gl.createVertexArray();
-    const knotMesh = uploadMesh(gl, createTorusKnot(3, 5, 160, 28, 1.05, 0.28));
-    const ringMesh = uploadMesh(gl, createGyroRing(1.35, 0.055, 128, 20));
-    const sphereMesh = uploadMesh(gl, createSphere(0.42, 28, 40));
-    const waterMesh = uploadMesh(gl, createWaterPlane(48, 96));
-    const instData = createInstanceTransforms(INSTANCE_COUNT, 42);
-    const crystalMesh = uploadMesh(gl, createCrystalMonolith(6, 1.8, 0.34, 0.28));
-    const instCrystalMesh = uploadMesh(gl, createCrystalMonolith(6, 1.8, 0.34, 0.28), instData);
-
-    const shadowMap = createShadowMap(gl, SHADOW_SIZE);
-    const particles = createParticleSystem(gl, PARTICLE_COUNT);
-    const postfx = createPostFXPipeline(gl, drawW, drawH);
-
-    if (!skyVao || !knotMesh || !ringMesh || !sphereMesh || !waterMesh || !crystalMesh || !instCrystalMesh || !shadowMap || !particles || !postfx) {
-      gl.deleteProgram(pbrSolid.program);
-      gl.deleteProgram(pbrInst.program);
-      gl.deleteProgram(shadowSolid.program);
-      gl.deleteProgram(shadowInst.program);
-      gl.deleteProgram(waterShader.program);
-      gl.deleteProgram(skyShader.program);
-      if (skyVao) gl.deleteVertexArray(skyVao);
-      deleteMesh(gl, knotMesh);
-      deleteMesh(gl, ringMesh);
-      deleteMesh(gl, sphereMesh);
-      deleteMesh(gl, waterMesh);
-      deleteMesh(gl, crystalMesh);
-      deleteMesh(gl, instCrystalMesh);
-      if (shadowMap) shadowMap.destroy();
-      if (particles) particles.destroy();
-      if (postfx) postfx.destroy();
-      return false;
-    }
-
-    particles.setDpr(dpr);
-    isHDR = postfx.isHDR();
-
-    res = {
-      pbrSolid,
-      pbrInst,
-      shadowSolid,
-      shadowInst,
-      waterShader,
-      skyShader,
-      skyVao,
-      knotMesh,
-      ringMesh,
-      sphereMesh,
-      waterMesh,
-      crystalMesh,
-      instCrystalMesh,
-      shadowMap,
-      particles,
-      postfx,
-    };
-
-    gl.disable(gl.SCISSOR_TEST);
-    gl.disable(gl.STENCIL_TEST);
-    gl.depthFunc(gl.LEQUAL);
-    gl.frontFace(gl.CCW);
-    gl.cullFace(gl.BACK);
-    return true;
   }
 
   function disposeGLResources() {
@@ -997,10 +1388,11 @@ export function createEngine3D(canvas, opts = {}) {
   }
 
   function updateSize() {
+    const tier = activeTierCfg();
     const rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : { width: 0, height: 0 };
     width = Math.max(1, Math.round(rect.width || (typeof window !== "undefined" ? window.innerWidth : 1280)));
     height = Math.max(1, Math.round(rect.height || (typeof window !== "undefined" ? window.innerHeight : 720)));
-    dpr = Math.min((typeof window !== "undefined" && window.devicePixelRatio) || 1, MAX_DPR);
+    dpr = Math.min((typeof window !== "undefined" && window.devicePixelRatio) || 1, tier.maxDpr);
     drawW = Math.max(1, Math.round(width * dpr));
     drawH = Math.max(1, Math.round(height * dpr));
 
@@ -1009,9 +1401,31 @@ export function createEngine3D(canvas, opts = {}) {
       canvas.height = drawH;
     }
     if (res) {
-      res.particles.setDpr(dpr);
+      res.particles.setDpr(dpr * tier.renderScale);
+      if (typeof res.postfx.setScale === "function") res.postfx.setScale(tier.renderScale);
       res.postfx.resize(drawW, drawH);
     }
+  }
+
+  function applyQualityTier(nextTier, reason) {
+    if (!QUALITY_TIERS[nextTier]) return;
+    state.effectiveQuality = nextTier;
+    state.tierReason = reason;
+    const tier = QUALITY_TIERS[nextTier];
+    activeInstances = tier.instances;
+    if (!state.userTouchedShadows) state.shadows = tier.shadowsDefault;
+    if (res && res.particles.count !== tier.particles) {
+      try {
+        const nextParticles = createParticleSystem(gl, tier.particles);
+        if (nextParticles) {
+          res.particles.destroy();
+          res.particles = nextParticles;
+        }
+      } catch {}
+    }
+    activeParticles = res ? res.particles.count : tier.particles;
+    updateSize();
+    notifyQuality();
   }
 
   function buildCenterpieceList(t) {
@@ -1182,15 +1596,17 @@ export function createEngine3D(canvas, opts = {}) {
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, null);
 
-    if (state.shadows) {
-      res.shadowMap.bind();
+    const tier = activeTierCfg();
+    const shadowReady = res.shadowMap.ready !== false;
+    const useShadows = Boolean(state.shadows && shadowReady);
+
+    if (useShadows && res.shadowMap.bind() !== false) {
       gl.enable(gl.CULL_FACE);
       gl.cullFace(gl.BACK);
       gl.disable(gl.BLEND);
       gl.enable(gl.POLYGON_OFFSET_FILL);
       gl.polygonOffset(1.4, 2.2);
 
-      // Centerpiece shadow meshes
       const shSolid = res.shadowSolid;
       gl.useProgram(shSolid.program);
       gl.uniformMatrix4fv(shSolid.locs.uLightViewProj, false, lightViewProj);
@@ -1204,20 +1620,13 @@ export function createEngine3D(canvas, opts = {}) {
         drawCalls += 1;
       }
 
-      // 128 instanced crystal monoliths shadow pass (1 draw call)
       const shInst = res.shadowInst;
       gl.useProgram(shInst.program);
       gl.uniformMatrix4fv(shInst.locs.uLightViewProj, false, lightViewProj);
       gl.uniformMatrix4fv(shInst.locs.uModel, false, identityMat);
       gl.uniform1f(shInst.locs.uTime, time);
       gl.bindVertexArray(res.instCrystalMesh.vao);
-      gl.drawElementsInstanced(
-        gl.TRIANGLES,
-        res.instCrystalMesh.indexCount,
-        res.instCrystalMesh.indexType,
-        0,
-        INSTANCE_COUNT,
-      );
+      gl.drawElementsInstanced(gl.TRIANGLES, res.instCrystalMesh.indexCount, res.instCrystalMesh.indexType, 0, activeInstances);
       drawCalls += 1;
 
       gl.disable(gl.POLYGON_OFFSET_FILL);
@@ -1228,7 +1637,6 @@ export function createEngine3D(canvas, opts = {}) {
     // 2. HDR Main Scene Pass
     // -----------------------------------------------------------------------
     res.postfx.bindScene();
-    gl.viewport(0, 0, drawW, drawH);
     gl.clearColor(fogColor[0], fogColor[1], fogColor[2], 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
@@ -1274,7 +1682,7 @@ export function createEngine3D(canvas, opts = {}) {
     gl.uniform3fv(pbr.locs.uLightDir, KEY_LIGHT_DIR);
     gl.uniform3fv(pbr.locs.uLightColor, lightColor);
     gl.uniform1f(pbr.locs.uTime, time);
-    gl.uniform1f(pbr.locs.uShadowsEnabled, state.shadows ? 1.0 : 0.0);
+    gl.uniform1f(pbr.locs.uShadowsEnabled, useShadows ? 1.0 : 0.0);
     gl.uniform1f(pbr.locs.uDark, darkMix);
     gl.uniform3fv(pbr.locs.uFogColor, fogColor);
     gl.uniform1f(pbr.locs.uFogDensity, 0.022);
@@ -1346,7 +1754,7 @@ export function createEngine3D(canvas, opts = {}) {
     gl.uniform3fv(pbrI.locs.uEmissive, monoEmissive);
     gl.uniform1f(pbrI.locs.uIrid, clamp(activeMat.irid + 0.25, 0, 1));
     gl.uniform1f(pbrI.locs.uTime, time);
-    gl.uniform1f(pbrI.locs.uShadowsEnabled, state.shadows ? 1.0 : 0.0);
+    gl.uniform1f(pbrI.locs.uShadowsEnabled, useShadows ? 1.0 : 0.0);
     gl.uniform1f(pbrI.locs.uDark, darkMix);
     gl.uniform3fv(pbrI.locs.uFogColor, fogColor);
     gl.uniform1f(pbrI.locs.uFogDensity, 0.025);
@@ -1357,7 +1765,7 @@ export function createEngine3D(canvas, opts = {}) {
       res.instCrystalMesh.indexCount,
       res.instCrystalMesh.indexType,
       0,
-      INSTANCE_COUNT,
+      activeInstances,
     );
     drawCalls += 1;
 
@@ -1376,7 +1784,7 @@ export function createEngine3D(canvas, opts = {}) {
     gl.uniform1f(water.locs.uWaveHeight, clamp(state.waveHeight, 0, 2.2));
     gl.uniform2fv(water.locs.uRipplePos, ripplePos);
     gl.uniform1f(water.locs.uRippleAge, rippleAge);
-    gl.uniform1f(water.locs.uShadowsEnabled, state.shadows ? 1.0 : 0.0);
+    gl.uniform1f(water.locs.uShadowsEnabled, useShadows ? 1.0 : 0.0);
     gl.uniform1f(water.locs.uDark, darkMix);
     gl.uniform3fv(water.locs.uFogColor, fogColor);
     gl.uniform1f(water.locs.uFogDensity, 0.030);
@@ -1399,12 +1807,14 @@ export function createEngine3D(canvas, opts = {}) {
       grade: state.grade,
       dark: false,
       exposure: state.exposure,
-      bloom: state.bloom,
-      chroma: state.chroma,
+      bloom: tier.bloomIterations === 0 ? 0 : state.bloom,
+      bloomIterations: tier.bloomIterations,
+      skipChroma: tier.skipChroma,
+      skipGrain: tier.skipGrain,
+      chroma: tier.skipChroma ? 0 : state.chroma,
       time,
     });
-    // Bright-pass (1) + 2x(H+V) Gaussian blur (4) + Composite (1)
-    drawCalls += 6;
+    drawCalls += tier.bloomIterations === 0 ? 1 : (tier.bloomIterations * 2 + 2);
   }
 
   function tick(ts) {
@@ -1413,8 +1823,9 @@ export function createEngine3D(canvas, opts = {}) {
     if (contextLost || !inView || !tabVisible || state.reducedMotion) return;
 
     if (!lastTs) lastTs = ts;
-    const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+    const rawDt = (ts - lastTs) / 1000;
     lastTs = ts;
+    const dt = Math.min(0.05, Math.max(0.001, rawDt));
 
     fpsFrames += 1;
     fpsAccum += dt;
@@ -1422,6 +1833,25 @@ export function createEngine3D(canvas, opts = {}) {
       fps = Math.round(fpsFrames / fpsAccum);
       fpsFrames = 0;
       fpsAccum = 0;
+    }
+
+    if (state.qualityMode === "auto" && rawDt > 0 && rawDt < 0.25) {
+      smoothFrameMs = smoothFrameMs * 0.88 + rawDt * 1000 * 0.12;
+      if (smoothFrameMs > 35.7) {
+        lowFpsAccum += rawDt;
+        const nowMs = typeof performance !== "undefined" ? performance.now() : Date.now();
+        if (lowFpsAccum >= 1.6 && nowMs - lastStepDownAt > 2500) {
+          lowFpsAccum = 0;
+          lastStepDownAt = nowMs;
+          if (state.effectiveQuality === "ultra") {
+            applyQualityTier("balanced", "fps-governor");
+          } else if (state.effectiveQuality === "balanced") {
+            applyQualityTier("lite", "fps-governor");
+          }
+        }
+      } else {
+        lowFpsAccum = Math.max(0, lowFpsAccum - rawDt * 0.5);
+      }
     }
 
     const prevScroll = state.scroll;
@@ -1520,7 +1950,12 @@ export function createEngine3D(canvas, opts = {}) {
   }
 
   updateSize();
-  const ready = initGLResources();
+  let ready = false;
+  try {
+    ready = initGLResources();
+  } catch {
+    ready = false;
+  }
   if (!ready) {
     canvas.removeEventListener("webglcontextlost", onContextLost, false);
     canvas.removeEventListener("webglcontextrestored", onContextRestored, false);
@@ -1528,9 +1963,10 @@ export function createEngine3D(canvas, opts = {}) {
     if (typeof document !== "undefined") {
       document.removeEventListener("visibilitychange", onVisibilityChange);
     }
-    return createCanvas2DFallback(canvas, state, listenerController);
+    return createCanvas2DFallback(canvas, state, listenerController, onQualityChange, "gl-init-failed");
   }
 
+  notifyQuality();
   renderFrame();
   scheduleTick();
 
@@ -1614,8 +2050,25 @@ export function createEngine3D(canvas, opts = {}) {
       if (Number.isFinite(partial.exposure)) state.exposure = clamp(partial.exposure, 0.25, 2.5);
       if (Number.isFinite(partial.chroma)) state.chroma = clamp(partial.chroma, 0, 0.02);
       if (Number.isFinite(partial.waveHeight)) state.waveHeight = clamp(partial.waveHeight, 0, 2.2);
-      if (typeof partial.shadows === "boolean") state.shadows = partial.shadows;
+      if (typeof partial.shadows === "boolean") {
+        state.shadows = partial.shadows;
+        state.userTouchedShadows = true;
+      }
       if (typeof partial.particles === "boolean") state.particles = partial.particles;
+      if (state.reducedMotion) renderFrame();
+    },
+
+    setQuality(mode) {
+      if (!VALID_QUALITY_MODES.includes(mode)) return;
+      state.qualityMode = mode;
+      if (mode === "auto") {
+        lowFpsAccum = 0;
+        smoothFrameMs = 16.7;
+        applyQualityTier(detected.tier, detected.reason);
+      } else {
+        state.userTouchedShadows = false;
+        applyQualityTier(mode, "manual");
+      }
       if (state.reducedMotion) renderFrame();
     },
 
@@ -1670,11 +2123,15 @@ export function createEngine3D(canvas, opts = {}) {
         material: state.material,
         grade: state.grade,
         cameraPreset: state.cameraPreset,
-        instances: INSTANCE_COUNT,
-        particles: state.particles ? PARTICLE_COUNT : 0,
+        qualityMode: state.qualityMode,
+        effectiveQuality: state.effectiveQuality,
+        tierReason: state.tierReason,
+        dpr: Number(dpr.toFixed(2)),
+        instances: activeInstances,
+        particles: state.particles ? activeParticles : 0,
         drawCalls,
         hdr: isHDR,
-        shadows: state.shadows,
+        shadows: Boolean(state.shadows && res && res.shadowMap.ready !== false),
         mx: Number(state.mx.toFixed(3)),
         my: Number(state.my.toFixed(3)),
         scroll: Number(state.scroll.toFixed(3)),

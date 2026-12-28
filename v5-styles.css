@@ -27,6 +27,15 @@ html[data-palette="pearl"] {
     0 18px 44px rgba(84, 108, 152, 0.16),
     0 4px 14px rgba(28, 35, 48, 0.06);
   --v5-modal-scrim: rgba(241, 244, 250, 0.64);
+  --v5-hero-backdrop:
+    radial-gradient(ellipse 68% 54% at 50% 24%, rgba(255, 255, 255, 0.96) 0%, rgba(232, 240, 252, 0.56) 52%, rgba(226, 238, 246, 0) 100%),
+    radial-gradient(ellipse 58% 42% at 22% 76%, rgba(214, 236, 240, 0.44) 0%, rgba(214, 236, 240, 0) 72%),
+    radial-gradient(ellipse 52% 40% at 80% 70%, rgba(234, 226, 246, 0.42) 0%, rgba(234, 226, 246, 0) 70%),
+    linear-gradient(180deg, #f8fafe 0%, #eef3fa 48%, #e9f2f6 76%, #f4f2ec 100%);
+  --v5-satin-bg: rgba(252, 252, 251, 0.96);
+  --v5-satin-header: rgba(252, 252, 250, 0.97);
+  --v5-satin-pill: rgba(255, 255, 255, 0.94);
+  --v5-satin-scrim: rgba(240, 243, 249, 0.90);
   --v5-spring: cubic-bezier(0.22, 1, 0.36, 1);
   --v5-settle: cubic-bezier(0.32, 0.72, 0, 1);
 }
@@ -48,6 +57,15 @@ html[data-palette="sage"] {
     0 18px 44px rgba(61, 112, 97, 0.16),
     0 4px 14px rgba(27, 40, 36, 0.06);
   --v5-modal-scrim: rgba(235, 244, 239, 0.64);
+  --v5-hero-backdrop:
+    radial-gradient(ellipse 68% 54% at 50% 24%, rgba(251, 254, 252, 0.96) 0%, rgba(220, 238, 228, 0.56) 52%, rgba(214, 234, 226, 0) 100%),
+    radial-gradient(ellipse 58% 42% at 22% 76%, rgba(208, 234, 228, 0.44) 0%, rgba(208, 234, 228, 0) 72%),
+    radial-gradient(ellipse 52% 40% at 80% 70%, rgba(234, 236, 218, 0.40) 0%, rgba(234, 236, 218, 0) 70%),
+    linear-gradient(180deg, #f6fbf8 0%, #eaf3ee 48%, #e2efe9 76%, #eef3ee 100%);
+  --v5-satin-bg: rgba(249, 252, 250, 0.96);
+  --v5-satin-header: rgba(249, 251, 249, 0.97);
+  --v5-satin-pill: rgba(252, 254, 253, 0.95);
+  --v5-satin-scrim: rgba(233, 242, 237, 0.90);
 }
 
 html[data-palette="sky"] {
@@ -67,6 +85,15 @@ html[data-palette="sky"] {
     0 18px 44px rgba(61, 99, 155, 0.18),
     0 4px 14px rgba(24, 35, 52, 0.06);
   --v5-modal-scrim: rgba(233, 241, 251, 0.64);
+  --v5-hero-backdrop:
+    radial-gradient(ellipse 68% 54% at 50% 24%, rgba(252, 254, 255, 0.96) 0%, rgba(214, 232, 252, 0.60) 52%, rgba(210, 230, 248, 0) 100%),
+    radial-gradient(ellipse 58% 42% at 22% 76%, rgba(202, 234, 244, 0.46) 0%, rgba(202, 234, 244, 0) 72%),
+    radial-gradient(ellipse 52% 40% at 80% 70%, rgba(220, 224, 248, 0.42) 0%, rgba(220, 224, 248, 0) 70%),
+    linear-gradient(180deg, #f5f9fe 0%, #e7f0fb 48%, #e0edf8 76%, #edf3fa 100%);
+  --v5-satin-bg: rgba(248, 251, 254, 0.96);
+  --v5-satin-header: rgba(248, 251, 254, 0.97);
+  --v5-satin-pill: rgba(252, 254, 255, 0.95);
+  --v5-satin-scrim: rgba(231, 239, 250, 0.90);
 }
 
 html[data-palette="blush"] {
@@ -86,6 +113,15 @@ html[data-palette="blush"] {
     0 18px 44px rgba(143, 86, 112, 0.16),
     0 4px 14px rgba(43, 32, 42, 0.06);
   --v5-modal-scrim: rgba(246, 236, 241, 0.64);
+  --v5-hero-backdrop:
+    radial-gradient(ellipse 68% 54% at 50% 24%, rgba(255, 251, 252, 0.96) 0%, rgba(248, 226, 236, 0.56) 52%, rgba(244, 224, 236, 0) 100%),
+    radial-gradient(ellipse 58% 42% at 22% 76%, rgba(232, 236, 248, 0.42) 0%, rgba(232, 236, 248, 0) 72%),
+    radial-gradient(ellipse 52% 40% at 80% 70%, rgba(246, 228, 218, 0.44) 0%, rgba(246, 228, 218, 0) 70%),
+    linear-gradient(180deg, #fdf7f9 0%, #f7ebf0 48%, #f1eaf4 76%, #f8f1f3 100%);
+  --v5-satin-bg: rgba(253, 250, 251, 0.96);
+  --v5-satin-header: rgba(253, 250, 251, 0.97);
+  --v5-satin-pill: rgba(255, 252, 253, 0.95);
+  --v5-satin-scrim: rgba(245, 235, 240, 0.90);
 }
 
 /* ---------------------------------------------------------------------
@@ -1125,9 +1161,260 @@ html[data-palette="blush"] {
 }
 
 /* ---------------------------------------------------------------------
+   10. Instant First-Paint Sunlit Hero Backdrop & Canvas Fade-In
+--------------------------------------------------------------------- */
+.hero-surface,
+.hero-stage {
+  background: var(--v5-hero-backdrop);
+}
+
+.hero-engine-canvas {
+  opacity: 0;
+  transition: opacity 420ms var(--ease-out);
+}
+
+.hero-engine-canvas[data-engine-ready="true"] {
+  opacity: 1;
+}
+
+/* ---------------------------------------------------------------------
+   11. Compact Quality Tier Pills (.v5-quality-bar, .v5-qual-btn)
+--------------------------------------------------------------------- */
+.v5-quality-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  width: 100%;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(128, 138, 160, 0.08);
+  border: 1px solid var(--border-l);
+}
+
+.v5-qual-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  padding: 4px 7px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--fg-soft);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  transition:
+    transform 140ms var(--v5-spring),
+    background-color 180ms var(--ease-out),
+    color 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    box-shadow 200ms var(--ease-out);
+}
+
+.v5-qual-btn:active {
+  transform: scale(0.95);
+}
+
+.v5-qual-btn.active,
+.v5-qual-btn.is-active,
+.v5-qual-btn[aria-pressed="true"],
+.v5-qual-btn[aria-checked="true"] {
+  background: var(--btn-solid-bg);
+  color: var(--btn-solid-fg);
+  box-shadow: 0 3px 10px var(--v5-glow-pill);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .v5-qual-btn:not(.active):not(.is-active):not([aria-pressed="true"]):not([aria-checked="true"]):hover {
+    color: var(--fg-main);
+    background: var(--v5-accent-tint);
+  }
+}
+
+.v5-qual-badge,
+[data-quality-badge] {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border-l);
+  background: var(--v5-accent-tint);
+  color: var(--p-accent);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+html[data-perf="lite"] .v5-qual-badge,
+html[data-perf="lite"] [data-quality-badge] {
+  background: var(--bg-surface);
+  border-color: var(--border-l-strong);
+  color: var(--fg-main);
+}
+
+/* ---------------------------------------------------------------------
+   12. Adaptive Low-End (data-perf="lite") & Reduced Transparency
+   Ultra & Balanced keep full blur + grain; Lite switches to satin glass
+--------------------------------------------------------------------- */
+html[data-perf="lite"] body::after {
+  display: none !important;
+}
+
+html[data-perf="lite"] .marquee-track,
+html[data-perf="lite"] .v5-status-dot::after,
+html[data-perf="lite"] .v5-ambient-dot::after,
+html[data-perf="lite"] .const-pulse.lit {
+  animation: none !important;
+}
+
+html[data-perf="lite"] .v5-status-dot::after,
+html[data-perf="lite"] .v5-ambient-dot::after {
+  opacity: 0;
+}
+
+html[data-perf="lite"] .site-header.scrolled,
+html[data-perf="lite"] .engine-pill-bar,
+html[data-perf="lite"] .floating-dock,
+html[data-perf="lite"] .drawer-backdrop,
+html[data-perf="lite"] .cmd-palette,
+html[data-perf="lite"] .term-modal,
+html[data-perf="lite"] .toast,
+html[data-perf="lite"] .hud-overlay,
+html[data-perf="lite"] .engine-lab-drawer,
+html[data-perf="lite"] .eng-drawer,
+html[data-perf="lite"] .lightbox-modal,
+html[data-perf="lite"] .v5-status-pill,
+html[data-perf="lite"] .v5-cam-bar,
+html[data-perf="lite"] .v5-rail,
+html[data-perf="lite"] .v5-rail-label,
+html[data-perf="lite"] .v5-share-modal,
+html[data-perf="lite"] .v5-share-card,
+html[data-perf="lite"] .v5-ambient-btn,
+html[data-perf="lite"] .hero-cta-row .pill-outline {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-perf="lite"] .site-header.scrolled {
+  background: var(--v5-satin-header);
+}
+
+html[data-perf="lite"] .engine-pill-bar,
+html[data-perf="lite"] .floating-dock,
+html[data-perf="lite"] .hud-overlay,
+html[data-perf="lite"] .v5-status-pill,
+html[data-perf="lite"] .v5-cam-bar,
+html[data-perf="lite"] .v5-rail,
+html[data-perf="lite"] .v5-rail-label,
+html[data-perf="lite"] .v5-ambient-btn,
+html[data-perf="lite"] .hero-cta-row .pill-outline,
+html[data-perf="lite"] .toast {
+  background: var(--v5-satin-pill);
+  border-color: var(--v5-glass-hairline);
+  box-shadow:
+    inset 0 1px 0 var(--v5-glass-highlight),
+    0 6px 18px var(--v5-glow-soft);
+}
+
+html[data-perf="lite"] .engine-lab-drawer,
+html[data-perf="lite"] .eng-drawer,
+html[data-perf="lite"] .case-drawer,
+html[data-perf="lite"] .cmd-box,
+html[data-perf="lite"] .term-box,
+html[data-perf="lite"] .v5-share-card {
+  background: var(--v5-satin-bg);
+  border-color: var(--border-l-strong);
+}
+
+html[data-perf="lite"] .drawer-backdrop,
+html[data-perf="lite"] .cmd-palette,
+html[data-perf="lite"] .term-modal,
+html[data-perf="lite"] .lightbox-modal,
+html[data-perf="lite"] .v5-share-modal {
+  background: var(--v5-satin-scrim);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .site-header.scrolled,
+  .engine-pill-bar,
+  .floating-dock,
+  .drawer-backdrop,
+  .cmd-palette,
+  .term-modal,
+  .toast,
+  .hud-overlay,
+  .engine-lab-drawer,
+  .eng-drawer,
+  .lightbox-modal,
+  .v5-status-pill,
+  .v5-cam-bar,
+  .v5-rail,
+  .v5-rail-label,
+  .v5-share-modal,
+  .v5-share-card,
+  .v5-ambient-btn,
+  .hero-cta-row .pill-outline {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .site-header.scrolled {
+    background: var(--v5-satin-header);
+  }
+
+  .engine-pill-bar,
+  .floating-dock,
+  .hud-overlay,
+  .v5-status-pill,
+  .v5-cam-bar,
+  .v5-rail,
+  .v5-rail-label,
+  .v5-ambient-btn,
+  .hero-cta-row .pill-outline,
+  .toast {
+    background: var(--v5-satin-pill);
+    border-color: var(--border-l-strong);
+  }
+
+  .engine-lab-drawer,
+  .eng-drawer,
+  .case-drawer,
+  .cmd-box,
+  .term-box,
+  .v5-share-card {
+    background: var(--v5-satin-bg);
+    border-color: var(--border-l-strong);
+  }
+
+  .drawer-backdrop,
+  .cmd-palette,
+  .term-modal,
+  .lightbox-modal,
+  .v5-share-modal {
+    background: var(--v5-satin-scrim);
+  }
+}
+
+/* ---------------------------------------------------------------------
    Accessibility, Forced Colors & Print
 --------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
+  .hero-engine-canvas {
+    opacity: 1;
+    transition: none !important;
+  }
+
   .v5-status-dot::after,
   .v5-ambient-dot::after,
   .v5-spark-btn.is-burst,
@@ -1140,6 +1427,7 @@ html[data-palette="blush"] {
 
   .v5-status-pill,
   .v5-cam-btn,
+  .v5-qual-btn,
   .floating-dock .dock-link,
   .floating-dock .dock-btn,
   .floating-dock .dock-center,
@@ -1181,6 +1469,9 @@ html[data-palette="blush"] {
 @media (forced-colors: active) {
   .v5-status-pill,
   .v5-cam-bar,
+  .v5-quality-bar,
+  .v5-qual-badge,
+  [data-quality-badge],
   .v5-rail,
   .v5-share-card,
   .v5-spark-btn,
@@ -1191,6 +1482,10 @@ html[data-palette="blush"] {
   .v5-cam-btn.active,
   .v5-cam-btn[aria-pressed="true"],
   .v5-cam-btn[aria-checked="true"],
+  .v5-qual-btn.active,
+  .v5-qual-btn.is-active,
+  .v5-qual-btn[aria-pressed="true"],
+  .v5-qual-btn[aria-checked="true"],
   .v5-ambient-btn.is-on {
     border: 1px solid Highlight;
   }
@@ -1209,6 +1504,9 @@ html[data-palette="blush"] {
   .v5-confetti-canvas,
   .v5-share-modal,
   .v5-cam-bar,
+  .v5-quality-bar,
+  .v5-qual-badge,
+  [data-quality-badge],
   .v5-spark-btn,
   .v5-ambient-btn {
     display: none !important;

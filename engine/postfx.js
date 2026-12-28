@@ -107,6 +107,8 @@ uniform float uChroma;
 uniform float uVignette;
 uniform float uGrain;
 uniform float uTime;
+uniform float uSkipChroma;
+uniform float uSkipGrain;
 uniform vec3 uLift;
 uniform vec3 uGamma;
 uniform vec3 uGain;
@@ -144,7 +146,7 @@ void main() {
   vec2 centered = vUv - 0.5;
   vec3 sceneCol;
 
-  if (uChroma > 0.00001) {
+  if (uSkipChroma < 0.5 && uChroma > 0.00001) {
     vec2 off = centered * length(centered) * 2.0 * uChroma;
     float r = texture(uSceneTex, clamp(vUv + off, 0.001, 0.999)).r;
     float g = texture(uSceneTex, vUv).g;
@@ -155,10 +157,11 @@ void main() {
   }
 
   vec3 col = sanitize(sceneCol, 12.0);
-  vec3 bloom = sanitize(texture(uBloomTex, vUv).rgb, 12.0);
-
-  // Additive HDR bloom and exposure.
-  col += bloom * max(uBloomStrength, 0.0);
+  if (uBloomStrength > 0.0001) {
+    vec3 bloom = sanitize(texture(uBloomTex, vUv).rgb, 12.0);
+    // Additive HDR bloom.
+    col += bloom * max(uBloomStrength, 0.0);
+  }
   col *= max(uExposure, 0.01);
 
   // Subtle white balance in linear HDR prior to ACES rolloff.
@@ -195,7 +198,7 @@ void main() {
   col = clamp((col - 0.5) * max(uContrast, 0.1) + 0.5, 0.0, 1.0);
 
   // Subtle temporal film grain weighted toward midtones to reduce banding.
-  if (uGrain > 0.0001) {
+  if (uSkipGrain < 0.5 && uGrain > 0.0001) {
     float t = fract(uTime * 0.731) * 100.0;
     float n = hash12(gl_FragCoord.xy + vec2(t * 17.3, t * 29.1)) - 0.5;
     float dLum = dot(col, vec3(0.2126, 0.7152, 0.0722));
@@ -363,53 +366,125 @@ function vec3Or(value, fallback) {
   return fallback;
 }
 
-function createColorTarget(gl, w, h, internalFormat, format, type, withDepth) {
-  const tex = gl.createTexture();
-  const fbo = gl.createFramebuffer();
-  const depthRbo = withDepth ? gl.createRenderbuffer() : null;
-  if (!tex || !fbo || (withDepth && !depthRbo)) {
-    if (tex) gl.deleteTexture(tex);
-    if (fbo) gl.deleteFramebuffer(fbo);
-    if (depthRbo) gl.deleteRenderbuffer(depthRbo);
-    return null;
+function drainErrors(gl) {
+  try {
+    let guard = 0;
+    while (guard < 16 && gl.getError() !== gl.NO_ERROR) {
+      guard++;
+    }
+  } catch {
+    // ignore driver getError failures
   }
+}
 
-  gl.bindTexture(gl.TEXTURE_2D, tex);
-  gl.texImage2D(gl.TEXTURE_2D, 0, internalFormat, w, h, 0, format, type, null);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+function safeGetError(gl) {
+  try {
+    return gl.getError();
+  } catch {
+    return -1;
+  }
+}
 
-  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+function safeDelete(fn) {
+  try {
+    fn();
+  } catch {
+    // ignore teardown faults on lost/buggy drivers
+  }
+}
 
-  if (withDepth && depthRbo) {
+function attachDepthRenderbuffer(gl, fbo, w, h, depthFormat) {
+  let depthRbo = null;
+  try {
+    depthRbo = gl.createRenderbuffer();
+    if (!depthRbo) return null;
+    drainErrors(gl);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
     gl.bindRenderbuffer(gl.RENDERBUFFER, depthRbo);
-    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h);
+    gl.renderbufferStorage(gl.RENDERBUFFER, depthFormat, w, h);
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depthRbo);
     gl.bindRenderbuffer(gl.RENDERBUFFER, null);
-  }
-
-  const status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  gl.bindTexture(gl.TEXTURE_2D, null);
-
-  if (status !== gl.FRAMEBUFFER_COMPLETE) {
-    if (depthRbo) gl.deleteRenderbuffer(depthRbo);
-    gl.deleteFramebuffer(fbo);
-    gl.deleteTexture(tex);
+    const err = safeGetError(gl);
+    const status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
+    if (err === gl.NO_ERROR && status === gl.FRAMEBUFFER_COMPLETE) {
+      return depthRbo;
+    }
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, null);
+    safeDelete(() => gl.deleteRenderbuffer(depthRbo));
+    return null;
+  } catch {
+    if (depthRbo) {
+      safeDelete(() => gl.bindRenderbuffer(gl.RENDERBUFFER, null));
+      safeDelete(() => gl.deleteRenderbuffer(depthRbo));
+    }
     return null;
   }
+}
 
-  return { fbo, tex, depthRbo, w, h };
+function createColorTarget(gl, w, h, internalFormat, format, type, withDepth) {
+  let tex = null;
+  let fbo = null;
+  let depthRbo = null;
+  try {
+    tex = gl.createTexture();
+    fbo = gl.createFramebuffer();
+    if (!tex || !fbo) {
+      if (tex) safeDelete(() => gl.deleteTexture(tex));
+      if (fbo) safeDelete(() => gl.deleteFramebuffer(fbo));
+      return null;
+    }
+
+    drainErrors(gl);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, internalFormat, w, h, 0, format, type, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+
+    let ok = false;
+    if (withDepth) {
+      depthRbo = attachDepthRenderbuffer(gl, fbo, w, h, gl.DEPTH_COMPONENT24);
+      if (!depthRbo && gl.DEPTH_COMPONENT16) {
+        depthRbo = attachDepthRenderbuffer(gl, fbo, w, h, gl.DEPTH_COMPONENT16);
+      }
+      ok = Boolean(depthRbo);
+    } else {
+      const err = safeGetError(gl);
+      const status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
+      ok = err === gl.NO_ERROR && status === gl.FRAMEBUFFER_COMPLETE;
+    }
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.bindTexture(gl.TEXTURE_2D, null);
+
+    if (!ok) {
+      if (depthRbo) safeDelete(() => gl.deleteRenderbuffer(depthRbo));
+      safeDelete(() => gl.deleteFramebuffer(fbo));
+      safeDelete(() => gl.deleteTexture(tex));
+      return null;
+    }
+
+    return { fbo, tex, depthRbo, w, h };
+  } catch {
+    safeDelete(() => gl.bindRenderbuffer(gl.RENDERBUFFER, null));
+    safeDelete(() => gl.bindFramebuffer(gl.FRAMEBUFFER, null));
+    safeDelete(() => gl.bindTexture(gl.TEXTURE_2D, null));
+    if (depthRbo) safeDelete(() => gl.deleteRenderbuffer(depthRbo));
+    if (fbo) safeDelete(() => gl.deleteFramebuffer(fbo));
+    if (tex) safeDelete(() => gl.deleteTexture(tex));
+    return null;
+  }
 }
 
 function destroyTarget(gl, target) {
   if (!target) return;
-  if (target.depthRbo) gl.deleteRenderbuffer(target.depthRbo);
-  if (target.fbo) gl.deleteFramebuffer(target.fbo);
-  if (target.tex) gl.deleteTexture(target.tex);
+  if (target.depthRbo) safeDelete(() => gl.deleteRenderbuffer(target.depthRbo));
+  if (target.fbo) safeDelete(() => gl.deleteFramebuffer(target.fbo));
+  if (target.tex) safeDelete(() => gl.deleteTexture(target.tex));
 }
 
 export function createShadowMap(gl, size = 1024) {
@@ -418,42 +493,57 @@ export function createShadowMap(gl, size = 1024) {
   let savedViewport = null;
 
   const makeDepthTarget = (internalFormat, type) => {
-    const tex = gl.createTexture();
-    const fbo = gl.createFramebuffer();
-    if (!tex || !fbo) {
-      if (tex) gl.deleteTexture(tex);
-      if (fbo) gl.deleteFramebuffer(fbo);
+    let tex = null;
+    let fbo = null;
+    try {
+      tex = gl.createTexture();
+      fbo = gl.createFramebuffer();
+      if (!tex || !fbo) {
+        if (tex) safeDelete(() => gl.deleteTexture(tex));
+        if (fbo) safeDelete(() => gl.deleteFramebuffer(fbo));
+        return null;
+      }
+
+      drainErrors(gl);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, internalFormat, s, s, 0, gl.DEPTH_COMPONENT, type, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.NONE);
+
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, tex, 0);
+      gl.drawBuffers([gl.NONE]);
+      gl.readBuffer(gl.NONE);
+
+      const err = safeGetError(gl);
+      const status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.bindTexture(gl.TEXTURE_2D, null);
+
+      if (err !== gl.NO_ERROR || status !== gl.FRAMEBUFFER_COMPLETE) {
+        safeDelete(() => gl.deleteFramebuffer(fbo));
+        safeDelete(() => gl.deleteTexture(tex));
+        return null;
+      }
+      return { fbo, tex };
+    } catch {
+      safeDelete(() => gl.bindFramebuffer(gl.FRAMEBUFFER, null));
+      safeDelete(() => gl.bindTexture(gl.TEXTURE_2D, null));
+      if (fbo) safeDelete(() => gl.deleteFramebuffer(fbo));
+      if (tex) safeDelete(() => gl.deleteTexture(tex));
       return null;
     }
-
-    gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, internalFormat, s, s, 0, gl.DEPTH_COMPONENT, type, null);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.NONE);
-
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, tex, 0);
-    gl.drawBuffers([gl.NONE]);
-    gl.readBuffer(gl.NONE);
-
-    const status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    gl.bindTexture(gl.TEXTURE_2D, null);
-
-    if (status !== gl.FRAMEBUFFER_COMPLETE) {
-      gl.deleteFramebuffer(fbo);
-      gl.deleteTexture(tex);
-      return null;
-    }
-    return { fbo, tex };
   };
 
-  let target = makeDepthTarget(gl.DEPTH_COMPONENT24, gl.UNSIGNED_INT);
-  if (!target) {
-    target = makeDepthTarget(gl.DEPTH_COMPONENT16, gl.UNSIGNED_SHORT);
+  let target = null;
+  if (gl && typeof gl.createFramebuffer === "function") {
+    target = makeDepthTarget(gl.DEPTH_COMPONENT24, gl.UNSIGNED_INT);
+    if (!target) {
+      target = makeDepthTarget(gl.DEPTH_COMPONENT16, gl.UNSIGNED_SHORT);
+    }
   }
 
   const fbo = target ? target.fbo : null;
@@ -463,46 +553,67 @@ export function createShadowMap(gl, size = 1024) {
     fbo,
     tex,
     size: s,
+    ready: Boolean(fbo && tex),
     bind() {
-      if (destroyed || !fbo || gl.isContextLost()) return;
-      savedViewport = gl.getParameter(gl.VIEWPORT);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-      gl.viewport(0, 0, s, s);
-      gl.colorMask(false, false, false, false);
-      gl.depthMask(true);
-      gl.enable(gl.DEPTH_TEST);
-      gl.clearDepth(1.0);
-      gl.clear(gl.DEPTH_BUFFER_BIT);
+      if (destroyed || !fbo || !gl || gl.isContextLost()) return false;
+      try {
+        savedViewport = gl.getParameter(gl.VIEWPORT);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+        gl.viewport(0, 0, s, s);
+        gl.colorMask(false, false, false, false);
+        gl.depthMask(true);
+        gl.enable(gl.DEPTH_TEST);
+        gl.clearDepth(1.0);
+        gl.clear(gl.DEPTH_BUFFER_BIT);
+        return true;
+      } catch {
+        return false;
+      }
     },
     unbind() {
-      if (destroyed || gl.isContextLost()) return;
-      gl.colorMask(true, true, true, true);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      if (savedViewport && savedViewport.length >= 4) {
-        gl.viewport(savedViewport[0], savedViewport[1], savedViewport[2], savedViewport[3]);
+      if (destroyed || !gl || gl.isContextLost()) return;
+      try {
+        gl.colorMask(true, true, true, true);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        if (savedViewport && savedViewport.length >= 4) {
+          gl.viewport(savedViewport[0], savedViewport[1], savedViewport[2], savedViewport[3]);
+        }
+      } catch {
+        // ignore unbind failures during context loss
       }
     },
     destroy() {
       if (destroyed) return;
       destroyed = true;
-      if (gl.isContextLost()) return;
-      if (fbo) gl.deleteFramebuffer(fbo);
-      if (tex) gl.deleteTexture(tex);
+      if (!gl || gl.isContextLost()) return;
+      if (fbo) safeDelete(() => gl.deleteFramebuffer(fbo));
+      if (tex) safeDelete(() => gl.deleteTexture(tex));
     },
   };
 }
 
 export function createPostFXPipeline(gl, width, height) {
-  let curW = Math.max(1, Math.floor(finiteOr(width, 1)));
-  let curH = Math.max(1, Math.floor(finiteOr(height, 1)));
+  let baseW = Math.max(1, Math.floor(finiteOr(width, 1)));
+  let baseH = Math.max(1, Math.floor(finiteOr(height, 1)));
+  let renderScale = 1.0;
+  let curW = baseW;
+  let curH = baseH;
   let destroyed = false;
   let hdrEnabled = false;
 
+  const safeExt = (name) => {
+    try {
+      return gl.getExtension(name);
+    } catch {
+      return null;
+    }
+  };
+
   // Query HDR render-target & float linear extensions cleanly.
-  const extColorFloat = gl.getExtension("EXT_color_buffer_float");
-  gl.getExtension("OES_texture_float_linear");
-  const extColorHalf = gl.getExtension("EXT_color_buffer_half_float");
-  gl.getExtension("OES_texture_half_float_linear");
+  const extColorFloat = safeExt("EXT_color_buffer_float");
+  safeExt("OES_texture_float_linear");
+  const extColorHalf = safeExt("EXT_color_buffer_half_float");
+  safeExt("OES_texture_half_float_linear");
   const canTryHDR = Boolean(extColorFloat || extColorHalf);
 
   const brightProg = linkProgram(gl, FULLSCREEN_VERT, BRIGHT_FRAG, [
@@ -520,6 +631,8 @@ export function createPostFXPipeline(gl, width, height) {
     "uVignette",
     "uGrain",
     "uTime",
+    "uSkipChroma",
+    "uSkipGrain",
     "uLift",
     "uGamma",
     "uGain",
@@ -529,7 +642,12 @@ export function createPostFXPipeline(gl, width, height) {
     "uTint",
   ]);
 
-  const emptyVao = gl.createVertexArray();
+  let emptyVao = null;
+  try {
+    emptyVao = gl.createVertexArray();
+  } catch {
+    emptyVao = null;
+  }
   let sceneTarget = null;
   let bloomA = null;
   let bloomB = null;
@@ -561,12 +679,9 @@ export function createPostFXPipeline(gl, width, height) {
   const allocateTargets = (w, h) => {
     clearTargets();
     if (canTryHDR) {
-      // Drain stale errors before probing RGBA16F completeness.
-      while (gl.getError() !== gl.NO_ERROR) {
-        // intentionally empty
-      }
+      drainErrors(gl);
       const hdrPack = tryAllocateFormat(w, h, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT);
-      const err = gl.getError();
+      const err = safeGetError(gl);
       if (hdrPack && err === gl.NO_ERROR) {
         sceneTarget = hdrPack.s;
         bloomA = hdrPack.a;
@@ -581,6 +696,7 @@ export function createPostFXPipeline(gl, width, height) {
       }
     }
 
+    drainErrors(gl);
     const ldrPack = tryAllocateFormat(w, h, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE);
     if (ldrPack) {
       sceneTarget = ldrPack.s;
@@ -590,6 +706,12 @@ export function createPostFXPipeline(gl, width, height) {
     hdrEnabled = false;
   };
 
+  const computeScaledDims = () => {
+    curW = Math.max(1, Math.floor(baseW * renderScale));
+    curH = Math.max(1, Math.floor(baseH * renderScale));
+  };
+
+  computeScaledDims();
   allocateTargets(curW, curH);
 
   const drawFullscreen = () => {
@@ -602,13 +724,41 @@ export function createPostFXPipeline(gl, width, height) {
     isHDR() {
       return hdrEnabled;
     },
+    isReady() {
+      return Boolean(
+        !destroyed &&
+          sceneTarget &&
+          bloomA &&
+          bloomB &&
+          brightProg &&
+          blurProg &&
+          compProg &&
+          emptyVao
+      );
+    },
     bindScene() {
-      if (destroyed || !sceneTarget || gl.isContextLost()) return;
-      gl.bindFramebuffer(gl.FRAMEBUFFER, sceneTarget.fbo);
-      gl.viewport(0, 0, curW, curH);
-      gl.colorMask(true, true, true, true);
-      gl.depthMask(true);
-      gl.enable(gl.DEPTH_TEST);
+      if (destroyed || !sceneTarget || !compProg || !emptyVao || gl.isContextLost()) {
+        if (!destroyed && gl && !gl.isContextLost()) {
+          safeDelete(() => {
+            gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+            gl.viewport(0, 0, baseW, baseH);
+            gl.colorMask(true, true, true, true);
+            gl.depthMask(true);
+            gl.enable(gl.DEPTH_TEST);
+          });
+        }
+        return false;
+      }
+      try {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, sceneTarget.fbo);
+        gl.viewport(0, 0, curW, curH);
+        gl.colorMask(true, true, true, true);
+        gl.depthMask(true);
+        gl.enable(gl.DEPTH_TEST);
+        return true;
+      } catch {
+        return false;
+      }
     },
     render(params = {}) {
       if (
@@ -619,6 +769,7 @@ export function createPostFXPipeline(gl, width, height) {
         !brightProg ||
         !blurProg ||
         !compProg ||
+        !emptyVao ||
         gl.isContextLost()
       ) {
         return;
@@ -632,15 +783,26 @@ export function createPostFXPipeline(gl, width, height) {
             ? { ...COLOR_GRADES[defaultKey], ...params.grade }
             : COLOR_GRADES[defaultKey];
 
+      const rawBloomIter =
+        params.bloomIterations !== undefined ? Math.floor(finiteOr(params.bloomIterations, 2)) : 2;
+      const bloomIterations = Math.max(0, Math.min(2, rawBloomIter));
+
       const exposure = finiteOr(params.exposure, grade.exposure);
-      const bloomStrength = finiteOr(
+      const rawBloomStrength = finiteOr(
         params.bloomStrength !== undefined ? params.bloomStrength : params.bloom,
         grade.bloomStrength
       );
+      const bloomStrength = bloomIterations > 0 ? Math.max(0.0, rawBloomStrength) : 0.0;
       const bloomThreshold = finiteOr(params.bloomThreshold, grade.bloomThreshold);
       const chroma = finiteOr(params.chroma, grade.chroma);
-      const vignette = Math.min(0.14, Math.max(0.0, finiteOr(params.vignette, grade.vignette)));
+      const skipChroma = Boolean(
+        params.skipChroma || bloomIterations === 0 || chroma <= 0.00001
+      );
       const grain = finiteOr(params.grain, grade.grain);
+      const skipGrain = Boolean(
+        params.skipGrain || bloomIterations === 0 || grain <= 0.0001
+      );
+      const vignette = Math.min(0.14, Math.max(0.0, finiteOr(params.vignette, grade.vignette)));
       const time = finiteOr(params.time, 0);
       const lift = vec3Or(params.lift, grade.lift);
       const gamma = vec3Or(params.gamma, grade.gamma);
@@ -658,42 +820,45 @@ export function createPostFXPipeline(gl, width, height) {
 
       const bw = bloomA.w;
       const bh = bloomA.h;
+      const runBloom = bloomIterations > 0 && bloomStrength > 0.0001;
 
-      // Pass A: Bright-pass extraction (half-res, NaN-safe spike clamp <= 12.0).
-      gl.bindFramebuffer(gl.FRAMEBUFFER, bloomA.fbo);
-      gl.viewport(0, 0, bw, bh);
-      gl.useProgram(brightProg.program);
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, sceneTarget.tex);
-      gl.uniform1i(brightProg.locs.uSceneTex, 0);
-      gl.uniform2f(brightProg.locs.uTexelSize, 1.0 / curW, 1.0 / curH);
-      gl.uniform1f(brightProg.locs.uBloomThreshold, bloomThreshold);
-      drawFullscreen();
-
-      // Pass B: 2 full ping-pong separable 9-tap Gaussian blur iterations (H + V).
-      gl.useProgram(blurProg.program);
-      gl.uniform1i(blurProg.locs.uTex, 0);
-      const invBw = 1.0 / bw;
-      const invBh = 1.0 / bh;
-      const spreads = [1.0, 1.85];
-      for (let i = 0; i < spreads.length; i++) {
-        const s = spreads[i];
-        // Horizontal: bloomA -> bloomB
-        gl.bindFramebuffer(gl.FRAMEBUFFER, bloomB.fbo);
-        gl.bindTexture(gl.TEXTURE_2D, bloomA.tex);
-        gl.uniform2f(blurProg.locs.uDir, invBw * s, 0.0);
-        drawFullscreen();
-
-        // Vertical: bloomB -> bloomA
+      if (runBloom) {
+        // Pass A: Bright-pass extraction (half-res, NaN-safe spike clamp <= 12.0).
         gl.bindFramebuffer(gl.FRAMEBUFFER, bloomA.fbo);
-        gl.bindTexture(gl.TEXTURE_2D, bloomB.tex);
-        gl.uniform2f(blurProg.locs.uDir, 0.0, invBh * s);
+        gl.viewport(0, 0, bw, bh);
+        gl.useProgram(brightProg.program);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, sceneTarget.tex);
+        gl.uniform1i(brightProg.locs.uSceneTex, 0);
+        gl.uniform2f(brightProg.locs.uTexelSize, 1.0 / curW, 1.0 / curH);
+        gl.uniform1f(brightProg.locs.uBloomThreshold, bloomThreshold);
         drawFullscreen();
+
+        // Pass B: 1–2 full ping-pong separable 9-tap Gaussian blur iterations (H + V).
+        gl.useProgram(blurProg.program);
+        gl.uniform1i(blurProg.locs.uTex, 0);
+        const invBw = 1.0 / bw;
+        const invBh = 1.0 / bh;
+        const spreads = bloomIterations === 1 ? [1.25] : [1.0, 1.85];
+        for (let i = 0; i < spreads.length; i++) {
+          const s = spreads[i];
+          // Horizontal: bloomA -> bloomB
+          gl.bindFramebuffer(gl.FRAMEBUFFER, bloomB.fbo);
+          gl.bindTexture(gl.TEXTURE_2D, bloomA.tex);
+          gl.uniform2f(blurProg.locs.uDir, invBw * s, 0.0);
+          drawFullscreen();
+
+          // Vertical: bloomB -> bloomA
+          gl.bindFramebuffer(gl.FRAMEBUFFER, bloomA.fbo);
+          gl.bindTexture(gl.TEXTURE_2D, bloomB.tex);
+          gl.uniform2f(blurProg.locs.uDir, 0.0, invBh * s);
+          drawFullscreen();
+        }
       }
 
       // Pass C: Composite + Chromatic Aberration + Bloom + Exposure + ACES + Grade + Vignette + Grain + sRGB.
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      gl.viewport(0, 0, curW, curH);
+      gl.viewport(0, 0, baseW, baseH);
       gl.useProgram(compProg.program);
 
       gl.activeTexture(gl.TEXTURE0);
@@ -701,15 +866,21 @@ export function createPostFXPipeline(gl, width, height) {
       gl.uniform1i(compProg.locs.uSceneTex, 0);
 
       gl.activeTexture(gl.TEXTURE1);
-      gl.bindTexture(gl.TEXTURE_2D, bloomA.tex);
+      gl.bindTexture(gl.TEXTURE_2D, runBloom ? bloomA.tex : sceneTarget.tex);
       gl.uniform1i(compProg.locs.uBloomTex, 1);
 
       gl.uniform1f(compProg.locs.uExposure, exposure);
-      gl.uniform1f(compProg.locs.uBloomStrength, bloomStrength);
-      gl.uniform1f(compProg.locs.uChroma, chroma);
+      gl.uniform1f(compProg.locs.uBloomStrength, runBloom ? bloomStrength : 0.0);
+      gl.uniform1f(compProg.locs.uChroma, skipChroma ? 0.0 : chroma);
       gl.uniform1f(compProg.locs.uVignette, vignette);
-      gl.uniform1f(compProg.locs.uGrain, grain);
+      gl.uniform1f(compProg.locs.uGrain, skipGrain ? 0.0 : grain);
       gl.uniform1f(compProg.locs.uTime, time);
+      if (compProg.locs.uSkipChroma !== null) {
+        gl.uniform1f(compProg.locs.uSkipChroma, skipChroma ? 1.0 : 0.0);
+      }
+      if (compProg.locs.uSkipGrain !== null) {
+        gl.uniform1f(compProg.locs.uSkipGrain, skipGrain ? 1.0 : 0.0);
+      }
       gl.uniform3f(compProg.locs.uLift, lift[0], lift[1], lift[2]);
       gl.uniform3f(compProg.locs.uGamma, gamma[0], gamma[1], gamma[2]);
       gl.uniform3f(compProg.locs.uGain, gain[0], gain[1], gain[2]);
@@ -726,24 +897,39 @@ export function createPostFXPipeline(gl, width, height) {
       gl.bindTexture(gl.TEXTURE_2D, null);
       gl.depthMask(true);
     },
+    setScale(scale = 1.0) {
+      if (destroyed || gl.isContextLost()) return;
+      const next = Math.max(0.5, Math.min(1.0, finiteOr(scale, 1.0)));
+      if (Math.abs(next - renderScale) < 0.005) return;
+      renderScale = next;
+      const prevW = curW;
+      const prevH = curH;
+      computeScaledDims();
+      if (curW !== prevW || curH !== prevH || !sceneTarget) {
+        allocateTargets(curW, curH);
+      }
+    },
     resize(w, h) {
       if (destroyed || gl.isContextLost()) return;
-      const nw = Math.max(1, Math.floor(finiteOr(w, curW)));
-      const nh = Math.max(1, Math.floor(finiteOr(h, curH)));
-      if (nw === curW && nh === curH && sceneTarget) return;
-      curW = nw;
-      curH = nh;
+      const nbw = Math.max(1, Math.floor(finiteOr(w, baseW)));
+      const nbh = Math.max(1, Math.floor(finiteOr(h, baseH)));
+      baseW = nbw;
+      baseH = nbh;
+      const prevW = curW;
+      const prevH = curH;
+      computeScaledDims();
+      if (curW === prevW && curH === prevH && sceneTarget) return;
       allocateTargets(curW, curH);
     },
     destroy() {
       if (destroyed) return;
       destroyed = true;
-      if (gl.isContextLost()) return;
+      if (!gl || gl.isContextLost()) return;
       clearTargets();
-      if (emptyVao) gl.deleteVertexArray(emptyVao);
-      if (brightProg) gl.deleteProgram(brightProg.program);
-      if (blurProg) gl.deleteProgram(blurProg.program);
-      if (compProg) gl.deleteProgram(compProg.program);
+      if (emptyVao) safeDelete(() => gl.deleteVertexArray(emptyVao));
+      if (brightProg) safeDelete(() => gl.deleteProgram(brightProg.program));
+      if (blurProg) safeDelete(() => gl.deleteProgram(blurProg.program));
+      if (compProg) safeDelete(() => gl.deleteProgram(compProg.program));
     },
   };
 }

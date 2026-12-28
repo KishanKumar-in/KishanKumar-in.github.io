@@ -1003,6 +1003,7 @@
       <dl class="hud-strip tabular">
         <div><dt>FPS</dt><dd id="hudFps">60</dd></div>
         <div class="hud-opt-sm"><dt>ENGINE</dt><dd id="hudEngine">WebGL2-HDR</dd></div>
+        <div class="hud-opt-sm"><dt>TIER</dt><dd class="v5-qual-badge" data-quality-badge>Auto</dd></div>
         <div><dt>GEO</dt><dd id="hudGeo">Knot</dd></div>
         <div class="hud-opt-md"><dt>MAT</dt><dd id="hudMat">Titanium</dd></div>
         <div class="hud-opt-md"><dt>GRADE</dt><dd id="hudGrade">Pearl</dd></div>
@@ -1019,6 +1020,7 @@
         <div class="eng-drawer-title">
           <span class="eng-lab-dot active" aria-hidden="true"></span>
           <span>3D Engine Lab</span>
+          <span class="v5-qual-badge" data-quality-badge>Auto</span>
         </div>
         <div class="eng-drawer-actions">
           <button type="button" class="eng-mini-btn" id="engResetBtn">Reset</button>
@@ -1033,6 +1035,16 @@
         <div><dt>FPS</dt><dd id="engStatFps">60</dd></div>
         <div><dt>PIPE</dt><dd id="engStatHdr">HDR</dd></div>
       </dl>
+
+      <section class="eng-section">
+        <h3 class="eng-sec-label">Quality Tier</h3>
+        <div class="v5-quality-bar" id="engQualityGroup" role="radiogroup" aria-label="3D rendering quality tier">
+          <button type="button" role="radio" aria-checked="true" tabindex="0" class="v5-qual-btn active" data-eng-quality="auto">Auto</button>
+          <button type="button" role="radio" aria-checked="false" tabindex="-1" class="v5-qual-btn" data-eng-quality="ultra">Ultra</button>
+          <button type="button" role="radio" aria-checked="false" tabindex="-1" class="v5-qual-btn" data-eng-quality="balanced">Balanced</button>
+          <button type="button" role="radio" aria-checked="false" tabindex="-1" class="v5-qual-btn" data-eng-quality="lite">Lite</button>
+        </div>
+      </section>
 
       <section class="eng-section">
         <h3 class="eng-sec-label">Colour Grading</h3>

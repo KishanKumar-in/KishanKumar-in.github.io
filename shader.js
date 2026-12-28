@@ -357,23 +357,151 @@ export function mountPrismOrb(canvas, opts = {}) {
   let frames = 0, fpsLast = performance.now();
   const start = performance.now();
   const primary = Boolean(opts.primary);
+  const force2D = Boolean(opts.force2D);
 
   function draw2D(t) {
     if (!ctx2d) ctx2d = canvas.getContext("2d");
     if (!ctx2d) return;
-    const w = canvas.width, h = canvas.height, cx = w * 0.5, cy = h * 0.5, r = Math.min(w, h) * 0.34;
+    const w = canvas.width, h = canvas.height, cx = w * 0.5, cy = h * 0.5;
+    const r = Math.min(w, h) * (targetMode === 3 ? 0.34 : 0.38);
+    const tiltX = mx * r * 0.14;
+    const tiltY = -my * r * 0.14;
     ctx2d.clearRect(0, 0, w, h);
-    const g = ctx2d.createRadialGradient(cx - r * 0.3, cy - r * 0.32, r * 0.05, cx, cy, r);
-    if (targetMode === 1) { g.addColorStop(0, "#ffffff"); g.addColorStop(0.5, "#78828e"); g.addColorStop(1, "#090b10"); }
-    else if (targetMode === 2) { g.addColorStop(0, "#1d2438"); g.addColorStop(0.7, "#07090f"); g.addColorStop(1, "#c4a8ff"); }
-    else { g.addColorStop(0, "#ffffff"); g.addColorStop(0.32, "#a7d4ff"); g.addColorStop(0.68, "#c9b2ff"); g.addColorStop(1, "#1e2638"); }
-    ctx2d.fillStyle = g;
-    ctx2d.beginPath(); ctx2d.arc(cx, cy, r, 0, Math.PI * 2); ctx2d.fill();
-    ctx2d.beginPath(); ctx2d.arc(cx + Math.cos(t * 0.6) * r * 0.9, cy + Math.sin(t * 0.5) * r * 0.36, r * 0.32, 0, Math.PI * 2); ctx2d.fill();
+
+    // Outer ambient pearl aura
+    const aura = ctx2d.createRadialGradient(cx, cy, r * 0.4, cx, cy, r * 1.48);
+    aura.addColorStop(0, "rgba(155, 192, 245, 0.34)");
+    aura.addColorStop(0.55, "rgba(214, 196, 246, 0.16)");
+    aura.addColorStop(1, "rgba(255, 255, 255, 0)");
+    ctx2d.fillStyle = aura;
+    ctx2d.beginPath();
+    ctx2d.arc(cx, cy, r * 1.48, 0, Math.PI * 2);
+    ctx2d.fill();
+
+    // Base iridescent pearl sphere body
+    const base = ctx2d.createRadialGradient(
+      cx - r * 0.34 + tiltX * 0.6,
+      cy - r * 0.36 + tiltY * 0.6,
+      r * 0.06,
+      cx,
+      cy,
+      r
+    );
+    if (targetMode === 1) {
+      base.addColorStop(0, "#ffffff");
+      base.addColorStop(0.35, "#e6ecf5");
+      base.addColorStop(0.74, "#9ca8b8");
+      base.addColorStop(1, "#5c697a");
+    } else if (targetMode === 2) {
+      base.addColorStop(0, "#fdfcff");
+      base.addColorStop(0.32, "#cfd7f4");
+      base.addColorStop(0.68, "#a596cf");
+      base.addColorStop(1, "#625b86");
+    } else {
+      base.addColorStop(0, "#ffffff");
+      base.addColorStop(0.28, "#dbeafe");
+      base.addColorStop(0.60, "#d7c9f5");
+      base.addColorStop(0.84, "#f4d1e2");
+      base.addColorStop(1, "#8aa4c9");
+    }
+    ctx2d.fillStyle = base;
+    ctx2d.beginPath();
+    ctx2d.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx2d.fill();
+
+    // Internal drifting soft caustic shimmer lobes
+    ctx2d.save();
+    ctx2d.beginPath();
+    ctx2d.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx2d.clip();
+    const causticA = ctx2d.createRadialGradient(
+      cx + Math.cos(t * 0.85) * r * 0.32,
+      cy + Math.sin(t * 0.65) * r * 0.28,
+      r * 0.02,
+      cx + Math.cos(t * 0.85) * r * 0.25,
+      cy + Math.sin(t * 0.65) * r * 0.22,
+      r * 0.72
+    );
+    causticA.addColorStop(0, "rgba(130, 224, 240, 0.52)");
+    causticA.addColorStop(1, "rgba(130, 224, 240, 0)");
+    ctx2d.fillStyle = causticA;
+    ctx2d.fillRect(cx - r, cy - r, r * 2, r * 2);
+
+    const causticB = ctx2d.createRadialGradient(
+      cx - Math.sin(t * 0.7) * r * 0.34,
+      cy + Math.cos(t * 0.9) * r * 0.30,
+      r * 0.02,
+      cx - Math.sin(t * 0.7) * r * 0.24,
+      cy + Math.cos(t * 0.9) * r * 0.22,
+      r * 0.66
+    );
+    causticB.addColorStop(0, "rgba(248, 198, 222, 0.50)");
+    causticB.addColorStop(1, "rgba(248, 198, 222, 0)");
+    ctx2d.fillStyle = causticB;
+    ctx2d.fillRect(cx - r, cy - r, r * 2, r * 2);
+
+    // Subtle specular crescent
+    const spec = ctx2d.createRadialGradient(
+      cx - r * 0.36 + tiltX * 0.5,
+      cy - r * 0.38 + tiltY * 0.5,
+      r * 0.02,
+      cx - r * 0.34,
+      cy - r * 0.36,
+      r * 0.42
+    );
+    spec.addColorStop(0, "rgba(255, 255, 255, 0.96)");
+    spec.addColorStop(0.45, "rgba(255, 255, 255, 0.42)");
+    spec.addColorStop(1, "rgba(255, 255, 255, 0)");
+    ctx2d.fillStyle = spec;
+    ctx2d.beginPath();
+    ctx2d.arc(cx - r * 0.34, cy - r * 0.36, r * 0.42, 0, Math.PI * 2);
+    ctx2d.fill();
+    ctx2d.restore();
+
+    // Precision rim border
+    ctx2d.lineWidth = Math.max(1, r * 0.045);
+    ctx2d.strokeStyle = "rgba(255, 255, 255, 0.85)";
+    ctx2d.beginPath();
+    ctx2d.arc(cx, cy, r - ctx2d.lineWidth * 0.3, 0, Math.PI * 2);
+    ctx2d.stroke();
+
+    // Gyro precision gimbal rings for mode 3 (tracks orb!)
+    if (targetMode === 3) {
+      ctx2d.save();
+      ctx2d.translate(cx, cy);
+      ctx2d.rotate(t * 0.32 + mx * 0.35);
+      ctx2d.strokeStyle = "rgba(76, 108, 166, 0.58)";
+      ctx2d.lineWidth = Math.max(1.2, r * 0.075);
+      ctx2d.beginPath();
+      ctx2d.ellipse(0, 0, r * 1.32, r * 0.56, 0.25, 0, Math.PI * 2);
+      ctx2d.stroke();
+
+      ctx2d.rotate(-t * 0.58 - my * 0.3);
+      ctx2d.strokeStyle = "rgba(164, 128, 198, 0.62)";
+      ctx2d.lineWidth = Math.max(1.0, r * 0.06);
+      ctx2d.beginPath();
+      ctx2d.ellipse(0, 0, r * 1.24, r * 0.44, -0.6, 0, Math.PI * 2);
+      ctx2d.stroke();
+      ctx2d.restore();
+    } else {
+      // Orbiting micro-droplet satellite for mode 0..2
+      const ox = cx + Math.cos(t * 0.9) * r * 1.06;
+      const oy = cy + Math.sin(t * 0.72) * r * 0.44;
+      const dr = r * 0.24;
+      const dg = ctx2d.createRadialGradient(ox - dr * 0.3, oy - dr * 0.3, dr * 0.1, ox, oy, dr);
+      dg.addColorStop(0, "#ffffff");
+      dg.addColorStop(0.6, "#b7d8fb");
+      dg.addColorStop(1, "rgba(128, 152, 206, 0.75)");
+      ctx2d.fillStyle = dg;
+      ctx2d.beginPath();
+      ctx2d.arc(ox, oy, dr, 0, Math.PI * 2);
+      ctx2d.fill();
+    }
   }
 
   function initGL() {
-    try { gl = canvas.getContext("webgl2", { alpha: true, antialias: true, premultipliedAlpha: false }); }
+    if (force2D) return false;
+    try { gl = canvas.getContext("webgl2", { alpha: true, antialias: true, premultipliedAlpha: false, failIfMajorPerformanceCaveat: false }); }
     catch { gl = null; }
     if (!gl) return false;
     prog = makeProgram(gl, ORB_FRAG_SRC);
@@ -480,7 +608,15 @@ export function mountWarpField(canvas) {
   if (!canvas) return () => {};
   const ctx = canvas.getContext("2d");
   if (!ctx) return () => {};
-  const COUNT = window.innerWidth < 768 ? 120 : 240;
+  const isLowSpec = (() => {
+    try {
+      const cores = navigator.hardwareConcurrency || 8;
+      const mem = navigator.deviceMemory || 8;
+      const saveData = Boolean(navigator.connection && navigator.connection.saveData);
+      return cores <= 4 || mem <= 4 || saveData;
+    } catch { return false; }
+  })();
+  const COUNT = isLowSpec ? 65 : window.innerWidth < 768 ? 120 : 240;
   const particles = Array.from({ length: COUNT }, (_, i) => {
     const seed = (i * 9301 + 49297) % 233280;
     return {

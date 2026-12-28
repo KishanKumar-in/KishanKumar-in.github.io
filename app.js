@@ -21,6 +21,7 @@ import {
   initSoundToggle,
   initPaletteSwitcher,
   initEngineControls,
+  applyQualityTierUi,
   initHudOverlay,
   initKineticName,
   initLightbox,
@@ -568,6 +569,10 @@ function initCommandPalette({ setPalette, engineControls, triggerRipple, v5, ter
     { group: "Engine", label: "Grade: Teal & Amber", hint: "LUT", run: () => engineControls.setGrade("tealAmber", true) },
     { group: "Engine", label: "Grade: Noir (Silver Mist)", hint: "LUT", run: () => engineControls.setGrade("noir", true) },
     { group: "Engine", label: "Grade: Prism (Pastel)", hint: "LUT", run: () => engineControls.setGrade("prism", true) },
+    { group: "Engine", label: "Quality: Auto (Adaptive)", hint: "Perf", run: () => engineControls.setQuality("auto", true) },
+    { group: "Engine", label: "Quality: Ultra (HDR Full)", hint: "Perf", run: () => engineControls.setQuality("ultra", true) },
+    { group: "Engine", label: "Quality: Balanced", hint: "Perf", run: () => engineControls.setQuality("balanced", true) },
+    { group: "Engine", label: "Quality: Lite (Low-End Fast)", hint: "Perf", run: () => engineControls.setQuality("lite", true) },
     { group: "Engine", label: "Trigger Water Ripple", hint: "Water", run: () => { window.scrollTo({ top: 0, behavior: REDUCED() ? "auto" : "smooth" }); triggerRipple(0.5, 0.56); } },
     { group: "Studio", label: "Share Bento Card PNG", hint: "1200×630", run: () => v5?.openShare?.() },
     { group: "Studio", label: "Send a Spark", hint: "Local ✨", run: () => v5?.triggerSpark?.() },
@@ -690,25 +695,53 @@ if (window.location.hash.startsWith("#case=")) {
 }
 
 const heroCanvas = document.getElementById("heroEngineCanvas");
-const heroEngine = heroCanvas ? createEngine3D(heroCanvas, { dark: false, grade: "pearl" }) : null;
-const navOrb = mountPrismOrb(document.getElementById("navOrbCanvas"), { dark: false, mode: 0 });
-const trackOrb = mountPrismOrb(document.getElementById("trackOrbPrism"), { dark: false, mode: 3 });
+// Lightweight proxy so ALL controls work immediately before the deferred 3D engine mounts!
+let liveHeroEngine = null;
+const pendingEngineState = {
+  geometry: "knot",
+  material: "titanium",
+  grade: "pearl",
+  palette: document.documentElement.getAttribute("data-palette") || "pearl",
+  cameraPreset: "hero",
+  quality: "auto",
+  params: {},
+  dark: false,
+};
+const heroEngineProxy = {
+  get renderer() { return liveHeroEngine?.renderer || "WebGL2-HDR"; },
+  setGeometry(name) { pendingEngineState.geometry = name; liveHeroEngine?.setGeometry?.(name); },
+  setMaterial(name) { pendingEngineState.material = name; liveHeroEngine?.setMaterial?.(name); },
+  setGrade(name) { pendingEngineState.grade = name; liveHeroEngine?.setGrade?.(name); },
+  setPaletteTint(name) { pendingEngineState.palette = name; liveHeroEngine?.setPaletteTint?.(name); },
+  setCameraPreset(name) { pendingEngineState.cameraPreset = name; liveHeroEngine?.setCameraPreset?.(name); },
+  setQuality(mode) { pendingEngineState.quality = mode; liveHeroEngine?.setQuality?.(mode); },
+  setParams(partial) { Object.assign(pendingEngineState.params, partial); liveHeroEngine?.setParams?.(partial); },
+  setDark(bool) { pendingEngineState.dark = Boolean(bool); liveHeroEngine?.setDark?.(bool); },
+  triggerRipple(nx, ny) { liveHeroEngine?.triggerRipple?.(nx, ny); },
+  getTelemetry() { return liveHeroEngine?.getTelemetry?.() || null; },
+  resize() { liveHeroEngine?.resize?.(); },
+  destroy() { liveHeroEngine?.destroy?.(); },
+};
+
+// Decorative icons render in crisp Canvas2D (frees 2 entire WebGL2 contexts on low-end GPUs!)
+const navOrb = mountPrismOrb(document.getElementById("navOrbCanvas"), { dark: false, mode: 0, force2D: true });
+const trackOrb = mountPrismOrb(document.getElementById("trackOrbPrism"), { dark: false, mode: 3, force2D: true });
 mountWarpField(document.getElementById("visionWarpCanvas"));
 mountContourCanvas(document.getElementById("bentoContourCanvas"), { lines: 11, nodes: true });
 mountContourCanvas(document.getElementById("ethosContourCanvas"), { lines: 16, nodes: true });
 
-const triggerRipple = (nx, ny) => heroEngine?.triggerRipple?.(nx, ny);
-const engineName = heroEngine?.renderer || "WebGL2-HDR";
+const triggerRipple = (nx, ny) => heroEngineProxy.triggerRipple(nx, ny);
+const engineName = "WebGL2-HDR";
 
 initSoundToggle(showToast);
-const engineControls = initEngineControls(heroEngine, showToast);
-const setPalette = initPaletteSwitcher([heroEngine, navOrb, trackOrb], showToast);
-const setHud = initHudOverlay(showToast, () => heroEngine?.getTelemetry?.());
+const engineControls = initEngineControls(heroEngineProxy, showToast);
+const setPalette = initPaletteSwitcher([heroEngineProxy, navOrb, trackOrb], showToast);
+const setHud = initHudOverlay(showToast, () => heroEngineProxy.getTelemetry());
 initKineticName();
 initLightbox();
 let cmdApi = { open() {} };
 const v5 = initV5Polish({
-  engine: heroEngine,
+  engine: heroEngineProxy,
   openCmd: () => cmdApi.open(),
   showToast,
   playTick,
@@ -722,5 +755,40 @@ initPointerReticle();
 initSmartCursorAndTilt();
 initNavigationAndScroll();
 
-window.addEventListener("resize", () => heroEngine?.resize?.(), { passive: true });
-window.addEventListener("pagehide", () => heroEngine?.destroy?.());
+// Non-blocking deferred hero 3D boot so first paint & UI stay instant even on slow/software GPUs
+if (heroCanvas) {
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      try {
+        liveHeroEngine = createEngine3D(heroCanvas, {
+          dark: false,
+          grade: pendingEngineState.grade,
+          quality: pendingEngineState.quality,
+          onQualityChange: (tier) => {
+            applyQualityTierUi(tier, pendingEngineState.quality);
+            engineControls.syncFromTelemetry();
+          },
+        });
+        if (pendingEngineState.geometry !== "knot") liveHeroEngine.setGeometry?.(pendingEngineState.geometry);
+        if (pendingEngineState.material !== "titanium") liveHeroEngine.setMaterial?.(pendingEngineState.material);
+        if (pendingEngineState.palette) liveHeroEngine.setPaletteTint?.(pendingEngineState.palette);
+        if (pendingEngineState.cameraPreset !== "hero") liveHeroEngine.setCameraPreset?.(pendingEngineState.cameraPreset);
+        if (Object.keys(pendingEngineState.params).length > 0) liveHeroEngine.setParams?.(pendingEngineState.params);
+
+        const tel = liveHeroEngine.getTelemetry?.();
+        const activeRenderer = liveHeroEngine.renderer || tel?.renderer || "WebGL2";
+        document.querySelectorAll("[data-renderer-badge]").forEach((n) => (n.textContent = activeRenderer));
+        if (tel?.effectiveQuality) applyQualityTierUi(tel.effectiveQuality, tel.qualityMode || pendingEngineState.quality);
+        engineControls.syncFromTelemetry();
+        heroCanvas.dataset.engineReady = "true";
+      } catch {
+        applyQualityTierUi("lite", pendingEngineState.quality);
+        document.querySelectorAll("[data-renderer-badge]").forEach((n) => (n.textContent = "Canvas2D"));
+        heroCanvas.dataset.engineReady = "true";
+      }
+    }, 0);
+  });
+}
+
+window.addEventListener("resize", () => heroEngineProxy.resize(), { passive: true });
+window.addEventListener("pagehide", () => heroEngineProxy.destroy());

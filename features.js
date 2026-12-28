@@ -160,6 +160,18 @@ const ENGINE_DEFAULTS = {
 const GEO_LABELS = { knot: "Knot", crystal: "Crystal", gyro: "Gyro" };
 const MAT_LABELS = { titanium: "Titanium", glass: "Glass", obsidian: "Obsidian", copper: "Copper" };
 const GRADE_LABELS = { cobalt: "Cobalt", tealAmber: "Teal/Amber", noir: "Noir", prism: "Prism", pearl: "Pearl" };
+const QUALITY_LABELS = { auto: "Auto", ultra: "Ultra", balanced: "Balanced", lite: "Lite" };
+
+export function applyQualityTierUi(tier, mode) {
+  const safeTier = tier === "lite" || tier === "balanced" ? tier : "ultra";
+  document.documentElement.setAttribute("data-perf", safeTier);
+  const tierLabel = QUALITY_LABELS[safeTier] || "Ultra";
+  const badgeText = mode === "auto" ? `Auto · ${tierLabel}` : tierLabel;
+  document.querySelectorAll("[data-quality-badge]").forEach((n) => {
+    n.textContent = badgeText;
+    n.setAttribute("data-tier", safeTier);
+  });
+}
 
 function wireRadioGroup(container, attr, onPick) {
   if (!container) return () => {};
@@ -195,6 +207,7 @@ export function initEngineControls(engine, showToast) {
   const geoGroup = document.getElementById("engGeoGroup");
   const matGroup = document.getElementById("engMatGroup");
   const gradeGroup = document.getElementById("engGradeGroup");
+  const qualityGroup = document.getElementById("engQualityGroup");
   const drawer = document.getElementById("engineLabDrawer");
   const labTriggers = document.querySelectorAll("[data-toggle-engine-lab]");
   const resetBtn = document.getElementById("engResetBtn");
@@ -224,6 +237,7 @@ export function initEngineControls(engine, showToast) {
   let currGeo = "knot";
   let currMat = "titanium";
   let currGrade = "pearl";
+  let currQuality = "auto";
   let shadowsOn = true;
   let particlesOn = true;
   let labOpen = false;
@@ -249,7 +263,26 @@ export function initEngineControls(engine, showToast) {
     if (statPts) statPts.textContent = Number(t.particles ?? 2000).toLocaleString("en-US");
     if (statDraws) statDraws.textContent = String(t.drawCalls ?? "—");
     if (statFps) statFps.textContent = String(t.fps ?? 60);
-    if (statHdr) statHdr.textContent = t.hdr ? "HDR" : "LDR";
+    if (statHdr) statHdr.textContent = t.hdr ? "HDR" : (t.renderer === "Canvas2D" ? "2D" : "LDR");
+    if (t.effectiveQuality) applyQualityTierUi(t.effectiveQuality, t.qualityMode || currQuality);
+  }
+
+  function setQuality(mode, announce = false) {
+    const key = String(mode || "").toLowerCase();
+    if (!(key in QUALITY_LABELS)) return false;
+    currQuality = key;
+    syncQuality(key);
+    engine?.setQuality?.(key);
+    const t = engine?.getTelemetry?.();
+    const eff = t?.effectiveQuality || (key === "auto" ? (document.documentElement.getAttribute("data-perf") || "ultra") : key);
+    applyQualityTierUi(eff, key);
+    if (typeof t?.shadows === "boolean") { shadowsOn = t.shadows; setSwitchUi(swShadows, shadowsOn); }
+    if (announce) {
+      playTick(key === "lite" ? 490 : key === "ultra" ? 780 : 620, 0.034);
+      showToast(key === "auto" ? `Quality: Auto (${QUALITY_LABELS[eff] || eff})` : `Quality: ${QUALITY_LABELS[key]}`);
+    }
+    updateStats();
+    return true;
   }
 
   function setGeometry(name, announce = false) {
@@ -347,12 +380,16 @@ export function initEngineControls(engine, showToast) {
     const geo = t.mode in GEO_LABELS ? t.mode : currGeo;
     const mat = t.material in MAT_LABELS ? t.material : currMat;
     const gr = t.grade in GRADE_LABELS ? t.grade : currGrade;
+    const qm = t.qualityMode in QUALITY_LABELS ? t.qualityMode : currQuality;
     currGeo = geo;
     currMat = mat;
     currGrade = gr;
+    currQuality = qm;
     syncGeo(geo);
     syncMat(mat);
     syncGrade(gr);
+    syncQuality(qm);
+    if (t.effectiveQuality) applyQualityTierUi(t.effectiveQuality, qm);
     if (typeof t.shadows === "boolean") { shadowsOn = t.shadows; setSwitchUi(swShadows, shadowsOn); }
     updateStats();
   }
@@ -360,6 +397,7 @@ export function initEngineControls(engine, showToast) {
   const syncGeo = wireRadioGroup(geoGroup, "data-eng-geo", setGeometry);
   const syncMat = wireRadioGroup(matGroup, "data-eng-mat", setMaterial);
   const syncGrade = wireRadioGroup(gradeGroup, "data-eng-grade", setGrade);
+  const syncQuality = wireRadioGroup(qualityGroup, "data-eng-quality", setQuality);
 
   labTriggers.forEach((b) => b.addEventListener("click", () => setLabOpen(!labOpen, false)));
   resetBtn?.addEventListener("click", resetParams);
@@ -429,7 +467,7 @@ export function initEngineControls(engine, showToast) {
   window.addEventListener("pointercancel", () => { ripplePointerDown = false; });
 
   syncFromTelemetry();
-  return { setGeometry, setMaterial, setGrade, setLabOpen, resetParams, syncFromTelemetry };
+  return { setGeometry, setMaterial, setGrade, setQuality, setLabOpen, resetParams, syncFromTelemetry };
 }
 
 /* Compact Top-Center Telemetry HUD Strip (`H` key or button) */
@@ -799,7 +837,7 @@ export function initTerminal({ openCaseDrawer, setPalette, engineControls, setHu
     const arg = rest.join(" ").toLowerCase();
     switch (cmd) {
       case "help":
-        print("whoami | ls | inspect <id> | stack | metrics | links | palette [pearl|sage|sky|blush] | cam [hero|aerial|macro|horizon] | geo [knot|crystal|gyro] | mat [titanium|glass|obsidian|copper] | grade [pearl|cobalt|tealAmber|noir|prism] | lab [on|off] | ripple | share | spark | ambient | hud [on|off] | summary | clear | exit");
+        print("whoami | ls | inspect <id> | stack | metrics | links | palette [pearl|sage|sky|blush] | cam [hero|aerial|macro|horizon] | geo [knot|crystal|gyro] | mat [titanium|glass|obsidian|copper] | grade [pearl|cobalt|tealAmber|noir|prism] | quality [auto|ultra|balanced|lite] | lab [on|off] | ripple | share | spark | ambient | hud [on|off] | summary | clear | exit");
         break;
       case "whoami":
         print(`${PROFILE.name} — ${PROFILE.role} (${PROFILE.location})`);
@@ -850,6 +888,10 @@ export function initTerminal({ openCaseDrawer, setPalette, engineControls, setHu
         print(`Engine Lab -> ${next ? "OPEN" : "CLOSED"}`);
         break;
       }
+      case "quality": case "perf":
+        if (!engineControls?.setQuality?.(arg || "auto", true)) print("Usage: quality auto | ultra | balanced | lite", "term-line term-warn");
+        else print(`Quality -> ${arg || "auto"}`);
+        break;
       case "cam":
         if (!v5?.setCamPreset?.(arg || "hero")) print("Usage: cam hero | aerial | macro | horizon", "term-line term-warn");
         else print(`Camera -> ${arg || "hero"}`);
