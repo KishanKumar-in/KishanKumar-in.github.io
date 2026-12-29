@@ -13,6 +13,7 @@
 import {
   PROFILE,
   PROJECTS,
+  SERVICES,
   ARCH_LAYERS,
   ARCH_NODES,
   ARCH_EDGES,
@@ -837,10 +838,13 @@ export function initTerminal({ openCaseDrawer, setPalette, engineControls, setHu
     const arg = rest.join(" ").toLowerCase();
     switch (cmd) {
       case "help":
-        print("whoami | ls | inspect <id> | stack | metrics | links | palette [pearl|sage|sky|blush] | cam [hero|aerial|macro|horizon] | geo [knot|crystal|gyro] | mat [titanium|glass|obsidian|copper] | grade [pearl|cobalt|tealAmber|noir|prism] | quality [auto|ultra|balanced|lite] | lab [on|off] | ripple | share | spark | ambient | hud [on|off] | summary | clear | exit");
+        print("whoami | services | ls | inspect <id> | stack | metrics | links | palette [pearl|sage|sky|blush] | cam [hero|aerial|macro|horizon] | geo [knot|crystal|gyro] | mat [titanium|glass|obsidian|copper] | grade [pearl|cobalt|tealAmber|noir|prism] | quality [auto|ultra|balanced|lite] | lab [on|off] | ripple | share | spark | ambient | hud [on|off] | summary | clear | exit");
         break;
       case "whoami":
-        print(`${PROFILE.name} — ${PROFILE.role} (${PROFILE.location})`);
+        print(`${PROFILE.legalLine} — ${PROFILE.role} (${PROFILE.location})`);
+        break;
+      case "services": case "pricing":
+        SERVICES.forEach((s) => print(`${s.index}  ${s.title.padEnd(32, " ")} ${s.price} (${s.milestone})`));
         break;
       case "ls": case "projects":
         PROJECTS.forEach((p, i) => print(`0${i + 1}  ${p.id.padEnd(14, " ")} ${p.category.padEnd(20, " ")} ${p.status}`));
@@ -860,7 +864,7 @@ export function initTerminal({ openCaseDrawer, setPalette, engineControls, setHu
         print("8 live products · 443 local tools · 2.57 s JSON latency · 25/25 security tests · 546 gesture cues");
         break;
       case "links":
-        print(`Email: ${PROFILE.email}\nGitHub: ${PROFILE.github}\nLinkedIn: ${PROFILE.linkedin}\nUPI: ${PROFILE.upiSupport}`);
+        print(`Brand: ${PROFILE.legalLine}\nEmail: ${PROFILE.email}\nGitHub: ${PROFILE.github}\nLinkedIn: ${PROFILE.linkedin}`);
         break;
       case "palette": case "theme": {
         const order = ["pearl", "sage", "sky", "blush"];

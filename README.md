@@ -1,8 +1,8 @@
-# Kishan Kumar — Portfolio
+# Bivreno — operated by Kishan Kumar
 
 Live at `https://kishankumar-in.github.io/`
 
-Zero-build static portfolio site (HTML5, CSS3, ES modules, bespoke WebGL2 iridescent prism shader, Canvas2D contour fields) showcasing **8 verified public shipped products**:
+Zero-build static studio site (HTML5, CSS3, ES modules, real-time WebGL2 PBR 3D engine with automatic Canvas2D fallback & Adaptive Quality Governor) presenting **Bivreno's digital software services** and **8 verified public shipped products**:
 
 1. **KagazFlow** — `https://kagazflow.vercel.app` (AI WhatsApp document checks for India, 2.57 s Gemini Vision JSON, 25/25 security tests)
 2. **RailSetu Live** — `https://railsetu-live.vercel.app` (SyntaxHacks 2026 waitlisted Indian Railways ticket advisor, demo data only)
@@ -13,14 +13,33 @@ Zero-build static portfolio site (HTML5, CSS3, ES modules, bespoke WebGL2 irides
 7. **RideIt** — `https://ride-it-mauve.vercel.app` (University-gated student network for `@cuchd.in` & `@cumail.in`)
 8. **Coffee for Kishan (YouPI-PG)** — `https://kishankumar-in.github.io/support/` (Zero-secret static UPI support page backed by HMAC-SHA256 webhooks)
 
+## Services & Indicative Starting Estimates (INR)
+
+1. **Custom Websites & Landing Pages** — From ₹15,000 (`50% kickoff / 50% handover`)
+2. **Full-Stack Web Apps & MVPs** — From ₹45,000 (`40% kickoff / 30% staging / 30% launch`)
+3. **AI & WhatsApp Automation** — From ₹25,000 (`50% kickoff / 50% verified demo`)
+4. **Monthly Retainer & Care** — From ₹12,000 / mo (`Billed monthly in advance`)
+
+All prices are indicative starting estimates; final scope and milestones are confirmed in writing before billing.
+
+## Policy Pages
+
+- `privacy.html` — Privacy Policy (`Bivreno — operated by Kishan Kumar`)
+- `terms.html` — Terms & Conditions
+- `refund.html` — Refund & Cancellation Policy
+- `delivery.html` — Service Delivery Policy (100% digital software services)
+
 ## Architecture
 
-- `index.html` — 11-band Swiss-monochrome × optical instrument layout, JSON-LD `@graph`, CSP meta policy, Open Graph & Twitter Cards
-- `styles.css` — 3-layer tokens, alternating alabaster/obsidian bands, curved arch bridges, 15-stop directional shadows, responsive `320px–1920px`, reduced-motion & forced-colors support
-- `data.js` — Single verified source of truth + DOM-safe `el()` / `svgEl()` / `sanitizeUrl()` helpers
-- `shader.js` — Zero-dependency WebGL2/GLSL raymarched prism orb (with Canvas2D fallback & context-loss recovery) + ambient contour canvases
+- `index.html` — Soft-light editorial studio layout, `Organization` + `Person` + `WebSite` + `ItemList` JSON-LD `@graph`, strict CSP (`script-src 'self'`), Open Graph & Twitter Cards
+- `styles.css` + `v5-styles.css` — 4 soft luminous light palettes (`pearl`, `sage`, `sky`, `blush`), satin porcelain `data-perf="lite"` fallback, responsive `320px–1920px`, reduced-motion & forced-colors support
+- `theme-init.js` — Pre-paint soft light palette resolver
+- `data.js` — Single verified source of truth (`PROFILE`, `SERVICES`, `PROJECTS`) + DOM-safe `el()` / `svgEl()` / `sanitizeUrl()` helpers
+- `engine/` — Zero-dependency WebGL2 PBR 3D engine (procedural geometry, Cook-Torrance BRDF, Gerstner water, instanced monoliths, GPU bokeh particles, shadow mapping, HDR bloom & grading, Adaptive Quality Governor, sunlit Canvas2D fallback)
+- `shader.js` — Decorative Canvas2D orbs (`force2D`), warp field & ambient contour canvases
 - `labs.js` — 8 interactive product mini-labs (zero `innerHTML`)
-- `app.js` — Scroll choreography, difference crosshair reticle, roving-tabindex ARIA labs matrix, 3D-flip telemetry cards, filterable ledger with URL sync, Case Notes drawer (`#case=`), and instant `⌘K` command palette
+- `features.js` + `v5-polish.js` — Engine controls, palette switcher, HUD strip, Case Notes drawer (`#case=`), Kishan OS terminal, camera presets, optical chapter rail, live IST greeting, local spark counter & downloadable Bento share card
+- `app.js` — Main orchestrator with non-blocking deferred 3D boot & instant `⌘K` command palette
 - `robots.txt`, `sitemap.xml`, `llms.txt` — Search and AI crawler readiness (GEO)
 
 ## Local Preview

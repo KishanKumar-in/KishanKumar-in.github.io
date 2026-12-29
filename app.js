@@ -7,6 +7,7 @@ import {
   PROJECTS,
   VISION_LINES,
   IMPACT_CARDS,
+  SERVICES,
   TRACKS,
   FAQS,
   MARQUEE_ITEMS,
@@ -354,6 +355,36 @@ function renderTracks() {
   );
 }
 
+function renderServices() {
+  const host = document.getElementById("servicesGrid");
+  if (!host) return;
+  host.replaceChildren(
+    ...SERVICES.map((s) =>
+      el("article", { class: "v5-service-card" }, [
+        el("div", { class: "v5-service-top" }, [
+          el("span", { class: "v5-service-idx tabular", text: s.index }),
+          el("span", { class: "v5-service-price tabular", text: s.price }),
+        ]),
+        el("h3", { class: "v5-service-title", text: s.title }),
+        el("p", { class: "v5-service-milestone", text: `${s.milestone} · ${s.timeline}` }),
+        el("p", { class: "v5-service-desc", text: s.desc }),
+        el("ul", { class: "v5-service-list" }, s.bullets.map((b) => el("li", { text: b }))),
+        el("button", {
+          type: "button",
+          class: "pill-btn pill-dark pill-sm v5-service-cta",
+          text: s.cta,
+          onClick: () => {
+            const select = document.getElementById("briefKind");
+            if (select) { select.value = s.scope; select.dispatchEvent(new Event("input", { bubbles: true })); }
+            document.getElementById("contact")?.scrollIntoView({ behavior: REDUCED() ? "auto" : "smooth" });
+            setTimeout(() => document.getElementById("briefName")?.focus({ preventScroll: true }), 420);
+          },
+        }),
+      ])
+    )
+  );
+}
+
 function renderImpactCards() {
   const host = document.getElementById("impactGrid");
   if (!host) return;
@@ -545,7 +576,7 @@ function initCommandPalette({ setPalette, engineControls, triggerRipple, v5, ter
     { group: "Navigate", label: "Work showcase (8 products)", hint: "#work", run: () => document.getElementById("work")?.scrollIntoView() },
     { group: "Navigate", label: "Architecture constellation", hint: "#architecture", run: () => document.getElementById("architecture")?.scrollIntoView() },
     { group: "Navigate", label: "Interactive product labs", hint: "#labs", run: () => document.getElementById("labs")?.scrollIntoView() },
-    { group: "Navigate", label: "Capabilities & tracks", hint: "#capabilities", run: () => document.getElementById("capabilities")?.scrollIntoView() },
+    { group: "Navigate", label: "Services & Pricing (Bivreno)", hint: "#capabilities", run: () => document.getElementById("capabilities")?.scrollIntoView() },
     { group: "Navigate", label: "Work index ledger", hint: "#index", run: () => document.getElementById("index")?.scrollIntoView() },
     { group: "Navigate", label: "Contact & project brief", hint: "#contact", run: () => document.getElementById("contact")?.scrollIntoView() },
     { group: "Palette", label: "Palette: Pearl (Warm Porcelain)", hint: "Light", run: () => setPalette("pearl", true) },
@@ -582,6 +613,10 @@ function initCommandPalette({ setPalette, engineControls, triggerRipple, v5, ter
     { group: "Export", label: "Download plain-text portfolio summary (.txt)", hint: "Blob", run: () => downloadSummaryFile(showToast) },
     { group: "Actions", label: "Copy email (kishan.kumar.in@outlook.com)", hint: "Clipboard", run: () => copyEmail() },
     ...PROJECTS.map((p) => ({ group: "Case notes", label: `${p.name} — ${p.category}`, hint: p.badge, run: () => openCaseDrawer(p.id, null) })),
+    { group: "Legal", label: "Privacy Policy (Bivreno)", hint: "policy", run: () => { window.location.href = "./privacy.html"; } },
+    { group: "Legal", label: "Terms & Conditions (Bivreno)", hint: "policy", run: () => { window.location.href = "./terms.html"; } },
+    { group: "Legal", label: "Refund & Cancellation Policy", hint: "policy", run: () => { window.location.href = "./refund.html"; } },
+    { group: "Legal", label: "Service Delivery Policy", hint: "policy", run: () => { window.location.href = "./delivery.html"; } },
     { group: "Links", label: "Open GitHub (@KishanKumar-in)", hint: "External ↗", run: () => window.open(PROFILE.github, "_blank", "noopener,noreferrer") },
     { group: "Links", label: "Open Buy Me a Coffee", hint: "External ↗", run: () => window.open(PROFILE.buyMeACoffee, "_blank", "noopener,noreferrer") },
   ];
@@ -659,11 +694,11 @@ function initContact() {
     const name = document.getElementById("briefName")?.value.trim() || "Someone";
     const kind = document.getElementById("briefKind")?.value || "Full-stack MVP";
     const note = document.getElementById("briefNote")?.value.trim() || "(Details to follow)";
-    return `Hi ${PROFILE.name},\n\nName: ${name}\nProject type: ${kind}\nDetails: ${note}\n`;
+    return `Hi ${PROFILE.brand} (${PROFILE.name}),\n\nName: ${name}\nService / project type: ${kind}\nDetails: ${note}\n`;
   };
   const syncMail = () => {
     const kind = document.getElementById("briefKind")?.value || "Project";
-    mailLink.href = `mailto:${encodeURIComponent(PROFILE.email)}?subject=${encodeURIComponent(`Project inquiry: ${kind}`)}&body=${encodeURIComponent(buildBrief())}`;
+    mailLink.href = `mailto:${encodeURIComponent(PROFILE.email)}?subject=${encodeURIComponent(`Bivreno inquiry: ${kind}`)}&body=${encodeURIComponent(buildBrief())}`;
   };
   form.addEventListener("input", syncMail);
   syncMail();
@@ -674,10 +709,11 @@ function initContact() {
   });
 }
 
-/* Boot v2.0 */
+/* Boot v5.2 — Bivreno */
 renderMarquee();
 renderVision();
 renderTracks();
+renderServices();
 renderImpactCards();
 renderFaqs();
 initLabsMatrix();

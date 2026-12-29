@@ -1,20 +1,36 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light" data-palette="pearl">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#050608" />
+    <meta name="theme-color" content="#FCFCFA" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
-    <title>Terms of Use — Kishan Kumar</title>
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:;"
+    />
+    <title>Terms &amp; Conditions — Bivreno (Kishan Kumar)</title>
     <meta
       name="description"
-      content="Terms of use for kishankumar-in.github.io, the personal product engineering portfolio of Kishan Kumar."
+      content="Terms and conditions governing website use, demo disclaimers, custom software quotes, intellectual property, liability, and Indian governing law for Bivreno — operated by Kishan Kumar."
     />
-    <meta property="og:title" content="Terms of Use — Kishan Kumar" />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://kishankumar-in.github.io/terms.html" />
     <link rel="canonical" href="https://kishankumar-in.github.io/terms.html" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+
+    <!-- Pre-paint soft light palette resolver (external file, strict CSP safe) -->
+    <script src="./theme-init.js"></script>
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Terms &amp; Conditions — Bivreno (Kishan Kumar)" />
+    <meta
+      property="og:description"
+      content="Terms and conditions for Bivreno — operated by Kishan Kumar, covering custom software engagements, demos, IP, and governing law."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://kishankumar-in.github.io/terms.html" />
+    <meta property="og:image" content="https://kishankumar-in.github.io/assets/kagazflow.png" />
+    <meta property="og:image:alt" content="Bivreno — Product Engineering Studio by Kishan Kumar" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -22,15 +38,17 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./v5-styles.css" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
     <header class="site-header scrolled">
       <div class="container header-inner">
-        <a class="brand-link" href="./" translate="no">Kishan</a>
+        <a class="brand-link" href="./" translate="no">Bivreno</a>
         <nav aria-label="Primary" class="top-nav">
           <a href="./#work">Work</a>
+          <a href="./#capabilities">Services</a>
           <a href="./#labs">Labs</a>
           <a href="./#index">Index</a>
           <a href="./#contact">Contact</a>
@@ -44,50 +62,111 @@
     <main id="main" class="legal-band">
       <div class="container">
         <article class="legal-article">
-          <p class="micro-tag">(Terms · Static portfolio site)</p>
-          <h1 class="legal-title">Terms of Use</h1>
-          <p class="legal-updated">Last updated: December 26, 2026</p>
+          <nav class="legal-nav" aria-label="Policy pages">
+            <a href="./privacy.html">Privacy Policy</a>
+            <a href="./terms.html" aria-current="page">Terms &amp; Conditions</a>
+            <a href="./refund.html">Refund &amp; Cancellation</a>
+            <a href="./delivery.html">Service Delivery</a>
+          </nav>
+
+          <p class="micro-tag">(Terms · Bivreno · Website &amp; client services)</p>
+          <h1 class="legal-title">Terms &amp; Conditions</h1>
+          <p class="legal-updated">Last updated: December 29, 2026</p>
 
           <section class="legal-section">
-            <h2>Using this site</h2>
+            <h2>Website use</h2>
             <p>
-              <code>kishankumar-in.github.io</code> showcases software built by Kishan Kumar and
-              provides contact links for product engineering and automation work. By browsing this
-              site, you agree not to scrape, disrupt, impersonate, or misuse its content or contact
-              channels.
+              <code>kishankumar-in.github.io</code> is operated by
+              <strong>Bivreno — operated by Kishan Kumar</strong> (India) to showcase shipped
+              software products and provide information about custom software engineering services.
+              By accessing this site, you agree not to scrape, disrupt, impersonate, or misuse its
+              content, interactive tools, or contact channels.
             </p>
           </section>
 
           <section class="legal-section">
-            <h2>Content, demos &amp; project notes</h2>
+            <h2>Demos &amp; project notes disclaimer</h2>
             <p>
-              Descriptions, screenshots, calculators, and interactive labs on this portfolio are
-              provided for general information as-is. Illustrative demo datasets (such as RailSetu
-              Live, SignBridge Live, Trainify’s sample corridor, and the FeeZap estimator) are
-              explicitly labeled and are not live commercial predictions or bookings. Project work
-              and timelines are only binding once agreed in writing.
+              Descriptions, screenshots, interactive labs, and estimators on this site are provided
+              as-is for general informational purposes. Illustrative demo datasets — including
+              <strong>RailSetu Live</strong>, <strong>SignBridge Live</strong>, Trainify’s sample
+              corridor, and the FeeZap estimator — are explicitly labeled as demonstrations and do
+              not constitute live commercial predictions, bookings, legal advice, or guaranteed
+              outcomes.
             </p>
           </section>
 
           <section class="legal-section">
-            <h2>External products &amp; links</h2>
+            <h2>Custom software engagements &amp; written quotes</h2>
             <p>
-              This portfolio links to live web apps and third-party platforms (including GitHub,
-              LinkedIn, Instagram, Buy Me a Coffee, and individual product domains). Each linked
-              site operates under its own terms and availability.
+              Any starting prices listed on the site are indicative estimates only. Every paid
+              engagement (custom websites, full-stack web apps or MVPs, AI and WhatsApp automation,
+              or monthly maintenance retainers) is confirmed through a written quote or statement of
+              work detailing scope, deliverables, estimated timeline, revision limits, and payment
+              milestones before any invoice or billing is issued.
+            </p>
+            <p>
+              Cancellations and refunds are governed by the
+              <a href="./refund.html">Refund &amp; Cancellation Policy</a>, and digital fulfillment
+              is explained in the <a href="./delivery.html">Service Delivery Policy</a>.
+            </p>
+          </section>
+
+          <section class="legal-section">
+            <h2>Intellectual property</h2>
+            <p>
+              All Bivreno branding, site copy, original visual assets, and studio code on this site
+              belong to Bivreno / Kishan Kumar unless otherwise attributed.
+            </p>
+            <p>
+              For custom client projects, ownership of final agreed deliverables transfers to the
+              client upon full settlement of the corresponding milestone(s) and total invoice
+              amount, unless otherwise agreed in writing. Pre-existing open-source libraries,
+              third-party APIs, and reusable internal utilities remain subject to their respective
+              licenses.
+            </p>
+          </section>
+
+          <section class="legal-section">
+            <h2>External links &amp; linked apps</h2>
+            <p>
+              This website links to independently hosted products and third-party platforms
+              (including GitHub, LinkedIn, Instagram, Buy Me a Coffee, and individual product
+              domains). Each external service operates under its own terms, availability, and
+              policies, and Bivreno is not responsible for third-party outages or content.
+            </p>
+          </section>
+
+          <section class="legal-section">
+            <h2>Limitation of liability</h2>
+            <p>
+              To the maximum extent permitted by applicable law, Bivreno / Kishan Kumar’s total
+              aggregate liability for any claim arising out of a paid service engagement or
+              milestone is strictly limited to the amount actually paid by the client for the
+              specific affected milestone. Bivreno is not liable for indirect, incidental, or
+              consequential losses, including third-party hosting, API, or payment-rail delays.
+            </p>
+          </section>
+
+          <section class="legal-section">
+            <h2>Governing law</h2>
+            <p>
+              These terms and any disputes arising from the use of this website or custom software
+              services provided by Bivreno are governed by and construed in accordance with the laws
+              of <strong>India</strong>.
             </p>
           </section>
 
           <section class="legal-section">
             <h2>Contact</h2>
             <p>
-              Questions about these terms or any project listed here can be sent to
+              Questions about these terms, project quotes, or licensing can be sent to
               <a href="mailto:kishan.kumar.in@outlook.com">kishan.kumar.in@outlook.com</a>.
             </p>
           </section>
 
           <div>
-            <a class="pill-btn pill-outline" href="./">Back to portfolio</a>
+            <a class="pill-btn pill-outline" href="./">Back to Bivreno</a>
           </div>
         </article>
       </div>
@@ -96,9 +175,12 @@
     <footer class="site-footer">
       <div class="container">
         <div class="footer-base">
-          <span>Kishan Kumar · Static portfolio on GitHub Pages</span>
+          <span>Bivreno — operated by Kishan Kumar · Static studio site on GitHub Pages</span>
           <span>
-            <a href="./privacy.html">Privacy</a> · <a href="./terms.html">Terms</a> · © 2026
+            <a href="./privacy.html">Privacy Policy</a> ·
+            <a href="./terms.html">Terms &amp; Conditions</a> ·
+            <a href="./refund.html">Refund &amp; Cancellation Policy</a> ·
+            <a href="./delivery.html">Service Delivery Policy</a> · © 2026
           </span>
         </div>
       </div>

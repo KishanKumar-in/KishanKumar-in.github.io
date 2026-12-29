@@ -4,9 +4,11 @@
  */
 
 export const PROFILE = Object.freeze({
+  brand: "Bivreno",
+  legalLine: "Bivreno — operated by Kishan Kumar",
   name: "Kishan Kumar",
   shortName: "Kishan",
-  role: "Independent Product Engineer",
+  role: "Founder & Independent Product Engineer",
   location: "India · IST (UTC+5:30)",
   email: "kishan.kumar.in@outlook.com",
   github: "https://github.com/KishanKumar-in",
@@ -474,6 +476,69 @@ export const VISION_LINES = Object.freeze([
   { index: "04", text: "Minimal on the surface.", sub: "Obsessive precision under the hood." },
 ]);
 
+export const SERVICES = Object.freeze([
+  {
+    index: "01",
+    title: "Custom Websites & Landing Pages",
+    price: "From ₹15,000",
+    milestone: "50% kickoff / 50% handover",
+    timeline: "~1–2 weeks typical",
+    desc: "Fast, accessible marketing sites and portfolios engineered with crisp responsive layout, SEO/GEO structure, and strict security headers.",
+    bullets: [
+      "Zero-bloat static or Next.js production builds",
+      "Responsive QA from 320 px mobile to desktop",
+      "Open Graph, JSON-LD, sitemap & CSP hardening",
+    ],
+    cta: "Request website quote",
+    scope: "Custom website / landing page",
+  },
+  {
+    index: "02",
+    title: "Full-Stack Web Apps & MVPs",
+    price: "From ₹45,000",
+    milestone: "40% kickoff / 30% staging / 30% launch",
+    timeline: "~3–8 weeks typical",
+    desc: "End-to-end product delivery using Next.js, TypeScript, PostgreSQL/Supabase, auth, and offline-capable PWA patterns.",
+    bullets: [
+      "Auth, database schema, API routes & admin flows",
+      "Live HTTPS staging preview before final launch",
+      "Clean repository handover & deployment docs",
+    ],
+    cta: "Request MVP quote",
+    scope: "Full-stack MVP",
+  },
+  {
+    index: "03",
+    title: "AI & WhatsApp Automation",
+    price: "From ₹25,000",
+    milestone: "50% kickoff / 50% verified demo",
+    timeline: "~1–3 weeks typical",
+    desc: "Structured document verification, Hinglish workflows, magic-byte intake gates, PII redaction, and reliable alert bots.",
+    bullets: [
+      "Strict JSON Vision pipelines with safe fallbacks",
+      "Rate limiting, dedup & regex PII scrubbing",
+      "Negative security tests before going live",
+    ],
+    cta: "Request automation quote",
+    scope: "AI / WhatsApp automation",
+  },
+  {
+    index: "04",
+    title: "Monthly Retainer & Care",
+    price: "From ₹12,000 / mo",
+    milestone: "Billed monthly in advance",
+    timeline: "Ongoing monthly",
+    desc: "Continuous improvements, bug fixes, dependency upgrades, performance audits, and priority technical support for live web products.",
+    bullets: [
+      "Scheduled feature iterations & quick bug triage",
+      "Security header, CSP & uptime hygiene checks",
+      "Cancel anytime before the next billing cycle",
+    ],
+    cta: "Inquire about care",
+    scope: "Monthly retainer / maintenance",
+  },
+]);
+
 export const TRACKS = Object.freeze([
   {
     eyebrow: "Track 01 · Engineering",
@@ -513,7 +578,8 @@ export const FAQS = Object.freeze([
   { q: "How do you handle sensitive files and AI privacy?", a: "Keep it local whenever possible — Papertrail runs 443 tools strictly in-browser. When AI must run server-side (KagazFlow), files stay in memory, magic bytes block spoofed payloads, and regex scrubs accidental IDs before returning JSON." },
   { q: "Why do RailSetu Live and SignBridge Live show disclaimers?", a: "Honest engineering matters. RailSetu Live uses illustrative data rather than IRCTC live APIs, and SignBridge Live uses illustrative gesture cues that cannot replace a human ISL interpreter." },
   { q: "How do payments work on your static support page?", a: "Coffee for Kishan runs on GitHub Pages with zero API keys or UPI IDs in the repo. A server-side bridge talks to self-hosted YouPI-PG, verifies raw-body HMAC-SHA256 webhooks, and gates fulfillment behind reconciliation." },
-  { q: "What is the fastest way to start working together?", a: "Use the brief composer below, download the recruiter/project summary, press ~ to inspect via the terminal, or email kishan.kumar.in@outlook.com directly." },
+  { q: "What is Bivreno and how do billing and delivery work?", a: "Bivreno is the product engineering studio operated by Kishan Kumar in India. Every engagement is scoped in a written quote before billing begins, delivered as 100% digital software across clear milestones (via staging links, repo handover, and deployment docs), with refund and cancellation terms published in Refund & Cancellation Policy and Service Delivery Policy." },
+  { q: "What is the fastest way to start working together?", a: "Use the brief composer below, download the studio summary, press ~ to inspect via the terminal, or email kishan.kumar.in@outlook.com directly." },
 ]);
 
 /* Interactive Architecture Constellation Graph (4 layers -> 8 products) */
@@ -571,12 +637,21 @@ export const MARQUEE_ITEMS = Object.freeze([
 
 export function buildPlainTextSummary() {
   const lines = [
-    `${PROFILE.name} — ${PROFILE.role}`,
+    `${PROFILE.legalLine} — Product Engineering Studio`,
+    `Founder: ${PROFILE.name} (${PROFILE.role})`,
     `Location: ${PROFILE.location}`,
-    `Portfolio: ${PROFILE.siteUrl}`,
+    `Website: ${PROFILE.siteUrl}`,
     `Email: ${PROFILE.email}`,
     `GitHub: ${PROFILE.github}`,
     `LinkedIn: ${PROFILE.linkedin}`,
+    "",
+    "SERVICES & INDICATIVE STARTING ESTIMATES (INR)",
+    "----------------------------------------------",
+    ...SERVICES.map(
+      (s, i) =>
+        `${i + 1}. ${s.title} — ${s.price} (${s.milestone}; ${s.timeline})\n   ${s.desc}`
+    ),
+    "Note: Prices are indicative starting estimates; final scope and milestones are confirmed in writing before billing.",
     "",
     "VERIFIED PUBLIC SHIPPED PRODUCTS (8)",
     "-------------------------------------",
@@ -584,6 +659,13 @@ export function buildPlainTextSummary() {
       (p, i) =>
         `${i + 1}. ${p.name} (${p.category} · ${p.status})\n   Live: ${p.url}${p.repo ? `\n   Repo: ${p.repo}` : ""}\n   Stack: ${p.stack}\n   ${p.tagline}`
     ),
+    "",
+    "POLICIES",
+    "--------",
+    `Privacy Policy: ${PROFILE.siteUrl}privacy.html`,
+    `Terms & Conditions: ${PROFILE.siteUrl}terms.html`,
+    `Refund & Cancellation Policy: ${PROFILE.siteUrl}refund.html`,
+    `Service Delivery Policy: ${PROFILE.siteUrl}delivery.html`,
     "",
     "Note: RailSetu Live and SignBridge Live explicitly use illustrative demo datasets.",
     "Exported directly from https://kishankumar-in.github.io/",

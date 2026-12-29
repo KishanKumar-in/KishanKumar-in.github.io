@@ -1,20 +1,36 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light" data-palette="pearl">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#050608" />
+    <meta name="theme-color" content="#FCFCFA" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
-    <title>Privacy Policy — Kishan Kumar</title>
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:;"
+    />
+    <title>Privacy Policy — Bivreno (Kishan Kumar)</title>
     <meta
       name="description"
-      content="Privacy policy and data deletion contact instructions for kishankumar-in.github.io and direct business communications with Kishan Kumar."
+      content="Privacy policy, Cashfree payment processing notice, and data deletion instructions for Bivreno — operated by Kishan Kumar at kishankumar-in.github.io."
     />
-    <meta property="og:title" content="Privacy Policy — Kishan Kumar" />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://kishankumar-in.github.io/privacy.html" />
     <link rel="canonical" href="https://kishankumar-in.github.io/privacy.html" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+
+    <!-- Pre-paint soft light palette resolver (external file, strict CSP safe) -->
+    <script src="./theme-init.js"></script>
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Privacy Policy — Bivreno (Kishan Kumar)" />
+    <meta
+      property="og:description"
+      content="Privacy policy, payment handling notice, and data deletion instructions for Bivreno — operated by Kishan Kumar."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://kishankumar-in.github.io/privacy.html" />
+    <meta property="og:image" content="https://kishankumar-in.github.io/assets/kagazflow.png" />
+    <meta property="og:image:alt" content="Bivreno — Product Engineering Studio by Kishan Kumar" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -22,15 +38,17 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./v5-styles.css" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
     <header class="site-header scrolled">
       <div class="container header-inner">
-        <a class="brand-link" href="./" translate="no">Kishan</a>
+        <a class="brand-link" href="./" translate="no">Bivreno</a>
         <nav aria-label="Primary" class="top-nav">
           <a href="./#work">Work</a>
+          <a href="./#capabilities">Services</a>
           <a href="./#labs">Labs</a>
           <a href="./#index">Index</a>
           <a href="./#contact">Contact</a>
@@ -44,83 +62,114 @@
     <main id="main" class="legal-band">
       <div class="container">
         <article class="legal-article">
-          <p class="micro-tag">(Policy · Static portfolio &amp; direct contact)</p>
+          <nav class="legal-nav" aria-label="Policy pages">
+            <a href="./privacy.html" aria-current="page">Privacy Policy</a>
+            <a href="./terms.html">Terms &amp; Conditions</a>
+            <a href="./refund.html">Refund &amp; Cancellation</a>
+            <a href="./delivery.html">Service Delivery</a>
+          </nav>
+
+          <p class="micro-tag">(Policy · Bivreno · Static studio site)</p>
           <h1 class="legal-title">Privacy Policy</h1>
-          <p class="legal-updated">Last updated: December 26, 2026</p>
+          <p class="legal-updated">Last updated: December 29, 2026</p>
 
           <section class="legal-section">
-            <h2>Who runs this site</h2>
+            <h2>Operator &amp; contact</h2>
             <p>
-              This website (<code>kishankumar-in.github.io</code>) is the personal product
-              engineering portfolio of Kishan Kumar, based in India. You can reach out directly at
+              This website (<code>kishankumar-in.github.io</code>) is operated by
+              <strong>Bivreno — operated by Kishan Kumar</strong>, based in India. For privacy
+              questions or data requests, email
               <a href="mailto:kishan.kumar.in@outlook.com">kishan.kumar.in@outlook.com</a>.
             </p>
           </section>
 
           <section class="legal-section">
-            <h2>What this portfolio collects</h2>
+            <h2>What this static site collects</h2>
             <p>
-              This site is a static portfolio hosted on GitHub Pages. It does not run advertising
-              pixels, analytics trackers, user accounts, or cookies, and it does not store your
-              contact form input on a server.
+              This website is a static portfolio and studio site hosted on GitHub Pages. It runs
+              zero advertising pixels, zero analytics trackers, zero user accounts, and zero
+              tracking cookies, and it does not store contact form input on a server.
             </p>
             <ul>
               <li>
-                <strong>Project brief form &amp; interactive labs:</strong> Everything you type into
-                the brief composer or test inside the interactive labs stays exclusively inside your
-                browser and is never transmitted to a backend.
+                <strong>Project brief composer &amp; interactive labs:</strong> Text entered in the
+                brief composer or tested inside the interactive labs stays inside your browser and
+                is never transmitted to a backend server.
               </li>
               <li>
-                <strong>Hosting &amp; fonts:</strong> GitHub Pages serves this site and may log
-                standard connection metadata (IP address and user agent) under GitHub’s privacy
-                statement. Google Fonts receives standard browser requests when rendering webfonts.
+                <strong>Local browser preferences:</strong> Selecting a soft-light color palette
+                or interacting with optional local counters saves small preference values in your
+                browser’s <code>localStorage</code> and never leaves your device.
+              </li>
+              <li>
+                <strong>Hosting &amp; webfonts:</strong> GitHub Pages serves this site and may log
+                standard connection metadata (such as IP address and user agent) under GitHub’s
+                privacy statement. Google Fonts receives standard browser requests when loading
+                webfonts.
               </li>
             </ul>
           </section>
 
           <section class="legal-section">
-            <h2>Direct messages, email, Facebook &amp; WhatsApp</h2>
+            <h2>Direct contact &amp; client engagements</h2>
             <p>
-              If you contact Kishan Kumar by email, LinkedIn, Facebook Page messages, or WhatsApp
-              Business, I use the details you share only to reply to your inquiry, scope work, or
-              deliver agreed software. Contact details are never sold or rented.
+              If you reach out via email, WhatsApp, or LinkedIn, the details you share are processed
+              only to respond to your inquiry, prepare written quotes, scope projects, and deliver
+              agreed software services. Contact details are never sold or rented.
             </p>
             <p>
-              When messaging through Meta platforms (Facebook or WhatsApp), Meta processes messages
-              under its own privacy terms as the platform provider.
-            </p>
-          </section>
-
-          <section class="legal-section">
-            <h2>Separate web apps linked from this portfolio</h2>
-            <p>
-              Showcased products (Papertrail, KagazFlow, Trainify, RailSetu Live, SignBridge Live,
-              FeeZap, RideIt, and Coffee for Kishan / YouPI-PG) run on their own URLs and handle
-              data under their own privacy notices. Review each product’s notice before uploading
-              files or creating an account.
+              Third-party communication platforms (such as WhatsApp and LinkedIn) process messages
+              according to their own privacy policies as platform providers.
             </p>
           </section>
 
           <section class="legal-section">
-            <h2>Access, corrections &amp; data deletion</h2>
+            <h2>Payment processing</h2>
             <p>
-              You can request a copy, correction, or deletion of personal details shared via email,
-              WhatsApp, or Facebook Page messages by emailing
+              When client invoices or milestone payments are paid through
+              <strong>Cashfree Payments</strong> (once enabled), payment details are entered on and
+              processed directly by Cashfree under PCI-DSS security standards and Cashfree’s own
+              privacy policy.
+            </p>
+            <p>
+              Bivreno does <strong>not</strong> collect, process, or store card numbers, CVVs, UPI
+              PINs, or banking credentials. Only payment status, transaction reference IDs, invoice
+              amounts, timestamps, and basic payer contact information required for invoicing and
+              reconciliation are retained.
+            </p>
+          </section>
+
+          <section class="legal-section">
+            <h2>Linked applications (8 products)</h2>
+            <p>
+              The 8 showcased products linked from this site (Papertrail, KagazFlow, Trainify,
+              RailSetu Live, SignBridge Live, FeeZap, RideIt, and Coffee for Kishan / YouPI-PG)
+              operate on their own URLs under separate privacy notices. Please review each product’s
+              notice before uploading files or creating an account there.
+            </p>
+          </section>
+
+          <section class="legal-section">
+            <h2>Data access, corrections &amp; deletion</h2>
+            <p>
+              You may request access to, correction of, or deletion of personal details shared via
+              email, WhatsApp, LinkedIn, or client project communications by emailing
               <a href="mailto:kishan.kumar.in@outlook.com?subject=Data%20deletion%20request">kishan.kumar.in@outlook.com</a>
               with the subject line <strong>Data deletion request</strong>.
             </p>
           </section>
 
           <section class="legal-section">
-            <h2>Updates</h2>
+            <h2>Policy updates</h2>
             <p>
-              If this portfolio adds analytics, contact storage, or new services in the future, this
-              page will be updated with a new date before those changes go live.
+              If this site adds analytics, hosted form storage, payment checkout features, or new
+              services, this page will be updated with a revised date before those changes take
+              effect.
             </p>
           </section>
 
           <div>
-            <a class="pill-btn pill-outline" href="./">Back to portfolio</a>
+            <a class="pill-btn pill-outline" href="./">Back to Bivreno</a>
           </div>
         </article>
       </div>
@@ -129,9 +178,12 @@
     <footer class="site-footer">
       <div class="container">
         <div class="footer-base">
-          <span>Kishan Kumar · Static portfolio on GitHub Pages</span>
+          <span>Bivreno — operated by Kishan Kumar · Static studio site on GitHub Pages</span>
           <span>
-            <a href="./privacy.html">Privacy</a> · <a href="./terms.html">Terms</a> · © 2026
+            <a href="./privacy.html">Privacy Policy</a> ·
+            <a href="./terms.html">Terms &amp; Conditions</a> ·
+            <a href="./refund.html">Refund &amp; Cancellation Policy</a> ·
+            <a href="./delivery.html">Service Delivery Policy</a> · © 2026
           </span>
         </div>
       </div>

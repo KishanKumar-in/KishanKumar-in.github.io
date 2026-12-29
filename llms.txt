@@ -1,14 +1,29 @@
-# Kishan Kumar
+# Bivreno (operated by Kishan Kumar)
 
-> Independent product engineer based in India shipping privacy-first browser tools, AI WhatsApp automation, Indian Railways software, accessibility tools, and UPI fintech utilities.
+> Product engineering studio based in India (operated by Kishan Kumar) offering custom websites, full-stack web apps/MVPs, AI WhatsApp automation, and ongoing maintenance — backed by 8 live shipped products.
 
 ## Profile & Contact
+- Brand / Legal: Bivreno — operated by Kishan Kumar
 - Site: https://kishankumar-in.github.io/
+- Location: India (IST)
 - Email: kishan.kumar.in@outlook.com
 - GitHub: https://github.com/KishanKumar-in
 - LinkedIn: https://www.linkedin.com/in/kishan-kumar-in/
 - Instagram: https://www.instagram.com/idiosyncratic_kk/
-- Support: https://buymeacoffee.com/2k74bnnww5d
+- Buy Me a Coffee: https://buymeacoffee.com/2k74bnnww5d
+
+## Services & Indicative Starting Estimates (INR)
+All figures are indicative starting estimates; final scope, timeline, and milestones are confirmed in writing before billing. 100% digital software delivery (no physical shipping).
+1. **Custom Websites & Landing Pages** — From ₹15,000 (50% kickoff / 50% handover; ~1–2 weeks typical)
+2. **Full-Stack Web Apps & MVPs** — From ₹45,000 (40% kickoff / 30% staging / 30% launch; ~3–8 weeks typical)
+3. **AI & WhatsApp Automation** — From ₹25,000 (50% kickoff / 50% verified demo; ~1–3 weeks typical)
+4. **Monthly Retainer & Care** — From ₹12,000 / mo (Billed monthly in advance; ongoing monthly)
+
+## Policy Pages
+- Privacy Policy: https://kishankumar-in.github.io/privacy.html
+- Terms & Conditions: https://kishankumar-in.github.io/terms.html
+- Refund & Cancellation Policy: https://kishankumar-in.github.io/refund.html
+- Service Delivery Policy: https://kishankumar-in.github.io/delivery.html
 
 ## Core Stack
 - Frontend: Next.js App Router, React 19, TypeScript, Tailwind CSS, semantic HTML, WebGL2/Canvas, responsive SVG

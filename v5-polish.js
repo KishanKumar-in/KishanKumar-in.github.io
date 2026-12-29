@@ -37,7 +37,7 @@ const RAIL_SECTIONS = Object.freeze([
   { href: "#architecture", observeId: "architecture", label: "Systems" },
   { href: "#vision", observeId: "vision", label: "Vision" },
   { href: "#labs", observeId: "labs", label: "Labs" },
-  { href: "#capabilities", observeId: "capabilities", label: "Build" },
+  { href: "#capabilities", observeId: "capabilities", label: "Services" },
   { href: "#impact", observeId: "impact", label: "Impact" },
   { href: "#index", observeId: "index", label: "Index" },
   { href: "#faq", observeId: "faq", label: "FAQ" },
@@ -1162,8 +1162,9 @@ function renderShareCardCanvas(canvas, { profile, projects }) {
   if (!ctx) return;
 
   const pal = getActivePalette();
-  const displayName = profile?.name || "Kishan Kumar";
-  const roleText = profile?.role || "Independent Product Engineer";
+  const brandName = profile?.brand || "Bivreno";
+  const legalOwner = profile?.name || "Kishan Kumar";
+  const brandLabel = "PRODUCT STUDIO";
   const projectCount = Array.isArray(projects) && projects.length ? projects.length : 8;
   const hostLabel = "kishankumar-in.github.io";
 
@@ -1252,7 +1253,7 @@ function renderShareCardCanvas(canvas, { profile, projects }) {
   ctx.restore();
 
   // Top palette + India pill inside hero card
-  const pillText = `${pal.name.toUpperCase()} · INDIA · ${roleText.toUpperCase()}`;
+  const pillText = `${pal.name.toUpperCase()} · INDIA · ${brandLabel}`;
   ctx.font = '500 13px "JetBrains Mono", ui-monospace, Menlo, monospace';
   const pillTextMax = heroW - 136;
   const pillW = Math.min(heroW - 88, ctx.measureText(pillText).width + 48);
@@ -1267,16 +1268,16 @@ function renderShareCardCanvas(canvas, { profile, projects }) {
   ctx.textBaseline = "middle";
   ctx.fillText(pillText, heroX + 78, heroY + 64, pillTextMax);
 
-  // Main Name
+  // Main Brand Wordmark
   ctx.fillStyle = pal.ink;
   ctx.textBaseline = "alphabetic";
   ctx.font = '700 72px "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif';
-  ctx.fillText(displayName, heroX + 44, heroY + 196, heroW - 88);
+  ctx.fillText(brandName, heroX + 44, heroY + 196, heroW - 88);
 
-  // Role subtitle
+  // Legal / Studio subtitle
   ctx.fillStyle = pal.accent;
-  ctx.font = '600 28px "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif';
-  ctx.fillText(roleText, heroX + 46, heroY + 246, heroW - 92);
+  ctx.font = '600 25px "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif';
+  ctx.fillText(`by ${legalOwner} · Product Engineering Studio`, heroX + 46, heroY + 246, heroW - 92);
 
   // Factual editorial summary
   ctx.fillStyle = pal.inkSoft;
@@ -1354,7 +1355,7 @@ function renderShareCardCanvas(canvas, { profile, projects }) {
     "RideIt",
   ];
   ctx.textBaseline = "middle";
-  ctx.font = '500 14.5px "Inter", -apple-system, BlinkMacSystemFont, sans-serif';
+  ctx.font = '500 14px "Inter", -apple-system, BlinkMacSystemFont, sans-serif';
   let cx = footX + 28;
   featured.forEach((name, idx) => {
     ctx.fillStyle = pal.ink;
@@ -1369,8 +1370,13 @@ function renderShareCardCanvas(canvas, { profile, projects }) {
 
   ctx.textAlign = "right";
   ctx.fillStyle = pal.inkFaint;
-  ctx.font = '500 13px "JetBrains Mono", ui-monospace, Menlo, monospace';
-  ctx.fillText(`${pal.name} · ${pal.subtitle}`, footX + footW - 28, footY + footH * 0.5 + 1);
+  ctx.font = '500 12.5px "JetBrains Mono", ui-monospace, Menlo, monospace';
+  ctx.fillText(
+    `${brandName} · operated by ${legalOwner} · ${pal.name}`,
+    footX + footW - 28,
+    footY + footH * 0.5 + 1,
+    390
+  );
   ctx.textAlign = "left";
 }
 
@@ -1433,7 +1439,7 @@ function initShareModal({ showToast, playTick, profile, projects }, cleanups) {
     if (!canvas) return;
     paintNow();
     const palKey = getActivePaletteKey();
-    const fileName = `kishan-kumar-portfolio-${palKey}.png`;
+    const fileName = `bivreno-kishan-kumar-${palKey}.png`;
     if (typeof canvas.toBlob === "function") {
       canvas.toBlob((blob) => {
         if (!blob) {
