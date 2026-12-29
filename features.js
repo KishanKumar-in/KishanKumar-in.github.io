@@ -864,7 +864,7 @@ export function initTerminal({ openCaseDrawer, setPalette, engineControls, setHu
         print("8 live products · 443 local tools · 2.57 s JSON latency · 25/25 security tests · 546 gesture cues");
         break;
       case "links":
-        print(`Brand: ${PROFILE.legalLine}\nEmail: ${PROFILE.email}\nGitHub: ${PROFILE.github}\nLinkedIn: ${PROFILE.linkedin}`);
+        print(`Brand: ${PROFILE.legalLine}\nPhone: ${PROFILE.phone}\nEmail: ${PROFILE.email}\nAddress: ${PROFILE.address}\nGitHub: ${PROFILE.github}\nLinkedIn: ${PROFILE.linkedin}`);
         break;
       case "palette": case "theme": {
         const order = ["pearl", "sage", "sky", "blush"];
